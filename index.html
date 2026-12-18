@@ -84,6 +84,24 @@
   .heart-chip b { color: #ffc2d1; font-weight: 800; }
   .heart-chip.empty { color: #8a7a6e; }
   .heart-chip.empty b { color: #b8a593; }
+  .mute-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: #3d2e24;
+    color: #ffe8a3;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mute-btn:active { transform: translateY(1px); }
+  .mute-btn.muted { background: #241b15; color: #8a7a6e; }
   .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -143,6 +161,14 @@
   .board-wrap.chase .chase-frame {
     animation: chaseFramePulse 0.8s ease-in-out infinite;
   }
+  .board-wrap.fox-alert { border-color: #ffb703; }
+  .board-wrap.fox-alert .chase-frame {
+    animation: foxFramePulse 0.9s ease-in-out infinite;
+  }
+  @keyframes foxFramePulse {
+    0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,183,3,0.55), inset 0 0 20px rgba(255,150,30,0.25); }
+    50% { box-shadow: inset 0 0 0 6px rgba(255,196,54,0.9), inset 0 0 40px rgba(255,140,20,0.50); }
+  }
   @keyframes chaseFramePulse {
     0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,107,61,0.60), inset 0 0 22px rgba(255,80,30,0.30); }
     50% { box-shadow: inset 0 0 0 7px rgba(255,150,40,0.95), inset 0 0 46px rgba(255,70,20,0.58); }
@@ -168,6 +194,10 @@
     opacity: 0;
   }
   .chase-banner.show { animation: chaseBannerPop 2.4s ease-out forwards; }
+  .chase-banner.fox {
+    background: linear-gradient(180deg, rgba(255,176,32,.97), rgba(190,96,8,.97));
+    border-color: rgba(255,236,160,.95);
+  }
   @keyframes chaseBannerPop {
     0% { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
     10% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); }
@@ -626,6 +656,7 @@
     <div class="top-row">
       <h1>황금 두더지 v4</h1>
       <div class="top-right">
+        <button class="mute-btn" id="muteBtn" type="button" aria-label="효과음 음소거" aria-pressed="false" title="효과음 켜기/끄기">🔊</button>
         <div class="heart-chip" id="heartChip" title="하트 (10분마다 1개 회복)">♥ <b id="heartMini">5/5</b></div>
         <div class="stage-badge" id="stageLabel">튜토리얼 (1/31)</div>
       </div>
@@ -668,7 +699,7 @@
     <div class="hint">
       <strong>이동</strong> 좌우 드래그·A/D · <strong>사다리</strong>에서만 ↑↓<br>
       <strong>파기</strong> ↙↓↘ (Z X C) · ↓ 파면 아래층으로 낙하<br>
-      <span class="hint-extra"><b style="color:#c08552">갈색 흙</b>=팔 수 있음 · <b style="color:#adb5bd">회색 암반</b>=못 파는 블록<br>빠진 적 밟고 통과·3.6초 탈출 · 30초 추격 · 3개→🐛7초·🐌+10초</span>
+      <span class="hint-extra"><b style="color:#c08552">갈색 흙</b>=팔 수 있음 · <b style="color:#adb5bd">회색 암반</b>=못 파는 블록<br>빠진 적 밟고 통과 · 🦡 구덩이 메움·2초 탈출 · 🦊 같은 층 6칸 시야 추격 · 30초 추격 · 3개→🐛7초·🐌+10초</span>
     </div>
     <div class="dig-row" id="digRow">
       <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)"><span class="dig-arrow">↙</span><span class="dig-label">좌하단</span><span class="dig-key">Z</span></button>
@@ -804,6 +835,163 @@
   const shareResult = document.getElementById('shareResult');
   const devHeartBtn = document.getElementById('devHeartBtn');
   const toastEl = document.getElementById('toast');
+  const muteBtn = document.getElementById('muteBtn');
+
+  // ===== 효과음 합성 (Web Audio API · 외부 파일 없음) + 진동 =====
+  // ① 땅 파기 ② 황금 획득(콤보 시 피치 상승) ③ 적 함정 빠짐 ④ 보너스 ⑤ 30초 추격 경고 ⑥ 클리어 팡파르 ⑦ 피격/실패
+  // 첫 터치/클릭/키 입력에서 AudioContext 를 unlock 하고, 음소거 상태는 localStorage 에 저장한다.
+  const SoundFX = (() => {
+    let muted = false;
+    try { muted = localStorage.getItem(SOUND_KEY) === '1'; } catch (err) { /* 저장소 차단 시 기본 켜짐 */ }
+    let ac = null;
+    let master = null;
+    let noiseBuf = null;
+
+    function getCtx() {
+      if (muted) return null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ac) {
+          ac = new AC();
+          master = ac.createGain();
+          master.gain.value = 0.55;
+          master.connect(ac.destination);
+          const len = Math.floor(ac.sampleRate * 0.4);
+          noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        if (ac.state === 'suspended' && ac.resume) {
+          const p = ac.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+        return ac;
+      } catch (err) { return null; }
+    }
+
+    function tone(freq, dur, opts = {}) {
+      const c = getCtx();
+      if (!c) return;
+      try {
+        const t0 = c.currentTime + (opts.delay || 0);
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = opts.type || 'square';
+        const f0 = Math.max(20, freq);
+        osc.frequency.setValueAtTime(f0, t0);
+        if (opts.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.to), t0 + dur);
+        const vol = opts.vol == null ? 0.11 : opts.vol;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(master);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+      } catch (err) { /* 오디오 미지원/차단 시 조용히 넘어감 */ }
+    }
+
+    function noise(dur, opts = {}) {
+      const c = getCtx();
+      if (!c || !noiseBuf) return;
+      try {
+        const t0 = c.currentTime + (opts.delay || 0);
+        const src = c.createBufferSource();
+        src.buffer = noiseBuf;
+        const filt = c.createBiquadFilter();
+        filt.type = opts.filter || 'bandpass';
+        filt.frequency.setValueAtTime(opts.freq || 800, t0);
+        if (opts.to) filt.frequency.exponentialRampToValueAtTime(Math.max(40, opts.to), t0 + dur);
+        const g = c.createGain();
+        g.gain.setValueAtTime(opts.vol == null ? 0.16 : opts.vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(filt); filt.connect(g); g.connect(master);
+        src.start(t0); src.stop(t0 + dur + 0.03);
+      } catch (err) { /* 무시 */ }
+    }
+
+    function play(name, param) {
+      if (muted) return;
+      try {
+        switch (name) {
+          case 'dig':          // ① 땅 파기: 경쾌한 흙 크런치 + 낮은 '툭'
+            noise(0.09, { freq: 750, to: 280, vol: 0.22 });
+            tone(180, 0.07, { type: 'square', to: 90, vol: 0.09 });
+            break;
+          case 'fill':         // 🦡 오소리가 구덩이 메움: 낮은 '쿵'
+            noise(0.10, { freq: 340, to: 170, vol: 0.18 });
+            tone(115, 0.09, { type: 'triangle', to: 70, vol: 0.11 });
+            break;
+          case 'gold': {       // ② 황금 획득: 상승 코인음 · 콤보가 오를수록 피치 상승
+            const c = Math.max(1, param || 1);
+            const k = Math.pow(2, Math.min(c - 1, 8) * 2 / 12);   // 콤보 1당 반음 2개씩 상승
+            tone(988 * k, 0.07, { type: 'square', vol: 0.09 });
+            tone(1319 * k, 0.16, { type: 'square', vol: 0.10, delay: 0.065 });
+            break;
+          }
+          case 'trap':         // ③ 적 함정 빠짐: 하강음
+            tone(560, 0.32, { type: 'sawtooth', to: 110, vol: 0.11 });
+            tone(280, 0.20, { type: 'square', to: 80, vol: 0.06, delay: 0.05 });
+            break;
+          case 'bonus':        // ④ 보너스(지렁이·달팽이): 반짝이는 아르페지오
+            [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.12, { type: 'triangle', vol: 0.10, delay: i * 0.06 }));
+            break;
+          case 'eat':          // 지렁이 포식: 통통 튀는 소리
+            tone(700, 0.10, { type: 'square', to: 1200, vol: 0.10 });
+            tone(1200, 0.10, { type: 'square', to: 420, vol: 0.09, delay: 0.09 });
+            break;
+          case 'warn':         // ⑤ 30초 추격 경고: 사이렌 3연타
+            for (let i = 0; i < 3; i++) {
+              tone(660, 0.13, { type: 'square', vol: 0.11, delay: i * 0.20 });
+              tone(880, 0.13, { type: 'square', vol: 0.11, delay: i * 0.20 + 0.09 });
+            }
+            break;
+          case 'alert':        // 🦊 여우 발견 경고: 짧게 두 번 '삐빅'
+            tone(880, 0.08, { type: 'square', vol: 0.10 });
+            tone(1320, 0.13, { type: 'square', vol: 0.10, delay: 0.10 });
+            break;
+          case 'clear':        // ⑥ 스테이지 클리어 팡파르
+            [[523, 0.10], [659, 0.22], [784, 0.34], [1047, 0.46], [1319, 0.60]].forEach(([f, d], i) =>
+              tone(f, i === 4 ? 0.34 : 0.13, { type: 'square', vol: 0.10, delay: d }));
+            [523, 659, 784].forEach(f => tone(f, 0.42, { type: 'triangle', vol: 0.07, delay: 0.60 }));
+            break;
+          case 'fail':         // ⑦ 피격/실패: 무거운 하강음
+            tone(330, 0.16, { type: 'sawtooth', to: 220, vol: 0.11 });
+            tone(220, 0.30, { type: 'sawtooth', to: 80, vol: 0.11, delay: 0.14 });
+            break;
+        }
+      } catch (err) { /* 무시 */ }
+    }
+
+    return {
+      unlock() { getCtx(); },
+      play,
+      isMuted: () => muted,
+      setMuted(v) {
+        muted = !!v;
+        try { localStorage.setItem(SOUND_KEY, muted ? '1' : '0'); } catch (err) { /* 무시 */ }
+        if (muted && ac && ac.state === 'running' && ac.suspend) {
+          try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (err) { /* 무시 */ }
+        }
+      }
+    };
+  })();
+
+  function applyMuteUI() {
+    const m = SoundFX.isMuted();
+    muteBtn.textContent = m ? '🔇' : '🔊';
+    muteBtn.classList.toggle('muted', m);
+    muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+    muteBtn.setAttribute('aria-label', m ? '효과음 켜기' : '효과음 음소거');
+  }
+
+  // 짧은 햅틱 진동 — 음소거 상태이거나 미지원 기기면 아무 일도 하지 않는다
+  function vibrate(pattern) {
+    if (SoundFX.isMuted()) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (err) { /* 무시 */ }
+  }
 
   // ===== 방해꾼 타입별 특징 =====
   // 기준: 고양이 1.0x. 오소리 = 고양이보다 20% 빠름(1.2x), 여우 = 30% 빠름(1.3x).
@@ -821,6 +1009,17 @@
   const HOLE_LIFE = 5.5;   // 파놓은 구덩이가 흙으로 다시 굳는 시간
   const TRAP_TIME = 3.6;   // 구덩이에 빠진 방해꾼이 기어 올라오기까지 (구덩이가 굳기 전에 반드시 탈출)
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
+
+  // ===== 🦡 오소리 · 🦊 여우 개성 =====
+  const BADGER_TRAP_TIME = 2.0;   // 🦡 오소리는 구덩이에 빠져도 2.0초 만에 기어 올라온다 (일반 3.6초)
+  const FOX_SIGHT_RANGE = 6;      // 🦊 여우: 같은 층 직선 시야 6칸 이내에 두더지가 보이면 30초 전이라도 즉시 추격
+
+  // ===== 콤보 · 효과음 =====
+  const COMBO_WINDOW = 2.4;       // 콤보 유지 시간(초) — 이 시간 안에 연속으로 터뜨리면 콤보 증가
+  const COMBO_BONUS = 50;         // 콤보 보너스 점수 = 50 × 콤보 수 (2 COMBO → +100)
+  const SOUND_KEY = 'goldenMole.sound.v1';   // 효과음 음소거 상태 저장 키
+  const CHASE_BANNER_TEXT = '⚠️ 30초! 추격 시작!';
+  const FOX_BANNER_TEXT = '🦊 여우가 발견했다!';
 
   // 4종 기본 지형 패턴 — 모두 위→아래 4개 층 구조 (4층 → 3층 → 2층 → 1층)
   //   모든 층 통로가 똑같이 1칸 높이다. 맨 아래 1층만 높아지지 않는다.
@@ -1144,6 +1343,8 @@
   let collected = 0;
   let timeLeft = TOTAL_TIME;
   let feastTimer = 0;
+  let combo = 0;          // 현재 콤보 수
+  let comboTimer = 0;     // 콤보 유지 남은 시간(초)
   let chaseActive = false;
   let chaseBannerTimer = 0;
   let running = false;
@@ -1170,12 +1371,17 @@
     timeBox.classList.toggle('warn', chaseActive || timeLeft <= CHASE_AT);
     goldVal.textContent = `${collected}/${golds.length || 5}`;
     scoreVal.textContent = fmt(score);
+    const foxAlertNow = !chaseActive && enemies.some(e => e.alive && e.alert);
     if (feastTimer > 0) {
       modeVal.textContent = `포식 ${Math.ceil(feastTimer)}s`;
       modeBox.classList.add('feast');
       modeBox.classList.remove('warn');
     } else if (chaseActive) {
       modeVal.textContent = '추격!';
+      modeBox.classList.remove('feast');
+      modeBox.classList.add('warn');
+    } else if (foxAlertNow) {
+      modeVal.textContent = '여우 추격!';
       modeBox.classList.remove('feast');
       modeBox.classList.add('warn');
     } else {
@@ -1280,6 +1486,22 @@
     floaters.push({ x: gx * TILE + TILE / 2, y: gy * TILE + TILE / 2, text, color, life, maxLife: life, size });
   }
 
+  // ===== 콤보 =====
+  // 짧은 시간(COMBO_WINDOW) 안에 황금 획득 · 적 함정 · 지렁이 포식이 연속으로 터지면 콤보가 오른다.
+  // 콤보 2부터 "N COMBO!" + 보너스 점수(50 × 콤보) + 작은 도트 파티클이 터진다. 고른 콤보 수를 돌려준다.
+  function bumpCombo(gx, gy) {
+    combo = comboTimer > 0 ? combo + 1 : 1;
+    comboTimer = COMBO_WINDOW;
+    if (combo >= 2) {
+      score += COMBO_BONUS * combo;
+      addFloater(gx, gy - 1.02, `${combo} COMBO!`, '#ffb703', 1.25, Math.min(23, 15 + combo));
+      addFloater(gx, gy - 0.62, `+${COMBO_BONUS} ×${combo}`, '#ffe066', 1.15, 12);
+      spawnParticles(gx, gy, '#ffd43b', 6 + Math.min(combo, 6) * 2);
+      spawnParticles(gx, gy, '#ff922b', 4 + Math.min(combo, 4));
+    }
+    return combo;
+  }
+
   // ===== 스테이지 로드 =====
   function loadStage(idx) {
     const s = STAGES[idx];
@@ -1292,7 +1514,7 @@
     golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
-      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0
+      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false
     }));
     player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, overTrap: null, stompKey: '' };
     bonuses = [];
@@ -1300,13 +1522,16 @@
     score = 0;
     timeLeft = TOTAL_TIME;
     feastTimer = 0;
+    combo = 0;
+    comboTimer = 0;
     chaseActive = false;
     particles = [];
     floaters = [];
     dragDir = { x: 0, y: 0 };
     touchStart = null;
-    boardWrap.classList.remove('chase');
-    chaseBanner.classList.remove('show');
+    boardWrap.classList.remove('chase', 'fox-alert');
+    chaseBanner.classList.remove('show', 'fox');
+    chaseBanner.textContent = CHASE_BANNER_TEXT;
     clearTimeout(chaseBannerTimer);
     updateHUD();
   }
@@ -1367,6 +1592,8 @@
     spawnDirt(tx, ty);
     spawnParticles(tx, ty, '#c08552', 4);
     score += 10;
+    SoundFX.play('dig');
+    vibrate(15);
     // 발밑을 파서 구덩이를 만들었을 때 그 위 칸에 서 있던 방해꾼은 그대로 빠진다
     for (const e of enemies) {
       if (e.alive && e.trapped <= 0 && e.x === tx && e.y === ty - 1) {
@@ -1382,13 +1609,18 @@
   // 방해꾼이 파놓은 구덩이에 빠진다 (로드 러너식). 두더지는 그 위를 밟고 지나가며 안전하다.
   function trapEnemy(e) {
     if (e.trapped > 0) return;
-    e.trapped = TRAP_TIME;
+    // 🦡 오소리는 구덩이에 빠져도 2.0초 만에 기어 올라온다 (일반 방해꾼 3.6초)
+    e.trapped = e.type === 'badger' ? BADGER_TRAP_TIME : TRAP_TIME;
     e.moveTimer = 0;
     e.squash = 0;
     e.climbFx = 0;
+    e.alert = false;
     score += 50;
     spawnParticles(e.x, e.y, '#ffa94d', 10);
     addFloater(e.x, e.y - 0.45, '함정! +50', '#ffa94d', 1.0, 12);
+    bumpCombo(e.x, e.y);
+    SoundFX.play('trap');
+    vibrate(25);
   }
 
   // 구덩이를 흙으로 메운다 (사다리 없이 서 있을 수 있도록 기어 올라오며 메워진다)
@@ -1411,7 +1643,7 @@
       e.y = up;
       e.climbFx = 0.5;
       spawnParticles(e.x, e.y, '#c08552', 5);
-      addFloater(e.x, e.y - 0.45, '기어 올라옴!', '#ffd8a8', 0.9, 11);
+      addFloater(e.x, e.y - 0.45, e.type === 'badger' ? '🦡 쓱 올라옴!' : '기어 올라옴!', '#ffd8a8', 0.9, 11);
     } else if (isPit(e.x, e.y)) {
       e.trapped = 0.15;   // 위가 막혀 있으면 구덩이가 굳기 전에 다시 시도한다
     }
@@ -1421,10 +1653,79 @@
   function eatEnemy(e) {
     e.alive = false;
     e.trapped = 0;
+    e.alert = false;
     score += 300;
     spawnSparks(e.x, e.y, '#ff7eb9', 24);
     spawnParticles(e.x, e.y, '#ff7eb9', 14);
     addFloater(e.x, e.y - 0.2, '포식! +300', '#ff9ccf', 1.1, 15);
+    bumpCombo(e.x, e.y);
+    SoundFX.play('eat');
+    vibrate(25);
+  }
+
+  // ===== 🦡 오소리: 빈 구덩이 즉시 메우기 =====
+  // 아무도 안 빠진 빈 구덩이를 지나가려 하거나(바로 아래) 옆에 인접해 밟으면 그 자리에서 흙으로 메워 버린다.
+  function sealPitByBadger(gx, gy) {
+    fillPit(gx, gy);
+    const cx = gx * TILE + TILE / 2;
+    const cy = gy * TILE + TILE / 2;
+    // 작은 흙먼지 링 + 흙 조각
+    particles.push({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -6, g: 0, life: 0.35, maxLife: 0.35, r: TILE * 0.3, color: 'rgba(214,170,120,1)' });
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 30 + Math.random() * 70;
+      particles.push({
+        kind: 'dirt',
+        x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 10,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 70, g: 400,
+        life: 0.35 + Math.random() * 0.2, maxLife: 0.55,
+        size: 2.5 + Math.random() * 3, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 14,
+        color: ['#8c5a32', '#a46d3f', '#c08552'][i % 3]
+      });
+    }
+    addFloater(gx, gy - 0.45, '🦡 구덩이 메움!', '#f1f3f5', 1.0, 11);
+    SoundFX.play('fill');
+  }
+  function badgerSealNearbyPits(e) {
+    const around = [[e.x, e.y + 1], [e.x - 1, e.y], [e.x + 1, e.y]];
+    for (const [x, y] of around) {
+      if (!isPit(x, y)) continue;
+      if (trappedHeadAt(x, y)) continue;              // 빠진 방해꾼이 있는 구덩이는 그대로 둔다
+      if (player.x === x && player.y === y) continue; // 두더지가 지금 그 칸을 빠져 내려가는 중이면 건너뛴다
+      sealPitByBadger(x, y);
+    }
+  }
+
+  // ===== 🦊 여우: 같은 층 직선 시야 감지 =====
+  // 같은 y(row)에 두더지가 있고, 사이에 흙(1)·암반(2)이 막고 있지 않으며 거리가 FOX_SIGHT_RANGE(6칸) 이내일 때만 본다.
+  function foxSeesPlayer(e) {
+    if (e.type !== 'fox' || !e.alive || e.trapped > 0) return false;
+    if (e.y !== player.y) return false;
+    const dx = player.x - e.x;
+    if (Math.abs(dx) > FOX_SIGHT_RANGE) return false;
+    const step = Math.sign(dx);
+    for (let x = e.x + step; x !== player.x; x += step) {
+      if (isSolid(x, e.y)) return false;
+    }
+    return true;
+  }
+
+  function triggerFoxAlert(e) {
+    boardWrap.classList.add('fox-alert');
+    chaseBanner.textContent = FOX_BANNER_TEXT;
+    chaseBanner.classList.add('fox');
+    chaseBanner.classList.remove('show');
+    void chaseBanner.offsetWidth; // 애니메이션 재시작
+    chaseBanner.classList.add('show');
+    clearTimeout(chaseBannerTimer);
+    chaseBannerTimer = setTimeout(() => {
+      chaseBanner.classList.remove('show');
+      chaseBanner.textContent = CHASE_BANNER_TEXT;
+      chaseBanner.classList.remove('fox');
+    }, 2200);
+    addFloater(e.x, e.y - 0.55, '🦊!', '#ffb703', 1.2, 20);
+    SoundFX.play('alert');
+    vibrate(25);
   }
 
   // 두더지가 빠져 있는 방해꾼의 머리 위를 밟고 지나가는 순간의 연출/포식 처리
@@ -1572,12 +1873,20 @@
   // ===== 30초 추격 전환 =====
   function triggerChase() {
     chaseActive = true;
+    boardWrap.classList.remove('fox-alert');
     boardWrap.classList.add('chase');
+    chaseBanner.textContent = CHASE_BANNER_TEXT;
+    chaseBanner.classList.remove('fox');
     chaseBanner.classList.remove('show');
     void chaseBanner.offsetWidth; // 애니메이션 재시작
     chaseBanner.classList.add('show');
     clearTimeout(chaseBannerTimer);
-    chaseBannerTimer = setTimeout(() => chaseBanner.classList.remove('show'), 2500);
+    chaseBannerTimer = setTimeout(() => {
+      chaseBanner.classList.remove('show');
+      chaseBanner.textContent = CHASE_BANNER_TEXT;
+    }, 2500);
+    SoundFX.play('warn');
+    vibrate([30, 40, 30]);
   }
 
   // ===== 스테이지 시작/종료 =====
@@ -1618,6 +1927,12 @@
     if (!running || finishing) return;
     finishing = true;
     running = false;
+    if (cleared) {
+      SoundFX.play('clear');
+    } else {
+      SoundFX.play('fail');
+      vibrate(60);
+    }
 
     let finalScore = score;
     let stars = 0;
@@ -1683,6 +1998,10 @@
     }
     if (!chaseActive && timeLeft <= CHASE_AT) triggerChase();
     if (feastTimer > 0) feastTimer = Math.max(0, feastTimer - dt);
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) combo = 0;   // 시간 안에 다음 콤보가 안 터지면 콤보 종료
+    }
 
     // 구덩이 메워짐 — 안에 남은 방해꾼은 반드시 먼저 위 칸으로 나온 뒤 흙이 굳는다
     for (let i = holes.length - 1; i >= 0; i--) {
@@ -1773,6 +2092,9 @@
         spawnSparks(g.x, g.y, '#ffd43b', 14);
         spawnParticles(g.x, g.y, '#ffd43b', 8);
         addFloater(g.x, g.y - 0.2, '+100', '#ffe066', 0.9, 13);
+        const comboNow = bumpCombo(g.x, g.y);
+        SoundFX.play('gold', comboNow);
+        vibrate(25);
         if (collected === 3 && !bonusPlan.spawnedPrimary) {
           bonusPlan.spawnedPrimary = true;
           spawnBonus(bonusPlan.primary);
@@ -1796,6 +2118,8 @@
       b.spawn = Math.min(1, b.spawn + dt * 4);
       if (b.x === player.x && b.y === player.y) {
         bonuses.splice(i, 1);
+        SoundFX.play('bonus');
+        vibrate(25);
         if (b.type === 'worm') {
           feastTimer = WORM_FEAST_SEC;
           score += 200;
@@ -1818,7 +2142,7 @@
     // 전반 30초: 0.8x 느린 속도로 자기 층 좌우 왕복 순찰
     // 후반 30초: 팩맨처럼 두더지를 실제 경로로 추격 (기본 0.30초/칸, 타입별 배율: 고양이 1.0 · 오소리 1.2 · 여우 1.3)
     // 두더지와 똑같이 사다리 칸에서만 위·아래로 오르내리고, 발밑이 비면 중력으로 떨어진다.
-    const baseInterval = chaseActive ? CHASE_BASE_INTERVAL : PATROL_BASE_INTERVAL;
+    let anyFoxAlert = false;
     for (const e of enemies) {
       if (!e.alive) continue;
       if (e.climbFx > 0) e.climbFx = Math.max(0, e.climbFx - dt);
@@ -1831,8 +2155,27 @@
         continue;
       }
 
-      // 중력 — 사다리에 매달려 있지 않고 발밑이 비어 있으면 떨어진다 (구덩이에 빠지면 함정)
       const spec = ENEMY_TYPES[e.type];
+
+      // 🦡 오소리: 빈 구덩이 위로 지나가거나 옆에 인접하면 즉시 흙으로 메워 버린다
+      if (e.type === 'badger') badgerSealNearbyPits(e);
+
+      // 🦊 여우: 30초 전이라도 같은 층 직선 시야(6칸 이내)에 두더지가 들어오면 즉시 추격 모드
+      //   두더지가 사다리·낙하로 다른 층으로 벗어나면 다시 순찰로 돌아오고, 30초가 지나면 전원 상시 추격.
+      if (chaseActive) {
+        e.alert = false;
+      } else if (e.type === 'fox') {
+        if (e.alert) {
+          if (e.y !== player.y) e.alert = false;
+        } else if (foxSeesPlayer(e)) {
+          e.alert = true;
+          triggerFoxAlert(e);
+        }
+      }
+      const isChasing = chaseActive || e.alert === true;
+      if (e.alert) anyFoxAlert = true;
+
+      // 중력 — 사다리에 매달려 있지 않고 발밑이 비어 있으면 떨어진다 (구덩이에 빠지면 함정)
       if (!isLadder(e.x, e.y) && !enemyFooted(e.x, e.y)) {
         e.fallT = (e.fallT || 0) + dt;
         if (e.fallT >= ENEMY_FALL_INTERVAL) {
@@ -1843,16 +2186,17 @@
         }
       } else {
         e.fallT = 0;
-        const interval = baseInterval / spec.speedMul;
+        const interval = (isChasing ? CHASE_BASE_INTERVAL : PATROL_BASE_INTERVAL) / spec.speedMul;
         e.moveTimer += dt;
         if (e.moveTimer >= interval) {
           e.moveTimer -= interval;
-          const step = chaseActive ? chaseStep(e) : patrolStep(e);
+          const step = isChasing ? chaseStep(e) : patrolStep(e);
           if (step) {
             e.x = step.x;
             e.y = step.y;
             if (step.dir) e.dir = step.dir;
             if (isPit(e.x, e.y)) trapEnemy(e);
+            if (e.type === 'badger') badgerSealNearbyPits(e);   // 이동 직후에도 주변 구덩이 확인
           }
         }
       }
@@ -1867,6 +2211,8 @@
         }
       }
     }
+
+    boardWrap.classList.toggle('fox-alert', anyFoxAlert && !chaseActive);
 
     // 빠진 방해꾼의 머리를 밟고 지나가는 순간 (게임 오버 아님)
     updateStomp();
@@ -1981,10 +2327,11 @@
     const now = performance.now() / 1000;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 추격 모드 붉은 펄스 틴트
-    if (chaseActive && running) {
+    // 추격 모드 붉은 펄스 틴트 (30초 전 여우 조기 추격 중에는 주황빛)
+    const foxAlertNow = running && !chaseActive && enemies.some(e => e.alive && e.alert);
+    if ((chaseActive || foxAlertNow) && running) {
       const pulse = 0.09 + 0.06 * Math.sin(now * 6.5);
-      ctx.fillStyle = `rgba(255, 66, 36, ${pulse.toFixed(3)})`;
+      ctx.fillStyle = chaseActive ? `rgba(255, 66, 36, ${pulse.toFixed(3)})` : `rgba(255, 150, 30, ${pulse.toFixed(3)})`;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
@@ -2226,6 +2573,23 @@
         ctx.font = '900 13px sans-serif';
         ctx.fillStyle = '#ffd8a8';
         ctx.fillText('↑', cx, cy - 20);
+        ctx.restore();
+      }
+      if (e.alert && !chaseActive) {
+        // 30초 전 여우가 두더지를 발견했을 때 머리 위에 붙는 '!' 경고 배지
+        ctx.save();
+        ctx.fillStyle = '#ff922b';
+        ctx.beginPath();
+        ctx.roundRect(cx + 6, cy - 25, 14, 14, 4);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(20,12,6,0.75)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 12px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', cx + 13, cy - 17.5);
         ctx.restore();
       }
     }
@@ -2539,6 +2903,21 @@
   }
 
   // ===== 이벤트 바인딩 =====
+  // 🔊 / 🔇 음소거 토글 (상태는 localStorage 에 저장)
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    SoundFX.setMuted(!SoundFX.isMuted());
+    applyMuteUI();
+    if (!SoundFX.isMuted()) {
+      SoundFX.unlock();
+      SoundFX.play('gold', 1);   // 음소거 해제 확인음
+    }
+  });
+  // 첫 터치/클릭/키 입력에서 AudioContext 안전하게 unlock (제스처 안에서 생성·재개)
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+    window.addEventListener(ev, () => SoundFX.unlock(), { capture: true, passive: true });
+  });
+
   titleStartBtn.addEventListener('click', startFromTitle);
   titleStageBtn.addEventListener('click', openStageModal);
   titleRankBtn.addEventListener('click', openRankModal);
@@ -2646,6 +3025,7 @@
 
   // ===== 초기화 =====
   async function init() {
+    applyMuteUI();
     const raw = await GameStorage.load();
     profile = normalizeProfile(raw);
     ensureWeekly();   // 주가 바뀌었으면 주간 기록 초기화

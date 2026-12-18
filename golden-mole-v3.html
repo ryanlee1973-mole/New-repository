@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>황금 두더지 v3 (Golden Mole)</title>
+<style>
+  :root {
+    --bg: #1a1410;
+    --panel: #2b211a;
+    --gold: #ffd43b;
+    --gold-dark: #f08c00;
+    --dirt: #8c5a32;
+    --stone: #5c636a;
+    --text: #f8f1e7;
+    --danger: #ff5c5c;
+    --worm: #ff7eb9;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 10px 10px 18px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  header {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: -0.3px;
+  }
+  .stage-badge {
+    background: #3d2e24;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffe8a3;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    font-size: 12px;
+  }
+  .stat {
+    background: #211913;
+    border-radius: 8px;
+    padding: 5px 6px;
+    text-align: center;
+  }
+  .stat span {
+    display: block;
+    font-size: 10px;
+    color: #b8a593;
+  }
+  .stat strong {
+    font-size: 14px;
+    color: #fff;
+  }
+  .stat.warn strong { color: var(--danger); }
+  .stat.feast strong { color: var(--worm); }
+  .legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #cbbba8;
+    padding: 0 2px;
+  }
+  .board-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 9 / 11;
+    background: #120d0a;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 3px solid #423227;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 13, 10, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    gap: 12px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h2 {
+    margin: 0;
+    font-size: 24px;
+    color: var(--gold);
+  }
+  .overlay p {
+    margin: 0;
+    font-size: 13px;
+    color: #e6d8c8;
+    line-height: 1.5;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    color: #24180c;
+    box-shadow: 0 4px 0 #9c5700;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9c5700; }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .hint {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 11.5px;
+    color: #cbbba8;
+    line-height: 1.45;
+  }
+  .dig-btn {
+    width: 100%;
+    height: 60px;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #ff922b, #d9480f);
+    color: #fff;
+    box-shadow: 0 4px 0 #8a2c07;
+    cursor: pointer;
+  }
+  .dig-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a2c07; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top-row">
+      <h1>황금 두더지 v3</h1>
+      <div class="stage-badge" id="stageLabel">튜토리얼 (1/31)</div>
+    </div>
+    <div class="stats">
+      <div class="stat" id="timeBox"><span>남은 시간</span><strong id="timeVal">60</strong></div>
+      <div class="stat"><span>황금</span><strong id="goldVal">0/3</strong></div>
+      <div class="stat"><span>점수</span><strong id="scoreVal">0</strong></div>
+      <div class="stat" id="modeBox"><span>상태</span><strong id="modeVal">순찰</strong></div>
+    </div>
+    <div class="legend" id="enemyLegend">
+      <span>방해꾼: 없음 (튜토리얼)</span>
+      <span>총 31판</span>
+    </div>
+  </header>
+
+  <div class="board-wrap" id="boardWrap">
+    <canvas id="game" width="360" height="440"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="ovTitle">황금 두더지 v3</h2>
+      <p id="ovDesc">
+        총 <strong>31 스테이지</strong> 구성<br>
+        • 튜토리얼: 1판<br>
+        • 초급 10판: 🐱 고양이만 등장<br>
+        • 중급 10판: 🐱 고양이 + 🦡 오소리 추가<br>
+        • 상급 10판: 🐱 고양이 + 🦡 오소리 + 🦊 여우 추가
+      </p>
+      <button class="btn" id="startBtn">게임 시작</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="hint">
+      <strong>모바일:</strong> 화면 드래그 이동<br>
+      <strong>PC:</strong> 방향키/WASD + 스페이스<br>
+      황금 3개 → 지렁이(7초 포식)
+    </div>
+    <button class="dig-btn" id="digBtn">땅 파기 (DIG)</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLS = 9;
+  const ROWS = 11;
+  const TILE = 40;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const stageLabel = document.getElementById('stageLabel');
+  const enemyLegend = document.getElementById('enemyLegend');
+  const timeVal = document.getElementById('timeVal');
+  const timeBox = document.getElementById('timeBox');
+  const goldVal = document.getElementById('goldVal');
+  const scoreVal = document.getElementById('scoreVal');
+  const modeVal = document.getElementById('modeVal');
+  const modeBox = document.getElementById('modeBox');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const startBtn = document.getElementById('startBtn');
+  const digBtn = document.getElementById('digBtn');
+  const boardWrap = document.getElementById('boardWrap');
+
+  // 방해꾼 타입별 특징
+  const ENEMY_TYPES = {
+    cat:    { emoji: '🐱', label: '고양이', color: '#ff8787', speedMul: 1.0,  smart: false },
+    badger: { emoji: '🦡', label: '오소리', color: '#adb5bd', speedMul: 0.9,  smart: true  },
+    fox:    { emoji: '🦊', label: '여우',   color: '#ff922b', speedMul: 1.25, smart: true  }
+  };
+
+  // 4종 기본 지형 패턴 (변형하여 총 31판 구성)
+  const MAP_PATTERNS = [
+    [
+      '000000000',
+      '011101110',
+      '010000010',
+      '011111110',
+      '000000000',
+      '111020111',
+      '000000000',
+      '011111110',
+      '000000000',
+      '111111111',
+      '222222222'
+    ],
+    [
+      '000000000',
+      '111011101',
+      '000000000',
+      '011121110',
+      '000000000',
+      '110111011',
+      '000000000',
+      '111101111',
+      '000000000',
+      '111111111',
+      '222222222'
+    ],
+    [
+      '000000000',
+      '110111011',
+      '000000000',
+      '111020111',
+      '000000000',
+      '011101110',
+      '000000000',
+      '110111011',
+      '000000000',
+      '111111111',
+      '222222222'
+    ],
+    [
+      '000000000',
+      '111010111',
+      '000000000',
+      '011212110',
+      '000000000',
+      '110111011',
+      '000000000',
+      '111020111',
+      '000000000',
+      '111111111',
+      '222222222'
+    ]
+  ];
+
+  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 상급(10)
+  function buildStages() {
+    const list = [];
+
+    // 1. 튜토리얼 (1판)
+    list.push({
+      name: '튜토리얼',
+      tier: '튜토리얼',
+      legend: '방해꾼: 없음 (조작 연습)',
+      map: MAP_PATTERNS[0],
+      golds: [[1,0],[7,0],[4,4],[2,8],[6,8]],
+      player: [4, 2],
+      enemies: []
+    });
+
+    // 2. 초급 1~10판 (고양이만 등장)
+    for (let i = 1; i <= 10; i++) {
+      const catCount = i <= 6 ? 1 : 2;
+      const enemies = [];
+      enemies.push({ x: (i % 2 === 0 ? 1 : 7), y: 6, dir: (i % 2 === 0 ? 1 : -1), type: 'cat' });
+      if (catCount === 2) {
+        enemies.push({ x: (i % 2 === 0 ? 7 : 1), y: 8, dir: (i % 2 === 0 ? -1 : 1), type: 'cat' });
+      }
+      list.push({
+        name: `초급 ${i}`,
+        tier: '초급',
+        legend: `방해꾼: 🐱 고양이 ×${catCount}`,
+        map: MAP_PATTERNS[i % MAP_PATTERNS.length],
+        golds: [[0,0],[8,0],[4,4],[(i%3),8],[8-(i%3),8]],
+        player: [4, 0],
+        enemies
+      });
+    }
+
+    // 3. 중급 1~10판 (고양이 + 오소리 추가)
+    for (let i = 1; i <= 10; i++) {
+      const enemies = [
+        { x: 1, y: 4, dir: 1, type: 'cat' },
+        { x: 7, y: 8, dir: -1, type: 'badger' }
+      ];
+      if (i >= 6) {
+        enemies.push({ x: 4, y: 6, dir: (i % 2 === 0 ? 1 : -1), type: 'cat' });
+      }
+      list.push({
+        name: `중급 ${i}`,
+        tier: '중급',
+        legend: i >= 6 ? '방해꾼: 🐱 고양이 ×2 · 🦡 오소리 ×1' : '방해꾼: 🐱 고양이 ×1 · 🦡 오소리 ×1',
+        map: MAP_PATTERNS[(i + 1) % MAP_PATTERNS.length],
+        golds: [[0,0],[8,0],[4,2],[1,6],[7,6]],
+        player: [4, 0],
+        enemies
+      });
+    }
+
+    // 4. 상급 1~10판 (고양이 + 오소리 + 여우 추가)
+    for (let i = 1; i <= 10; i++) {
+      const enemies = [
+        { x: 1, y: 2, dir: 1, type: 'cat' },
+        { x: 7, y: 6, dir: -1, type: 'badger' },
+        { x: 2, y: 8, dir: 1, type: 'fox' }
+      ];
+      if (i >= 8) {
+        enemies.push({ x: 8, y: 4, dir: -1, type: 'fox' });
+      }
+      list.push({
+        name: `상급 ${i}`,
+        tier: '상급',
+        legend: i >= 8 ? '방해꾼: 🐱 고양이 · 🦡 오소리 · 🦊 여우 ×2' : '방해꾼: 🐱 고양이 · 🦡 오소리 · 🦊 여우',
+        map: MAP_PATTERNS[(i + 2) % MAP_PATTERNS.length],
+        golds: [[0,0],[8,0],[4,4],[0,6],[8,8]],
+        player: [4, 0],
+        enemies
+      });
+    }
+
+    return list;
+  }
+
+  const STAGES = buildStages();
+
+  let stageIdx = 0;
+  let grid = [];
+  let holes = [];
+  let golds = [];
+  let enemies = [];
+  let worm = null;
+  let player = { x: 4, y: 0, dir: 1, moveCd: 0 };
+  let score = 0;
+  let collected = 0;
+  let timeLeft = 60;
+  let feastTimer = 0;
+  let wormSpawned = false;
+  let running = false;
+  let lastTs = 0;
+  let particles = [];
+  let dragDir = { x: 0, y: 0 };
+  let touchStart = null;
+  const keys = {};
+
+  function loadStage(idx) {
+    const s = STAGES[idx];
+    stageLabel.textContent = `${s.name} (${idx + 1}/${STAGES.length})`;
+    enemyLegend.innerHTML = `<span>${s.legend}</span><span>총 ${STAGES.length}판</span>`;
+    grid = s.map.map(row => row.split('').map(Number));
+    holes = [];
+    golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
+    enemies = s.enemies.map(e => ({
+      x: e.x, y: e.y, dir: e.dir, type: e.type,
+      trapped: 0, alive: true, moveTimer: 0
+    }));
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0 };
+    worm = null;
+    wormSpawned = false;
+    collected = 0;
+    timeLeft = 60;
+    feastTimer = 0;
+    particles = [];
+    updateHUD();
+  }
+
+  function updateHUD() {
+    timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
+    timeBox.classList.toggle('warn', timeLeft <= 30);
+    goldVal.textContent = `${collected}/3`;
+    scoreVal.textContent = score;
+    if (feastTimer > 0) {
+      modeVal.textContent = `포식 ${Math.ceil(feastTimer)}s`;
+      modeBox.classList.add('feast');
+    } else if (timeLeft <= 30) {
+      modeVal.textContent = '추격!';
+      modeBox.classList.remove('feast');
+    } else {
+      modeVal.textContent = '순찰';
+      modeBox.classList.remove('feast');
+    }
+  }
+
+  function spawnParticles(gx, gy, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: gx * TILE + TILE / 2,
+        y: gy * TILE + TILE / 2,
+        vx: (Math.random() - 0.5) * 120,
+        vy: (Math.random() - 0.8) * 120,
+        life: 0.35 + Math.random() * 0.25,
+        color
+      });
+    }
+  }
+
+  function isSolid(x, y) {
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
+    return grid[y][x] === 1 || grid[y][x] === 2;
+  }
+
+  function tryDig() {
+    if (!running) return;
+    const tx = player.x + player.dir;
+    const ty = player.y + 1;
+    if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS && grid[ty][tx] === 1) {
+      grid[ty][tx] = 3;
+      holes.push({ x: tx, y: ty, timer: 5.5 });
+      spawnParticles(tx, ty, '#b07a4b', 10);
+      score += 10;
+      updateHUD();
+      return;
+    }
+    if (tx >= 0 && tx < COLS && grid[player.y][tx] === 1) {
+      grid[player.y][tx] = 3;
+      holes.push({ x: tx, y: player.y, timer: 5.5 });
+      spawnParticles(tx, player.y, '#b07a4b', 10);
+      score += 10;
+      updateHUD();
+    }
+  }
+
+  function spawnWorm() {
+    const empties = [];
+    for (let y = 0; y < ROWS - 1; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (grid[y][x] === 0 && (Math.abs(x - player.x) + Math.abs(y - player.y) >= 3)) {
+          empties.push([x, y]);
+        }
+      }
+    }
+    if (empties.length > 0) {
+      const [wx, wy] = empties[Math.floor(Math.random() * empties.length)];
+      worm = { x: wx, y: wy, bob: 0 };
+      spawnParticles(wx, wy, '#ff7eb9', 14);
+    }
+  }
+
+  function endGame(title, desc, btnText, nextStage = false) {
+    running = false;
+    ovTitle.textContent = title;
+    ovDesc.innerHTML = desc;
+    startBtn.textContent = btnText;
+    startBtn.dataset.next = nextStage ? '1' : '0';
+    overlay.classList.remove('hidden');
+  }
+
+  function update(dt) {
+    if (!running) return;
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      endGame('시간 종료!', `현재 점수: <strong>${score}</strong>점`, '다시 도전');
+      return;
+    }
+    if (feastTimer > 0) feastTimer = Math.max(0, feastTimer - dt);
+
+    for (let i = holes.length - 1; i >= 0; i--) {
+      holes[i].timer -= dt;
+      if (holes[i].timer <= 0) {
+        const h = holes[i];
+        grid[h.y][h.x] = 1;
+        holes.splice(i, 1);
+      }
+    }
+
+    player.moveCd -= dt;
+    let ix = dragDir.x;
+    let iy = dragDir.y;
+    if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
+    if (keys['ArrowRight'] || keys['KeyD']) ix = 1;
+    if (keys['ArrowUp'] || keys['KeyW']) iy = -1;
+    if (keys['ArrowDown'] || keys['KeyS']) iy = 1;
+
+    if (player.moveCd <= 0 && (ix !== 0 || iy !== 0)) {
+      let moved = false;
+      if (ix !== 0) {
+        player.dir = ix;
+        const nx = player.x + ix;
+        if (!isSolid(nx, player.y)) {
+          player.x = nx;
+          moved = true;
+        }
+      } else if (iy !== 0) {
+        const ny = player.y + iy;
+        if (!isSolid(player.x, ny)) {
+          player.y = ny;
+          moved = true;
+        }
+      }
+      if (moved) player.moveCd = 0.14;
+    }
+
+    if (player.moveCd <= 0 && player.y < ROWS - 1 && !isSolid(player.x, player.y + 1)) {
+      if (!(keys['ArrowUp'] || keys['KeyW'] || dragDir.y < 0)) {
+        player.y += 1;
+        player.moveCd = 0.12;
+      }
+    }
+
+    for (const g of golds) {
+      if (!g.taken && g.x === player.x && g.y === player.y) {
+        g.taken = true;
+        collected += 1;
+        score += 100;
+        spawnParticles(g.x, g.y, '#ffd43b', 12);
+        if (collected === 3 && !wormSpawned) {
+          wormSpawned = true;
+          spawnWorm();
+        }
+        if (golds.every(item => item.taken)) {
+          score += Math.ceil(timeLeft) * 10;
+          if (stageIdx < STAGES.length - 1) {
+            const next = STAGES[stageIdx + 1];
+            endGame('스테이지 클리어!', `점수: <strong>${score}</strong>점<br>다음: ${next.name} (${next.legend})`, '다음 단계', true);
+          } else {
+            endGame('전 31판 클리어!', `축하합니다! 최종 점수: <strong>${score}</strong>점`, '처음부터 다시', false);
+          }
+          return;
+        }
+      }
+    }
+
+    if (worm) {
+      worm.bob += dt * 5;
+      if (worm.x === player.x && worm.y === player.y) {
+        worm = null;
+        feastTimer = 7;
+        score += 200;
+        spawnParticles(player.x, player.y, '#ff7eb9', 16);
+      }
+    }
+
+    // 방해꾼 AI: 고양이(기본 순찰/추격), 오소리(집요한 추격), 여우(빠른 속도+추격)
+    const chaseMode = timeLeft <= 30;
+    const baseInterval = chaseMode ? 0.30 : 0.50;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (e.trapped > 0) {
+        e.trapped -= dt;
+        continue;
+      }
+      const spec = ENEMY_TYPES[e.type];
+      const interval = baseInterval / spec.speedMul;
+      e.moveTimer += dt;
+      if (e.moveTimer >= interval) {
+        e.moveTimer = 0;
+        if ((chaseMode || (spec.smart && timeLeft <= 45)) && feastTimer <= 0) {
+          const dx = Math.sign(player.x - e.x);
+          const dy = Math.sign(player.y - e.y);
+          if (dx !== 0 && !isSolid(e.x + dx, e.y)) {
+            e.x += dx;
+            e.dir = dx;
+          } else if (dy !== 0 && !isSolid(e.x, e.y + dy)) {
+            e.y += dy;
+          } else if (!isSolid(e.x + e.dir, e.y)) {
+            e.x += e.dir;
+          } else {
+            e.dir *= -1;
+          }
+        } else {
+          const nx = e.x + e.dir;
+          if (!isSolid(nx, e.y)) {
+            e.x = nx;
+          } else {
+            e.dir *= -1;
+          }
+        }
+        if (grid[e.y][e.x] === 3) {
+          e.trapped = 3.2;
+          score += 50;
+          spawnParticles(e.x, e.y, '#ffa94d', 8);
+        }
+      }
+      if (e.x === player.x && e.y === player.y) {
+        if (feastTimer > 0) {
+          e.alive = false;
+          score += 300;
+          spawnParticles(e.x, e.y, '#ff7eb9', 18);
+        } else if (e.trapped <= 0) {
+          endGame('게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!<br>점수: <strong>${score}</strong>점`, '다시 시작');
+          return;
+        }
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    updateHUD();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (timeLeft <= 30 && running) {
+      ctx.fillStyle = 'rgba(255, 60, 60, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const t = grid[y][x];
+        const px = x * TILE;
+        const py = y * TILE;
+        if (t === 1) {
+          ctx.fillStyle = '#8c5a32';
+          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = '#a46d3f';
+          ctx.fillRect(px + 3, py + 3, TILE - 6, 8);
+        } else if (t === 2) {
+          ctx.fillStyle = '#5c636a';
+          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = '#757d85';
+          ctx.fillRect(px + 4, py + 4, TILE - 8, 6);
+        } else if (t === 3) {
+          ctx.strokeStyle = 'rgba(255,212,59,0.28)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+        }
+      }
+    }
+
+    for (const g of golds) {
+      if (g.taken) continue;
+      const cx = g.x * TILE + TILE / 2;
+      const cy = g.y * TILE + TILE / 2;
+      ctx.fillStyle = '#ffd43b';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff3bf';
+      ctx.beginPath();
+      ctx.arc(cx - 3, cy - 3, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (worm) {
+      const cx = worm.x * TILE + TILE / 2;
+      const cy = worm.y * TILE + TILE / 2 + Math.sin(worm.bob) * 3;
+      ctx.strokeStyle = '#ff7eb9';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy + 2);
+      ctx.quadraticCurveTo(cx - 3, cy - 7, cx + 3, cy + 2);
+      ctx.quadraticCurveTo(cx + 8, cy + 8, cx + 11, cy - 2);
+      ctx.stroke();
+    }
+
+    // 방해꾼 (고양이 / 오소리 / 여우)
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const spec = ENEMY_TYPES[e.type];
+      const cx = e.x * TILE + TILE / 2;
+      const cy = e.y * TILE + TILE / 2;
+      ctx.fillStyle = feastTimer > 0 ? '#74c0fc' : (e.trapped > 0 ? '#ffa94d' : spec.color);
+      ctx.beginPath();
+      ctx.roundRect(cx - 14, cy - 14, 28, 28, 8);
+      ctx.fill();
+      ctx.font = '18px sans-serif';
+      ctx.fillText(spec.emoji, cx, cy + 1);
+    }
+
+    // 플레이어 (황금 두더지)
+    const px = player.x * TILE + TILE / 2;
+    const py = player.y * TILE + TILE / 2;
+    ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
+    ctx.beginPath();
+    ctx.arc(px, py, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8590c';
+    ctx.beginPath();
+    ctx.arc(px + player.dir * 9, py + 1, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1a1410';
+    ctx.beginPath();
+    ctx.arc(px + player.dir * 3, py - 4, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life * 2);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', () => {
+    if (startBtn.dataset.next === '1') {
+      stageIdx = Math.min(STAGES.length - 1, stageIdx + 1);
+    } else if (ovTitle.textContent.includes('전 31판')) {
+      stageIdx = 0;
+      score = 0;
+    } else {
+      score = 0;
+    }
+    loadStage(stageIdx);
+    overlay.classList.add('hidden');
+    running = true;
+  });
+
+  digBtn.addEventListener('click', tryDig);
+  digBtn.addEventListener('touchstart', (e) => { e.preventDefault(); tryDig(); });
+
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'Space') { e.preventDefault(); tryDig(); }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  boardWrap.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+  }, { passive: true });
+  boardWrap.addEventListener('touchmove', (e) => {
+    if (!touchStart) return;
+    const dx = e.touches[0].clientX - touchStart.x;
+    const dy = e.touches[0].clientY - touchStart.y;
+    if (Math.hypot(dx, dy) > 16) {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        dragDir = { x: dx > 0 ? 1 : -1, y: 0 };
+      } else {
+        dragDir = { x: 0, y: dy > 0 ? 1 : -1 };
+      }
+    }
+  }, { passive: true });
+  boardWrap.addEventListener('touchend', () => {
+    touchStart = null;
+    dragDir = { x: 0, y: 0 };
+  });
+
+  loadStage(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

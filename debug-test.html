@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||String(e.error)));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+String(e.reason));});(function(){var ce=console.error;console.error=function(){window.__errs.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));return ce.apply(console,arguments);};})();</script>
+<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||String(e.error)));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+String(e.reason));});(function(){var ce=console.error;console.error=function(){window.__errs.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));return ce.apply(console,arguments);};})();(function(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;window.__acCount=0;function Wrapped(){var c=new AC();window.__acCount++;window.__ac=c;return c;}Wrapped.prototype=AC.prototype;try{window.AudioContext=Wrapped;window.webkitAudioContext=Wrapped;}catch(e){}})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>황금 두더지 v4 (Golden Mole)</title>
@@ -3057,6 +3057,7 @@
         foxAlertClass: boardWrap.classList.contains('fox-alert'), chaseClass: boardWrap.classList.contains('chase'),
         bannerText: chaseBanner.textContent, bannerShow: chaseBanner.classList.contains('show'),
         modeText: modeVal.textContent, muteText: muteBtn.textContent, muteClass: muteBtn.className, mutePressed: muteBtn.getAttribute('aria-pressed'),
+        audio: { count: (window.__acCount || 0), state: window.__ac ? window.__ac.state : 'none', sr: window.__ac ? window.__ac.sampleRate : 0 },
         sfx: window.__sfx.slice(), errs: (window.__errs || []).slice()
       };
     },
@@ -3070,8 +3071,7 @@
     clearSfx() { window.__sfx.length = 0; },
     dig(d) { tryDig(d); },
     clickEl(id) { document.getElementById(id).click(); },
-    presetHearts() { profile.hearts = 5; profile.stageUnlocked = STAGES.length; },
-    unlockAll() { for (let i = 0; i < STAGES.length; i++) profile.stages[i] = Object.assign({ stars: 0, bestScore: 0, clears: 0, plays: 0 }, profile.stages[i] || {}); }
+    presetHearts() { profile.hearts = 5; }
   };
 
   init();

@@ -665,9 +665,9 @@
 
   <div class="controls">
     <div class="hint">
-      <strong>모바일:</strong> 드래그 이동 · 아래 3버튼으로 밑 파기<br>
-      <strong>PC:</strong> WASD/방향키 이동 · Z↙ X↓ C↘<br>
-      <span class="hint-extra">황금3→🐛 7초·🐌 +10초</span>
+      <strong>이동</strong> 드래그·WASD · <strong>파기</strong> ↙↓↘ (Z X C)<br>
+      구덩이 빠진 적은 <strong>밟고 통과</strong> · 3.6초 뒤 탈출<br>
+      <span class="hint-extra">30초 뒤 추격 시작 · 황금3→🐛7초·🐌+10초</span>
     </div>
     <div class="dig-row" id="digRow">
       <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)"><span class="dig-arrow">↙</span><span class="dig-label">좌하단</span><span class="dig-key">Z</span></button>
@@ -815,6 +815,10 @@
   };
   const PATROL_BASE_INTERVAL = 0.50 / 0.8; // 0.625초/칸 (고양이 1.0x · 0.8배 순찰) → 기존 0.50초보다 20% 느림
   const CHASE_BASE_INTERVAL = 0.30;        // 0.30초/칸 (고양이 1.0x 추격)
+
+  // ===== 구덩이(함정) 규칙 — 로드 러너식 + 황금 두더지 고유 =====
+  const HOLE_LIFE = 5.5;   // 파놓은 구덩이가 흙으로 다시 굳는 시간
+  const TRAP_TIME = 3.6;   // 구덩이에 빠진 방해꾼이 기어 올라오기까지 (구덩이가 굳기 전에 반드시 탈출)
 
   // 4종 기본 지형 패턴 — 모두 위→아래 4개 층 구조 (4층 → 3층 → 2층 → 1층)
   //   y0: 4층 통로          y1: 4→3층 흙층        y2: 3층 통로        y3: 3→2층 흙층
@@ -1281,9 +1285,9 @@
     golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
-      trapped: 0, alive: true, moveTimer: 0
+      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0
     }));
-    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0 };
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, overTrap: null, stompKey: '' };
     bonuses = [];
     collected = 0;
     score = 0;
@@ -1305,6 +1309,16 @@
     return grid[y][x] === 1 || grid[y][x] === 2;
   }
 
+  // 파놓은 구덩이(3)인가 — 두더지에게는 '밟고 지나가는 바닥', 방해꾼에게는 함정
+  function isPit(x, y) {
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] === 3;
+  }
+
+  // 두더지는 구덩이로 뚫고 내려가지 않고 위를 밟고 지나간다 (흙·강철과 같이 막힌 칸으로 본다)
+  function blocksPlayer(x, y) {
+    return isSolid(x, y) || isPit(x, y);
+  }
+
   // ===== 땅 파기 =====
   // 밑 3방향만 판다: dirX = -1 좌하단 (x-1, y+1) · 0 하단 (x, y+1) · +1 우하단 (x+1, y+1)
   // 같은 층 옆 칸(px±1, py)은 파지 않는다.
@@ -1316,11 +1330,148 @@
     if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return;
     if (grid[ty][tx] !== 1) return;
     grid[ty][tx] = 3;
-    holes.push({ x: tx, y: ty, timer: 5.5 });
+    holes.push({ x: tx, y: ty, timer: HOLE_LIFE });
     spawnDirt(tx, ty);
     spawnParticles(tx, ty, '#c08552', 4);
     score += 10;
+    // 발밑을 파서 구덩이를 만들었을 때 그 위 칸에 서 있던 방해꾼은 그대로 빠진다
+    for (const e of enemies) {
+      if (e.alive && e.trapped <= 0 && e.x === tx && e.y === ty - 1) {
+        e.y = ty;
+        e.moveTimer = 0;
+        trapEnemy(e);
+      }
+    }
     updateHUD();
+  }
+
+  // ===== 구덩이 함정 · 머리 밟고 지나가기 · 탈출 =====
+  // 방해꾼이 파놓은 구덩이에 빠진다 (로드 러너식). 두더지는 그 위를 밟고 지나가며 안전하다.
+  function trapEnemy(e) {
+    if (e.trapped > 0) return;
+    e.trapped = TRAP_TIME;
+    e.moveTimer = 0;
+    e.squash = 0;
+    e.climbFx = 0;
+    score += 50;
+    spawnParticles(e.x, e.y, '#ffa94d', 10);
+    addFloater(e.x, e.y - 0.45, '함정! +50', '#ffa94d', 1.0, 12);
+  }
+
+  // 일정 시간이 지나면 죽지 않고 구덩이 위 칸으로 기어 올라와 다시 움직인다
+  function climbOutOfPit(e) {
+    e.trapped = 0;
+    e.moveTimer = 0;
+    const up = e.y - 1;
+    if (up >= 0 && !isSolid(e.x, up)) {
+      e.y = up;
+      e.climbFx = 0.5;
+      spawnParticles(e.x, e.y, '#c08552', 5);
+      addFloater(e.x, e.y - 0.45, '기어 올라옴!', '#ffd8a8', 0.9, 11);
+    } else if (isPit(e.x, e.y)) {
+      e.trapped = 0.15;   // 위가 막혀 있으면 구덩이가 굳기 전에 다시 시도한다
+    }
+  }
+
+  // 지렁이 포식 모드에서 방해꾼을 먹어치운다
+  function eatEnemy(e) {
+    e.alive = false;
+    e.trapped = 0;
+    score += 300;
+    spawnSparks(e.x, e.y, '#ff7eb9', 24);
+    spawnParticles(e.x, e.y, '#ff7eb9', 14);
+    addFloater(e.x, e.y - 0.2, '포식! +300', '#ff9ccf', 1.1, 15);
+  }
+
+  // 두더지가 빠져 있는 방해꾼의 머리 위를 밟고 지나가는 순간의 연출/포식 처리
+  function updateStomp() {
+    const under = enemies.find(e => e.alive && e.trapped > 0 && e.x === player.x && e.y === player.y + 1);
+    player.overTrap = under || null;
+    if (!under) {
+      player.stompKey = '';
+      return;
+    }
+    if (feastTimer > 0) {
+      eatEnemy(under);
+      player.overTrap = null;
+      player.stompKey = '';
+      return;
+    }
+    const key = `${under.x},${under.y}`;
+    if (player.stompKey !== key) {
+      player.stompKey = key;
+      addFloater(player.x, player.y - 0.55, '머리 밟고 통과!', '#ffe8a3', 1.0, 12);
+      spawnParticles(under.x, under.y, '#c08552', 5);
+    }
+    under.squash = 0.25;
+  }
+
+  // ===== 방해꾼 길찾기 =====
+  // 지나갈 수 있는 칸: 빈 칸(0)과 파놓은 구덩이(3). 흙(1)·강철(2)은 막힌다.
+  function canWalk(x, y) {
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] !== 1 && grid[y][x] !== 2;
+  }
+  const STEP_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  // 전반 30초: 자기 층에서 좌우 왕복 순찰
+  function patrolStep(e) {
+    if (!canWalk(e.x + e.dir, e.y)) {
+      e.dir = -e.dir;
+      if (!canWalk(e.x + e.dir, e.y)) return null;
+    }
+    return { x: e.x + e.dir, y: e.y, dir: e.dir };
+  }
+
+  // 후반 30초: 팩맨처럼 두더지가 있는 칸까지 실제 경로(사다리·구멍 포함)를 찾아 한 칸씩
+  function chaseStep(e) {
+    const step = bfsFirstStep(e.x, e.y, player.x, player.y);
+    if (step) return step;
+    const dx = Math.sign(player.x - e.x);
+    if (dx !== 0 && canWalk(e.x + dx, e.y)) return { x: e.x + dx, y: e.y, dir: dx };
+    const flip = -e.dir;
+    if (canWalk(e.x + flip, e.y)) return { x: e.x + flip, y: e.y, dir: flip };
+    return null;
+  }
+
+  // BFS로 최단 경로의 '첫 한 칸'을 찾는다 (없으면 null)
+  function bfsFirstStep(sx, sy, tx, ty) {
+    if (sx === tx && sy === ty) return null;
+    if (!canWalk(tx, ty)) return null;
+    const total = COLS * ROWS;
+    const prev = new Int16Array(total).fill(-1);
+    const seen = new Uint8Array(total);
+    const queue = new Int16Array(total);
+    const start = sy * COLS + sx;
+    const goal = ty * COLS + tx;
+    let head = 0, tail = 0;
+    seen[start] = 1;
+    queue[tail++] = start;
+    let found = false;
+    while (head < tail) {
+      const cur = queue[head++];
+      if (cur === goal) { found = true; break; }
+      const cx = cur % COLS;
+      const cy = (cur - cx) / COLS;
+      for (const [dx, dy] of STEP_DIRS) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (!canWalk(nx, ny)) continue;
+        const ni = ny * COLS + nx;
+        if (seen[ni]) continue;
+        seen[ni] = 1;
+        prev[ni] = cur;
+        queue[tail++] = ni;
+      }
+    }
+    if (!found) return null;
+    let node = goal;
+    while (prev[node] !== -1 && prev[node] !== start) node = prev[node];
+    if (prev[node] === -1) return null;
+    const nx = node % COLS;
+    const ny = (node - nx) / COLS;
+    const step = { x: nx, y: ny };
+    if (ny === sy) step.dir = nx - sx;
+    return step;
   }
 
   // ===== 보너스 아이템 (지렁이 / 달팽이) =====
@@ -1462,14 +1613,35 @@
     if (!chaseActive && timeLeft <= CHASE_AT) triggerChase();
     if (feastTimer > 0) feastTimer = Math.max(0, feastTimer - dt);
 
-    // 구덩이 메워짐
+    // 구덩이 메워짐 — 안에 남은 방해꾼은 반드시 먼저 위 칸으로 나온 뒤 흙이 굳는다
     for (let i = holes.length - 1; i >= 0; i--) {
-      holes[i].timer -= dt;
-      if (holes[i].timer <= 0) {
-        const h = holes[i];
-        if (grid[h.y][h.x] === 3) grid[h.y][h.x] = 1;
-        holes.splice(i, 1);
+      const h = holes[i];
+      h.timer -= dt;
+      if (h.timer > 0) continue;
+      const stuck = enemies.filter(e => e.alive && e.x === h.x && e.y === h.y);
+      if (stuck.length) {
+        const upOk = h.y - 1 >= 0 && !isSolid(h.x, h.y - 1);
+        if (!upOk) {
+          h.timer = 0.6;   // 위가 막혀 있으면 적을 땅에 가둬버릴 수 없으니 구덩이를 조금 더 유지한다
+          continue;
+        }
+        for (const e of stuck) {
+          e.y = h.y - 1;
+          e.trapped = 0;
+          e.moveTimer = 0;
+          e.climbFx = 0.5;
+          spawnParticles(e.x, e.y, '#c08552', 5);
+          addFloater(e.x, e.y - 0.45, '기어 올라옴!', '#ffd8a8', 0.9, 11);
+        }
       }
+      // 두더지가 구덩이 안에 들어와 있으면 굳기 전에 위 칸으로 올려보낸다
+      if (player.x === h.x && player.y === h.y && h.y - 1 >= 0 && !isSolid(h.x, h.y - 1)) {
+        player.y = h.y - 1;
+        player.moveCd = 0.12;
+      }
+      if (grid[h.y][h.x] === 3) grid[h.y][h.x] = 1;
+      holes.splice(i, 1);
+      spawnParticles(h.x, h.y, '#8c5a32', 3);
     }
 
     // 플레이어 이동
@@ -1486,12 +1658,13 @@
       if (ix !== 0) {
         player.dir = ix;
         const nx = player.x + ix;
-        if (!isSolid(nx, player.y)) {
+        if (!blocksPlayer(nx, player.y)) {
           player.x = nx;
           moved = true;
         }
       } else if (iy !== 0) {
         const ny = player.y + iy;
+        // 아래로 직접 내려갈 때만 구덩이 안으로 들어간다 (그 뒤로는 아래 층까지 떨어진다)
         if (!isSolid(player.x, ny)) {
           player.y = ny;
           moved = true;
@@ -1500,10 +1673,17 @@
       if (moved) player.moveCd = 0.14;
     }
 
-    if (player.moveCd <= 0 && player.y < ROWS - 1 && !isSolid(player.x, player.y + 1)) {
-      if (!(keys['ArrowUp'] || keys['KeyW'] || dragDir.y < 0)) {
-        player.y += 1;
-        player.moveCd = 0.12;
+    // 아래로 떨어지기 — 구덩이는 두더지에게도 ‘밟고 지나가는 바닥’이다.
+    // (구덩이 안에 들어가 있으면 예전처럼 아래 층까지 그대로 떨어진다)
+    const inPit = isPit(player.x, player.y);
+    if (player.moveCd <= 0 && player.y < ROWS - 1) {
+      const belowSolid = isSolid(player.x, player.y + 1);
+      const belowPit = isPit(player.x, player.y + 1);
+      if (!belowSolid && (!belowPit || inPit)) {
+        if (!(keys['ArrowUp'] || keys['KeyW'] || dragDir.y < 0)) {
+          player.y += 1;
+          player.moveCd = 0.12;
+        }
       }
     }
 
@@ -1559,60 +1739,49 @@
 
     // 방해꾼 AI
     // 전반 30초: 0.8x 느린 속도로 자기 층 좌우 왕복 순찰
-    // 후반 30초: 추격 전환 + 가속 (기본 0.30초/칸, 타입별 배율: 고양이 1.0 · 오소리 1.2 · 여우 1.3)
+    // 후반 30초: 팩맨처럼 두더지를 실제 경로로 추격 (기본 0.30초/칸, 타입별 배율: 고양이 1.0 · 오소리 1.2 · 여우 1.3)
     const baseInterval = chaseActive ? CHASE_BASE_INTERVAL : PATROL_BASE_INTERVAL;
     for (const e of enemies) {
       if (!e.alive) continue;
+      if (e.climbFx > 0) e.climbFx = Math.max(0, e.climbFx - dt);
+      if (e.squash > 0) e.squash = Math.max(0, e.squash - dt);
+
+      // --- 구덩이에 빠진 방해꾼: 시간이 될 때까지 꼼짝 못 하고, 두더지를 해치지도 못한다 ---
       if (e.trapped > 0) {
         e.trapped -= dt;
+        if (e.trapped <= 0) climbOutOfPit(e);
         continue;
       }
+
       const spec = ENEMY_TYPES[e.type];
       const interval = baseInterval / spec.speedMul;
       e.moveTimer += dt;
       if (e.moveTimer >= interval) {
         e.moveTimer -= interval;
-        if (chaseActive) {
-          const dx = Math.sign(player.x - e.x);
-          const dy = Math.sign(player.y - e.y);
-          if (dx !== 0 && !isSolid(e.x + dx, e.y)) {
-            e.x += dx;
-            e.dir = dx;
-          } else if (dy !== 0 && !isSolid(e.x, e.y + dy)) {
-            e.y += dy;
-          } else if (!isSolid(e.x + e.dir, e.y)) {
-            e.x += e.dir;
-          } else {
-            e.dir *= -1;
-          }
-        } else {
-          const nx = e.x + e.dir;
-          if (!isSolid(nx, e.y)) {
-            e.x = nx;
-          } else {
-            e.dir *= -1;
-          }
-        }
-        if (grid[e.y][e.x] === 3) {
-          e.trapped = 3.2;
-          score += 50;
-          spawnParticles(e.x, e.y, '#ffa94d', 10);
-          addFloater(e.x, e.y - 0.2, '함정! +50', '#ffa94d', 0.9, 12);
+        const step = chaseActive ? chaseStep(e) : patrolStep(e);
+        if (step) {
+          e.x = step.x;
+          e.y = step.y;
+          if (step.dir) e.dir = step.dir;
+          // 구덩이 칸에 들어오거나, 구덩이 바로 위를 지나가면 그대로 빠진다
+          if (isPit(e.x, e.y)) trapEnemy(e);
+          else if (isPit(e.x, e.y + 1)) { e.y += 1; trapEnemy(e); }
         }
       }
+
+      if (e.climbFx > 0) continue;   // 막 기어 올라온 순간은 잠깐 봐준다
       if (e.x === player.x && e.y === player.y) {
         if (feastTimer > 0) {
-          e.alive = false;
-          score += 300;
-          spawnSparks(e.x, e.y, '#ff7eb9', 24);
-          spawnParticles(e.x, e.y, '#ff7eb9', 14);
-          addFloater(e.x, e.y - 0.2, '포식! +300', '#ff9ccf', 1.1, 15);
-        } else if (e.trapped <= 0) {
+          eatEnemy(e);
+        } else {
           finishStage(false, '게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!`);
           return;
         }
       }
     }
+
+    // 빠진 방해꾼의 머리를 밟고 지나가는 순간 (게임 오버 아님)
+    updateStomp();
 
     // 파티클 / 플로팅 텍스트
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -1630,6 +1799,93 @@
     }
 
     updateHUD();
+  }
+
+  // 구덩이에 빠진 방해꾼: 구덩이 위쪽에 머리만 내밀고 발버둥치는 모습
+  // (아래는 흙 앞턱에 가려져 '구덩이 속에 갇혔다'는 게 바로 읽힌다)
+  function drawTrappedEnemy(e, now) {
+    const spec = ENEMY_TYPES[e.type];
+    const cx = e.x * TILE + TILE / 2;
+    const cy = e.y * TILE + TILE / 2;
+    const shake = Math.sin(now * 26 + e.x * 2.3) * 1.6;
+    const stomped = player.overTrap === e;   // 두더지가 머리를 밟고 있는 순간
+    const sinking = stomped || e.squash > 0;
+    // 구덩이 속 어둠 (깊이감)
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 4, TILE / 2 - 4, TILE / 3.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(cx - 15, cy - TILE / 2 + 4, 30, TILE - 6, 7);
+    ctx.clip();
+    const sink = sinking ? 9 : 6;
+    ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
+    ctx.beginPath();
+    ctx.roundRect(cx - 12 + shake, cy - 15 + sink, 24, 24, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,12,6,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.font = '17px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(spec.emoji, cx + shake, cy + sink - 2);
+    ctx.restore();
+
+    // 구덩이 앞턱 흙: 아래 절반을 덮어 빠져 있는 느낌을 준다
+    ctx.fillStyle = '#8c5a32';
+    ctx.beginPath();
+    ctx.roundRect(cx - TILE / 2 + 2, cy + 13, TILE - 4, TILE / 2 - 13, 3);
+    ctx.fill();
+    ctx.fillStyle = '#a46d3f';
+    ctx.beginPath();
+    ctx.roundRect(cx - TILE / 2 + 3, cy + 14, TILE - 6, 4, 2);
+    ctx.fill();
+
+    // 땀방울 (발버둥)
+    const sw = 0.5 + 0.5 * Math.sin(now * 7 + e.x);
+    ctx.fillStyle = `rgba(116,192,252,${(0.55 + 0.35 * sw).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(cx - 16, cy - 8 - sw * 3, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + 16, cy - 5 - (1 - sw) * 3, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 남은 시간 배지 (구덩이 오른쪽 아래 모서리)
+    const label = Math.ceil(e.trapped) + 's';
+    ctx.font = '800 9px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const bw = ctx.measureText(label).width + 8;
+    ctx.fillStyle = 'rgba(20,12,6,0.86)';
+    ctx.beginPath();
+    ctx.roundRect(cx + TILE / 2 - bw - 1.5, cy + TILE / 2 - 12, bw, 11, 5);
+    ctx.fill();
+    ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : '#ffe8a3';
+    ctx.fillText(label, cx + TILE / 2 - bw / 2 - 1.5, cy + TILE / 2 - 6.4);
+
+    // "도와줘!" 말풍선
+    if (!stomped) {
+      const txt = '도와줘!';
+      ctx.font = '800 8px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+      const tw = ctx.measureText(txt).width + 9;
+      const bx = cx + 3;
+      const by = cy - TILE / 2 - 3;
+      ctx.fillStyle = 'rgba(255,255,255,0.93)';
+      ctx.beginPath();
+      ctx.roundRect(bx - tw / 2, by - 10, tw, 12, 5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(bx - 2, by + 1);
+      ctx.lineTo(bx + 2, by + 1);
+      ctx.lineTo(bx, by + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#24180c';
+      ctx.fillText(txt, bx, by - 3.8);
+    }
   }
 
   // ===== 그리기 =====
@@ -1661,11 +1917,28 @@
           ctx.fillStyle = '#757d85';
           ctx.fillRect(px + 4, py + 4, TILE - 8, 6);
         } else if (t === 3) {
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+          // 구덩이: 흙을 파내 생긴 깊은 구멍 (두더지는 위를 밟고 지나간다)
+          const pitGrad = ctx.createLinearGradient(px, py, px, py + TILE);
+          pitGrad.addColorStop(0, '#2a1a10');
+          pitGrad.addColorStop(0.55, '#150d07');
+          pitGrad.addColorStop(1, '#3a2413');
+          ctx.fillStyle = pitGrad;
           ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-          ctx.strokeStyle = 'rgba(255,212,59,0.35)';
+          ctx.strokeStyle = '#a46d3f';
           ctx.lineWidth = 2;
-          ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+          ctx.strokeRect(px + 2.5, py + 2.5, TILE - 5, TILE - 5);
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = 'rgba(255,212,59,0.40)';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(px + 6.5, py + 6.5, TILE - 13, TILE - 13);
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(196,133,82,0.35)';
+          ctx.beginPath();
+          ctx.arc(px + 12, py + TILE - 13, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(px + TILE - 13, py + TILE - 16, 1.8, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     }
@@ -1760,34 +2033,51 @@
       }
     }
 
+    // 구덩이에 빠진 방해꾼: 구덩이 속에 반쯤 잠긴 모습 + 발버둥
+    for (const e of enemies) {
+      if (!e.alive || e.trapped <= 0) continue;
+      drawTrappedEnemy(e, now);
+    }
+
     // 방해꾼
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const e of enemies) {
-      if (!e.alive) continue;
+      if (!e.alive || e.trapped > 0) continue;
       const spec = ENEMY_TYPES[e.type];
       const cx = e.x * TILE + TILE / 2;
       const cy = e.y * TILE + TILE / 2;
-      ctx.fillStyle = feastTimer > 0 ? '#74c0fc' : (e.trapped > 0 ? '#ffa94d' : spec.color);
+      ctx.fillStyle = feastTimer > 0 ? '#74c0fc' : spec.color;
       ctx.beginPath();
       ctx.roundRect(cx - 14, cy - 14, 28, 28, 8);
       ctx.fill();
       ctx.font = '18px sans-serif';
       ctx.fillText(spec.emoji, cx, cy + 1);
-      if (e.trapped > 0) {
-        ctx.font = '700 10px sans-serif';
-        ctx.fillStyle = '#24180c';
-        ctx.fillText(Math.ceil(e.trapped) + 's', cx, cy + 18);
+      if (e.climbFx > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, e.climbFx * 2.4);
+        ctx.font = '900 13px sans-serif';
+        ctx.fillStyle = '#ffd8a8';
+        ctx.fillText('↑', cx, cy - 20);
+        ctx.restore();
       }
     }
 
-    // 플레이어 (황금 두더지)
+    // 플레이어 (황금 두더지) — 빠진 방해꾼의 머리 위를 밟고 지나갈 때는 살짝 내려서 밟는 모습
+    const stompDrop = player.overTrap ? 5 : 0;
+    if (player.overTrap) {
+      ctx.strokeStyle = 'rgba(255,232,163,0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py + stompDrop + 9, 13 + Math.sin(now * 12) * 1.4, 0.18 * Math.PI, 0.82 * Math.PI);
+      ctx.stroke();
+    }
     ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
-    ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py + stompDrop, 14, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e8590c';
-    ctx.beginPath(); ctx.arc(px + player.dir * 9, py + 1, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + player.dir * 9, py + stompDrop + 1, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#1a1410';
-    ctx.beginPath(); ctx.arc(px + player.dir * 3, py - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
 
     // 파티클
     for (const p of particles) {

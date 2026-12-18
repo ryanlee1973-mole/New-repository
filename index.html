@@ -126,6 +126,7 @@
     border: 3px solid #423227;
     box-shadow: 0 6px 18px rgba(0,0,0,0.45);
     transition: border-color .25s;
+    touch-action: none;   /* 모바일 드래그 중 브라우저 스크롤·뒤로가기 제스처에 터치를 뺏기지 않는다 */
   }
   .board-wrap.chase {
     border-color: #ff7a2f;
@@ -667,7 +668,7 @@
     <div class="hint">
       <strong>이동</strong> 좌우 드래그·A/D · <strong>사다리</strong>에서만 ↑↓<br>
       <strong>파기</strong> ↙↓↘ (Z X C) · ↓ 파면 아래층으로 낙하<br>
-      <span class="hint-extra">빠진 적 밟고 통과·3.6초 탈출 · 30초 추격 · 3개→🐛7초·🐌+10초</span>
+      <span class="hint-extra"><b style="color:#c08552">갈색 흙</b>=팔 수 있음 · <b style="color:#adb5bd">회색 암반</b>=못 파는 블록<br>빠진 적 밟고 통과·3.6초 탈출 · 30초 추격 · 3개→🐛7초·🐌+10초</span>
     </div>
     <div class="dig-row" id="digRow">
       <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)"><span class="dig-arrow">↙</span><span class="dig-label">좌하단</span><span class="dig-key">Z</span></button>
@@ -822,13 +823,15 @@
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
   // 4종 기본 지형 패턴 — 모두 위→아래 4개 층 구조 (4층 → 3층 → 2층 → 1층)
-  //   y0: 4층 통로          y1: 4→3층 흙층        y2: 3층 통로        y3: 3→2층 흙층
-  //   y4: 2층 통로          y5: 2→1층 흙층        y6~y7: 1층 통로    y8~y9: 지반    y10: 강철
-  //   1 = 흙(아래 3방향 디그로 파기) · 2 = 강철 · 3 = 구덩이 · 4 = 사다리 · 0 = 빈 칸
+  //   모든 층 통로가 똑같이 1칸 높이다. 맨 아래 1층만 높아지지 않는다.
+  //   y0: 4층 통로(1칸)   y1: 4→3층 흙층(+사다리)   y2: 3층 통로(1칸)   y3: 3→2층 흙층(+사다리)
+  //   y4: 2층 통로(1칸)   y5: 2→1층 흙층(+사다리)   y6: 1층 통로(1칸)   y7~y10: 아래 바닥 지반(전부 암반)
+  //   1 = 팔 수 있는 흙(갈색, 아래 3방향 디그로 파기) · 2 = 단단한 암반/강철(회색, 못 팜)
+  //   3 = 구덩이 · 4 = 사다리 · 0 = 빈 칸
   //   사다리(4) 칸에서만 위·아래로 오르내릴 수 있고, 사다리가 없는 칸에서는 절대 위로 올라가지 못한다.
-  //   발밑이 흙·강철·사다리 꼭대기·빠진 방해꾼의 머리가 아니면 중력으로 아래로 떨어진다.
-  //   y6의 '4'는 1층 바닥(y7)까지 이어지는 사다리라 1층에서도 위층으로 다시 올라갈 수 있다.
-  //   흙층의 '2'는 강철 기둥이라 그 아래로는 팔 수 없고, y8~y9 지반도 파지 못한다.
+  //   사다리 바로 아래 칸(1층 통로 y6의 사다리 열)에서 위로 드래그/↑하면 y5 사다리를 타고 2층(y4)으로 올라간다.
+  //   발밑이 흙·암반·사다리 꼭대기·빠진 방해꾼의 머리가 아니면 중력으로 아래로 떨어진다.
+  //   흙층의 '2'는 암반 기둥이라 그 아래로는 팔 수 없고, y7~y10 바닥 지반도 전부 '2'라 파지 못한다.
   const MAP_PATTERNS = [
     [
       '000000000',
@@ -837,10 +840,10 @@
       '111121114',
       '000000000',
       '411112111',
-      '400000000',
       '000000000',
-      '111121111',
-      '111111111',
+      '222222222',
+      '222222222',
+      '222222222',
       '222222222'
     ],
     [
@@ -850,10 +853,10 @@
       '411121111',
       '000000000',
       '111121114',
-      '000000004',
       '000000000',
-      '121111211',
-      '111212111',
+      '222222222',
+      '222222222',
+      '222222222',
       '222222222'
     ],
     [
@@ -863,10 +866,10 @@
       '112112114',
       '000000000',
       '411211111',
-      '400000000',
       '000000000',
-      '112111211',
-      '111121111',
+      '222222222',
+      '222222222',
+      '222222222',
       '222222222'
     ],
     [
@@ -876,30 +879,30 @@
       '411121111',
       '000000000',
       '111112114',
-      '000000004',
       '000000000',
-      '111121111',
-      '111111111',
+      '222222222',
+      '222222222',
+      '222222222',
       '222222222'
     ]
   ];
 
-  // 패턴별 황금 5개 배치 — 4층 1개 → 3층 1개 → 2층 1개 → 1층 2개
+  // 패턴별 황금 5개 배치 — 4층(y0) 1개 → 3층(y2) 1개 → 2층(y4) 1개 → 1층(y6) 2개
   // (3번째 = 2층 황금을 먹는 순간 보너스 아이템 등장, 1층 2개까지 먹으면 클리어)
   const MAP_GOLDS = [
-    [[2, 0], [7, 2], [2, 4], [1, 7], [7, 7]],   // 패턴 0
-    [[6, 0], [2, 2], [6, 4], [3, 7], [7, 7]],   // 패턴 1
-    [[7, 0], [1, 2], [7, 4], [2, 7], [6, 7]],   // 패턴 2
-    [[1, 0], [7, 2], [1, 4], [2, 7], [7, 7]]    // 패턴 3
+    [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]],   // 패턴 0
+    [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]],   // 패턴 1
+    [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]],   // 패턴 2
+    [[1, 0], [7, 2], [1, 4], [2, 6], [7, 6]]    // 패턴 3
   ];
 
-  // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층 바닥(y7) 두 곳 — 황금이 없는 열
-  // (1층은 y7 바닥에서만 걸어 다닌다 — y6은 사다리가 지나는 빈 공간이라 중력으로 y7에 내려앉는다)
+  // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층(y6) 두 곳 — 황금이 없는 열
+  // (1층도 위층처럼 1칸 높이 통로 y6을 y7 암반 바닥 위에서 걸어 다닌다)
   const ENEMY_SLOTS = {
     s1: { x: 4, y: 2, dir: -1 },   // 3층 한가운데
     s2: { x: 4, y: 4, dir: 1 },    // 2층 한가운데
-    s3: { x: 4, y: 7, dir: 1 },    // 1층 바닥 한가운데
-    s4: { x: 5, y: 7, dir: -1 },   // 1층 바닥 한가운데 오른쪽
+    s3: { x: 4, y: 6, dir: 1 },    // 1층 통로 한가운데
+    s4: { x: 5, y: 6, dir: -1 },   // 1층 통로 한가운데 오른쪽
     s5: { x: 0, y: 4, dir: 1 }     // 2층 왼쪽 끝
   };
   function makeEnemies(pairs) {
@@ -1348,14 +1351,14 @@
   // ↓ 하단으로 발밑 흙을 파면 그 구덩이로 두더지가 그대로 떨어진다(아래층 통로에 착지).
   // 단, 그 구덩이에 방해꾼이 이미 빠져 있으면(흙이 아니라서 팔 수도 없고) 그 머리를 밟고 서 있을 수 있다.
   const DIG_DIRS = { left: -1, down: 0, right: 1 };
-  const BEDROCK_Y = 8;   // 1층 바닥(y7) 아래 지반(y8~)은 단단해서 파지 못한다
+  const BEDROCK_Y = 7;   // 1층 바닥(y7~y10)은 전부 단단한 암반이라 파지 못한다
   function tryDig(dirX) {
     if (!running) return;
     const tx = player.x + dirX;
     const ty = player.y + 1;
     if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return;
     if (ty >= BEDROCK_Y) {
-      addFloater(tx, ty - 0.35, '단단한 지반!', '#b8a593', 0.8, 11);
+      addFloater(tx, ty - 0.35, '단단한 암반!', '#b8a593', 0.8, 11);
       return;
     }
     if (grid[ty][tx] !== 1) return;
@@ -1733,7 +1736,8 @@
           moved = true;
         }
       } else if (iy < 0) {
-        // 위로는 사다리 칸에서만: 지금 칸이 사다리이거나, 위 칸이 사다리일 때만 오른다
+        // 위로는 사다리 칸에서만: 지금 칸이 사다리이거나, 바로 위 칸이 사다리일 때만 오른다
+        // (1층 통로 y6의 사다리 열처럼 '사다리 바로 아래 칸'에서 위로 드래그/↑하면 y5 사다리 → 2층 y4로 올라간다)
         const ny = player.y - 1;
         if (ny >= 0 && !isSolid(player.x, ny) && (isLadder(player.x, player.y) || isLadder(player.x, ny))) {
           player.y = ny;
@@ -1991,15 +1995,54 @@
         const px = x * TILE;
         const py = y * TILE;
         if (t === 1) {
-          ctx.fillStyle = '#8c5a32';
+          // 팔 수 있는 흙(1): 따뜻한 갈색 흙 블록 — 윗면 표면선 + 작은 흙 알갱이
+          const dirtGrad = ctx.createLinearGradient(px, py, px, py + TILE);
+          dirtGrad.addColorStop(0, '#a46d3f');
+          dirtGrad.addColorStop(0.45, '#8c5a32');
+          dirtGrad.addColorStop(1, '#744a28');
+          ctx.fillStyle = dirtGrad;
           ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
-          ctx.fillStyle = '#a46d3f';
-          ctx.fillRect(px + 3, py + 3, TILE - 6, 8);
+          ctx.fillStyle = '#b57c4a';
+          ctx.fillRect(px + 3, py + 3, TILE - 6, 6);
+          ctx.fillStyle = 'rgba(90, 55, 28, 0.55)';
+          ctx.beginPath(); ctx.arc(px + 10, py + 19, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 27, py + 28, 1.7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(214, 160, 105, 0.5)';
+          ctx.beginPath(); ctx.arc(px + 26, py + 15, 1.6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 13, py + 30, 1.3, 0, Math.PI * 2); ctx.fill();
         } else if (t === 2) {
-          ctx.fillStyle = '#5c636a';
+          // 단단해서 팔 수 없는 암반/강철(2): 차가운 회색 금속판 — 베벨 테두리 + 모서리 리벳 + 대각선 균열
+          ctx.fillStyle = '#20262b';
           ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
-          ctx.fillStyle = '#757d85';
-          ctx.fillRect(px + 4, py + 4, TILE - 8, 6);
+          const rockGrad = ctx.createLinearGradient(px, py, px + TILE, py + TILE);
+          rockGrad.addColorStop(0, '#77828d');
+          rockGrad.addColorStop(0.5, '#56606a');
+          rockGrad.addColorStop(1, '#3a434b');
+          ctx.fillStyle = rockGrad;
+          ctx.fillRect(px + 2.5, py + 2.5, TILE - 5, TILE - 5);
+          // 금속 베벨: 윗면·왼쪽 밝게, 아랫면·오른쪽 어둡게
+          ctx.fillStyle = 'rgba(200, 214, 226, 0.5)';
+          ctx.fillRect(px + 4, py + 4, TILE - 8, 3);
+          ctx.fillRect(px + 4, py + 4, 3, TILE - 8);
+          ctx.fillStyle = 'rgba(12, 17, 22, 0.55)';
+          ctx.fillRect(px + 4, py + TILE - 7, TILE - 8, 3);
+          ctx.fillRect(px + TILE - 7, py + 4, 3, TILE - 8);
+          // 대각선 균열
+          ctx.strokeStyle = 'rgba(18, 24, 30, 0.7)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(px + 12, py + 13);
+          ctx.lineTo(px + 19, py + 19);
+          ctx.lineTo(px + 15, py + 24);
+          ctx.lineTo(px + 23, py + 30);
+          ctx.stroke();
+          // 모서리 리벳 4개
+          for (const [rx, ry] of [[8, 8], [TILE - 8, 8], [8, TILE - 8], [TILE - 8, TILE - 8]]) {
+            ctx.fillStyle = '#a7b4c0';
+            ctx.beginPath(); ctx.arc(px + rx, py + ry, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#272e34';
+            ctx.beginPath(); ctx.arc(px + rx, py + ry, 0.9, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (t === 4) {
           // 사다리: 층 사이를 오르내리는 나무 세로대 + 노란 가로대 (이 칸에서만 위·아래 이동)
           ctx.fillStyle = '#1b130d';
@@ -2044,6 +2087,25 @@
           ctx.beginPath();
           ctx.arc(px + TILE - 13, py + TILE - 16, 1.8, 0, Math.PI * 2);
           ctx.fill();
+        }
+        // 사다리 바로 아래 통로 칸(발밑이 바닥인 칸): 사다리가 바닥까지 이어지는 '사다리 발'을 그린다.
+        // 이 칸에 서서 위로 드래그/↑만 해도 바로 위 사다리(y-1)를 타고 올라간다는 걸 눈으로 보여 준다.
+        if (t !== 4 && y > 0 && grid[y - 1][x] === 4 && isSolid(x, y + 1)) {
+          ctx.fillStyle = 'rgba(255, 212, 59, 0.10)';
+          ctx.fillRect(px + 3, py + 1, TILE - 6, TILE - 3);
+          ctx.fillStyle = '#a8743c';
+          ctx.fillRect(px + 8, py, 5, TILE - 7);
+          ctx.fillRect(px + TILE - 13, py, 5, TILE - 7);
+          ctx.fillStyle = '#7a4a1d';
+          ctx.fillRect(px + 8, py, 1.5, TILE - 7);
+          ctx.fillRect(px + TILE - 13, py, 1.5, TILE - 7);
+          for (let r = 0; r < 2; r++) {
+            const ry = py + 5 + r * 12;
+            ctx.fillStyle = '#ffd43b';
+            ctx.fillRect(px + 7, ry, TILE - 14, 4.5);
+            ctx.fillStyle = '#b87333';
+            ctx.fillRect(px + 7, ry + 3.5, TILE - 14, 1.5);
+          }
         }
       }
     }
@@ -2543,23 +2605,29 @@
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+  // 모바일 터치 드래그: 손가락이 12px 넘게 움직이면 그 방향으로 이동한다.
+  //  - 위·아래(사다리) 방향을 약간 우선한다: 살짝 비스듬한 위쪽 드래그도 사다리를 타고 올라간다.
+  //  - 방향을 정한 뒤에는 시작점을 지금 손가락 위치로 다시 잡아, 손이 조금 떨려도 방향이 튀지 않게 한다.
+  function setDragFromDelta(dx, dy) {
+    const vertical = Math.abs(dy) >= Math.abs(dx) * 0.7;
+    dragDir = vertical ? { x: 0, y: dy > 0 ? 1 : -1 } : { x: dx > 0 ? 1 : -1, y: 0 };
+  }
   boardWrap.addEventListener('touchstart', (e) => {
     if (e.touches.length === 1) {
       touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      dragDir = { x: 0, y: 0 };
     }
   }, { passive: true });
   boardWrap.addEventListener('touchmove', (e) => {
-    if (!touchStart) return;
-    const dx = e.touches[0].clientX - touchStart.x;
-    const dy = e.touches[0].clientY - touchStart.y;
-    if (Math.hypot(dx, dy) > 16) {
-      if (Math.abs(dx) > Math.abs(dy)) {
-        dragDir = { x: dx > 0 ? 1 : -1, y: 0 };
-      } else {
-        dragDir = { x: 0, y: dy > 0 ? 1 : -1 };
-      }
-    }
-  }, { passive: true });
+    if (!touchStart || e.touches.length !== 1) return;
+    if (e.cancelable) e.preventDefault();
+    const t = e.touches[0];
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    if (Math.hypot(dx, dy) < 12) return;
+    setDragFromDelta(dx, dy);
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: false });
   boardWrap.addEventListener('touchend', () => {
     touchStart = null;
     dragDir = { x: 0, y: 0 };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>황금 두더지 v3 (Golden Mole)</title>
+<title>황금 두더지 v4 (Golden Mole)</title>
 <style>
   :root {
     --bg: #1a1410;
@@ -15,6 +15,8 @@
     --text: #f8f1e7;
     --danger: #ff5c5c;
     --worm: #ff7eb9;
+    --snail: #74c0fc;
+    --heart: #ff8fab;
   }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
@@ -52,6 +54,7 @@
     justify-content: space-between;
     align-items: center;
   }
+  .top-right { display: flex; align-items: center; gap: 6px; }
   h1 {
     margin: 0;
     font-size: 18px;
@@ -66,6 +69,21 @@
     font-weight: 700;
     color: #ffe8a3;
   }
+  .heart-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #3d2e24;
+    color: var(--heart);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .heart-chip b { color: #ffc2d1; font-weight: 800; }
+  .heart-chip.empty { color: #8a7a6e; }
+  .heart-chip.empty b { color: #b8a593; }
   .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -92,10 +110,12 @@
   .legend {
     display: flex;
     justify-content: space-between;
+    gap: 6px;
     font-size: 11px;
     color: #cbbba8;
     padding: 0 2px;
   }
+  .legend #legendBonus { color: #ffe8a3; font-weight: 700; white-space: nowrap; }
   .board-wrap {
     position: relative;
     width: 100%;
@@ -105,6 +125,54 @@
     overflow: hidden;
     border: 3px solid #423227;
     box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    transition: border-color .25s;
+  }
+  .board-wrap.chase {
+    border-color: #ff7a2f;
+  }
+  .chase-frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 9px;
+    z-index: 4;
+    box-shadow: inset 0 0 0 0 rgba(255,90,40,0);
+    transition: box-shadow .3s;
+  }
+  .board-wrap.chase .chase-frame {
+    animation: chaseFramePulse 0.8s ease-in-out infinite;
+  }
+  @keyframes chaseFramePulse {
+    0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,107,61,0.60), inset 0 0 22px rgba(255,80,30,0.30); }
+    50% { box-shadow: inset 0 0 0 7px rgba(255,150,40,0.95), inset 0 0 46px rgba(255,70,20,0.58); }
+  }
+  .chase-banner {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    transform: translate(-50%, -50%) scale(.7);
+    z-index: 5;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,102,48,.97), rgba(196,38,10,.97));
+    color: #fff;
+    font-weight: 900;
+    font-size: clamp(15px, 4.6vw, 20px);
+    letter-spacing: -0.3px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    white-space: nowrap;
+    border: 2px solid rgba(255,220,150,.9);
+    box-shadow: 0 0 0 4px rgba(255,120,60,.35), 0 10px 30px rgba(0,0,0,.55);
+    text-shadow: 0 1px 2px rgba(0,0,0,.5);
+    opacity: 0;
+  }
+  .chase-banner.show { animation: chaseBannerPop 2.4s ease-out forwards; }
+  @keyframes chaseBannerPop {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
+    10% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); }
+    18% { transform: translate(-50%,-50%) scale(1); }
+    78% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-62%) scale(.98); }
   }
   canvas {
     width: 100%;
@@ -114,27 +182,52 @@
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(18, 13, 10, 0.85);
+    z-index: 6;
+    background: rgba(18, 13, 10, 0.88);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 20px;
-    gap: 12px;
+    padding: 18px;
+    gap: 10px;
   }
   .overlay.hidden { display: none; }
   .overlay h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: 23px;
     color: var(--gold);
   }
   .overlay p {
     margin: 0;
     font-size: 13px;
     color: #e6d8c8;
-    line-height: 1.5;
+    line-height: 1.55;
   }
+  .ov-stars .stars { font-size: 30px; letter-spacing: 4px; }
+  .ov-stars .stars span { color: #5c4d40; }
+  .ov-stars .stars .on { color: var(--gold); text-shadow: 0 0 14px rgba(255,212,59,.8); }
+  .overlay .star-line .stars span { color: #5c4d40; }
+  .overlay .star-line .stars .on { color: var(--gold); }
+  .ov-secondary {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .btn-ghost {
+    border: 1px solid rgba(255, 212, 59, 0.45);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    background: rgba(255, 212, 59, 0.08);
+    color: #ffe8a3;
+  }
+  .btn-ghost:active { transform: translateY(1px); }
   .btn {
     border: none;
     border-radius: 10px;
@@ -145,8 +238,10 @@
     background: linear-gradient(180deg, var(--gold), var(--gold-dark));
     color: #24180c;
     box-shadow: 0 4px 0 #9c5700;
+    font-family: inherit;
   }
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9c5700; }
+  .btn:disabled { opacity: .5; }
   .controls {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -223,7 +318,7 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    gap: clamp(8px, min(2.2vw, 1.2dvh), 14px);
+    gap: clamp(7px, min(2.0vw, 1.05dvh), 13px);
   }
   .title-meta {
     margin: 0;
@@ -262,6 +357,238 @@
     0%, 100% { box-shadow: 0 0 0 3px rgba(255, 232, 163, 0.3), 0 5px 0 #9c5700, 0 10px 22px rgba(0, 0, 0, 0.45); }
     50% { box-shadow: 0 0 0 6px rgba(255, 224, 130, 0.55), 0 5px 0 #9c5700, 0 12px 26px rgba(0, 0, 0, 0.5); }
   }
+  /* 타이틀 아래쪽 보조 줄: 하트 표시 + 스테이지/랭킹 버튼 */
+  .title-aux {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(5px, min(1.6vw, 0.9dvh), 8px);
+    width: 100%;
+  }
+  .aux-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid rgba(255, 212, 59, 0.42);
+    background: rgba(20, 12, 6, 0.82);
+    color: #ffe8a3;
+    font-family: inherit;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 0.45em 0.85em;
+    font-size: clamp(9.5px, min(2.9vw, 1.62dvh), 12.5px);
+    line-height: 1.15;
+    letter-spacing: -0.2px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .aux-pill:active { transform: translateY(1px); }
+  .aux-pill .heart-icon { color: var(--heart); font-size: 1.2em; line-height: 1; }
+  .aux-pill .heart-icon.empty { color: #7b6a5c; }
+  .aux-pill .heart-timer { color: #cbbba8; font-weight: 700; font-size: .85em; }
+
+  /* ===== 모달 (스테이지 선택 / 랭킹 / 하트) ===== */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(10, 7, 5, 0.84);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal.hidden { display: none; }
+  .modal-panel {
+    width: 100%;
+    max-width: 430px;
+    max-height: min(88dvh, 740px);
+    background: #241a13;
+    border: 1px solid #4a372a;
+    border-radius: 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 8px;
+    flex: 0 0 auto;
+  }
+  .modal-head h2 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: -0.3px; }
+  .modal-close {
+    border: none;
+    background: #3d2e24;
+    color: #ffe8a3;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .modal-sub { margin: 0 16px 10px; font-size: 12px; color: #cbbba8; flex: 0 0 auto; }
+  .modal-body {
+    padding: 0 14px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    flex: 1 1 auto;
+  }
+  .tier-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 12px 2px 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffe8a3;
+  }
+  .tier-head:first-child { margin-top: 2px; }
+  .tier-head small { color: #a8957f; font-weight: 600; font-size: 11px; }
+  .stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .stage-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    background: #33261d;
+    border: 1px solid #4a372a;
+    color: #f8f1e7;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .stage-card .sc-name { font-size: 12px; font-weight: 800; }
+  .stage-card .sc-stars { font-size: 12px; letter-spacing: 1px; color: #6e5f52; line-height: 1.1; }
+  .stage-card .sc-stars .on { color: var(--gold); }
+  .stage-card .sc-best { font-size: 10px; color: #b8a593; }
+  .stage-card.locked { opacity: .45; filter: grayscale(.6); }
+  .stage-card.cleared { border-color: rgba(255, 212, 59, 0.55); background: linear-gradient(180deg, #3c2c1c, #2c2018); }
+  .stage-card.current { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.42); }
+  .stage-card:active { transform: scale(.97); }
+
+  .tabs { display: flex; gap: 6px; padding: 0 14px 10px; flex: 0 0 auto; }
+  .tab {
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1px solid #4a372a;
+    background: #2b211a;
+    color: #cbbba8;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: linear-gradient(180deg, #ffd43b, #f08c00);
+    color: #24180c;
+    border-color: transparent;
+  }
+  .rank-pane.hidden { display: none; }
+  .rank-section-title { font-size: 12.5px; color: #ffe8a3; font-weight: 800; margin: 4px 2px 6px; }
+  .rank-meta { font-size: 11px; color: #a8957f; margin: 2px 2px 10px; line-height: 1.55; }
+  .rank-meta b { color: #ffe8a3; }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #2c2119;
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+  .rank-row.me {
+    background: linear-gradient(90deg, rgba(255, 212, 59, 0.24), rgba(255, 212, 59, 0.06));
+    border: 1px solid rgba(255, 212, 59, 0.6);
+  }
+  .rank-pos { width: 28px; font-weight: 900; color: #ffe8a3; text-align: center; font-size: 14px; flex: 0 0 auto; }
+  .rank-row.me .rank-pos { color: var(--gold); }
+  .rank-name { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-name .you, .rank-name .dummy {
+    font-size: 10px;
+    border-radius: 6px;
+    padding: 1px 5px;
+    margin-left: 4px;
+    font-weight: 800;
+    vertical-align: 1px;
+  }
+  .rank-name .you { background: var(--gold); color: #24180c; }
+  .rank-name .dummy { background: #4a372a; color: #cbbba8; }
+  .rank-score { font-weight: 900; color: #fff; flex: 0 0 auto; }
+  .rank-note {
+    font-size: 11px;
+    color: #cbbba8;
+    line-height: 1.5;
+    background: rgba(255, 212, 59, 0.08);
+    border: 1px dashed rgba(255, 212, 59, 0.35);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 10px 0 0;
+  }
+  .stage-rank-list { display: flex; flex-direction: column; gap: 4px; }
+  .stage-rank-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #2c2119;
+    font-size: 12px;
+  }
+  .stage-rank-row.me { border: 1px solid rgba(255, 212, 59, 0.5); background: rgba(255, 212, 59, 0.12); }
+  .stage-rank-row .sr-name { flex: 1; font-weight: 700; }
+  .stage-rank-row .sr-stars { letter-spacing: 1px; color: #6e5f52; }
+  .stage-rank-row .sr-stars .on { color: var(--gold); }
+  .stage-rank-row .sr-best { color: #ffe8a3; font-weight: 700; min-width: 64px; text-align: right; }
+  .stars .on { color: var(--gold); }
+
+  /* 하트 모달 */
+  .heart-panel { text-align: center; }
+  .heart-panel .modal-head { justify-content: space-between; }
+  .heart-big { font-size: 34px; font-weight: 900; color: var(--heart); margin: 4px 0 2px; letter-spacing: 1px; }
+  .heart-big.empty { color: #7b6a5c; }
+  .heart-copy { padding: 0 20px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .heart-copy p { margin: 0; font-size: 13px; color: #e6d8c8; line-height: 1.55; }
+  .heart-copy p b { color: #ffe8a3; }
+  .heart-copy .small { font-size: 11.5px; color: #b8a593; }
+  .heart-copy .btn { width: 100%; max-width: 320px; padding: 12px 16px; }
+  .heart-copy .btn-ghost { width: 100%; max-width: 320px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    z-index: 300;
+    background: rgba(20, 12, 6, 0.95);
+    color: #ffe8a3;
+    border: 1px solid rgba(255, 212, 59, 0.55);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    max-width: 88vw;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -270,32 +597,46 @@
     <img src="title-bg.jpg" alt="황금 두더지 KING MOLE / GOLDEN MOLE 타이틀 일러스트" draggable="false" />
     <div class="title-ui">
       <p class="title-meta">총 <strong>31 스테이지</strong> · 튜토리얼 → 초급 → 중급 → 상급</p>
+      <div class="title-aux">
+        <button class="aux-pill heart-pill" id="titleHeartBtn" type="button" aria-label="하트 상태 보기">
+          <span class="heart-icon" id="titleHeartIcon">♥</span><span id="titleHeartNum">5/5</span><span class="heart-timer" id="titleHeartTimer"></span>
+        </button>
+        <button class="aux-pill" id="titleStageBtn" type="button">스테이지</button>
+        <button class="aux-pill" id="titleRankBtn" type="button">랭킹</button>
+      </div>
       <button class="btn title-start" id="titleStartBtn" type="button">게임 시작</button>
     </div>
   </div>
 </div>
+
 <div class="wrap">
   <header>
     <div class="top-row">
-      <h1>황금 두더지 v3</h1>
-      <div class="stage-badge" id="stageLabel">튜토리얼 (1/31)</div>
+      <h1>황금 두더지 v4</h1>
+      <div class="top-right">
+        <div class="heart-chip" id="heartChip" title="하트 (10분마다 1개 회복)">♥ <b id="heartMini">5/5</b></div>
+        <div class="stage-badge" id="stageLabel">튜토리얼 (1/31)</div>
+      </div>
     </div>
     <div class="stats">
       <div class="stat" id="timeBox"><span>남은 시간</span><strong id="timeVal">60</strong></div>
-      <div class="stat"><span>황금</span><strong id="goldVal">0/3</strong></div>
+      <div class="stat"><span>황금</span><strong id="goldVal">0/5</strong></div>
       <div class="stat"><span>점수</span><strong id="scoreVal">0</strong></div>
       <div class="stat" id="modeBox"><span>상태</span><strong id="modeVal">순찰</strong></div>
     </div>
-    <div class="legend" id="enemyLegend">
-      <span>방해꾼: 없음 (튜토리얼)</span>
-      <span>총 31판</span>
+    <div class="legend">
+      <span id="legendEnemies">방해꾼: 없음 (튜토리얼)</span>
+      <span id="legendBonus">3개→🐌 +10초</span>
     </div>
   </header>
 
   <div class="board-wrap" id="boardWrap">
     <canvas id="game" width="360" height="440"></canvas>
+    <div class="chase-frame" id="chaseFrame"></div>
+    <div class="chase-banner" id="chaseBanner">⚠️ 30초! 추격 시작!</div>
     <div class="overlay hidden" id="overlay">
-      <h2 id="ovTitle">황금 두더지 v3</h2>
+      <div class="ov-stars" id="ovStars"></div>
+      <h2 id="ovTitle">황금 두더지 v4</h2>
       <p id="ovDesc">
         총 <strong>31 스테이지</strong> 구성<br>
         • 튜토리얼: 1판<br>
@@ -304,29 +645,100 @@
         • 상급 10판: 🐱 고양이 + 🦡 오소리 + 🦊 여우 추가
       </p>
       <button class="btn" id="startBtn">게임 시작</button>
+      <div class="ov-secondary">
+        <button class="btn-ghost" id="ovStageBtn" type="button">스테이지 선택</button>
+        <button class="btn-ghost" id="ovTitleBtn" type="button">타이틀</button>
+      </div>
     </div>
   </div>
 
   <div class="controls">
     <div class="hint">
-      <strong>모바일:</strong> 화면 드래그 이동<br>
+      <strong>모바일:</strong> 드래그 이동 · DIG<br>
       <strong>PC:</strong> 방향키/WASD + 스페이스<br>
-      황금 3개 → 지렁이(7초 포식)
+      황금 3개 → 🐛 7초 포식 · 🐌 +10초
     </div>
     <button class="dig-btn" id="digBtn">땅 파기 (DIG)</button>
   </div>
 </div>
 
+<!-- 스테이지 선택 -->
+<div class="modal hidden" id="stageModal" role="dialog" aria-modal="true" aria-labelledby="stageModalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="stageModalTitle">스테이지 선택</h2>
+      <button class="modal-close" id="stageCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub" id="stageSummary">★ 0/93 · ♥ 5/5</p>
+    <div class="modal-body" id="stageList"></div>
+  </div>
+</div>
+
+<!-- 랭킹 -->
+<div class="modal hidden" id="rankModal" role="dialog" aria-modal="true" aria-labelledby="rankModalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="rankModalTitle">🏆 랭킹</h2>
+      <button class="modal-close" id="rankCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="rankTabWeek" type="button">주간 경쟁 랭킹</button>
+      <button class="tab" id="rankTabStages" type="button">스테이지 최고 기록</button>
+    </div>
+    <div class="modal-body">
+      <div class="rank-pane" id="rankWeekPane"></div>
+      <div class="rank-pane hidden" id="rankStagesPane"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 하트 -->
+<div class="modal hidden" id="heartModal" role="dialog" aria-modal="true" aria-labelledby="heartTitle">
+  <div class="modal-panel heart-panel">
+    <div class="modal-head">
+      <h2 id="heartTitle">하트가 부족해요</h2>
+      <button class="modal-close" id="heartCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="heart-big empty" id="heartBig">♥ 0/5</div>
+    <div class="heart-copy">
+      <p>하트는 <b>10분마다 1개</b>씩 자동 회복됩니다.<br>다음 하트까지 <b id="heartNext">10:00</b></p>
+      <p>스테이지 도전에 하트 1개를 사용하고,<br><b>클리어하면 하트를 돌려받아요.</b></p>
+      <button class="btn" id="shareHeartBtn" type="button">💌 친구에게 하트 요청/공유</button>
+      <p class="small" id="shareResult">링크를 복사하거나 공유하면 하트 5개가 충전됩니다.<br>(프로토타입 보상 · 서버 연동 시 친구 초대 보상으로 교체)</p>
+      <button class="btn-ghost" id="devHeartBtn" type="button">프로토타입: 하트 즉시 충전 (테스트용)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
 <script>
 (() => {
+  'use strict';
+
   const COLS = 9;
   const ROWS = 11;
   const TILE = 40;
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
+  // ===== 상수 =====
+  const MAX_HEARTS = 5;
+  const HEART_REGEN_MS = 10 * 60 * 1000; // 10분마다 1개
+  const TOTAL_TIME = 60;
+  const CHASE_AT = 30;                   // 남은 시간 30초에 추격 전환
+  const WORM_FEAST_SEC = 7;              // 지렁이: 7초 포식
+  const SNAIL_BONUS_SEC = 10;            // 달팽이: 제한시간 +10초
+  const STORAGE_KEY = 'goldenMole.profile.v4';
+  const SHARE_URL = 'https://ryanlee1973-mole.github.io/New-repository/';
+  const WD = ['월', '화', '수', '목', '금', '토', '일'];
+
+  // ===== DOM =====
   const stageLabel = document.getElementById('stageLabel');
-  const enemyLegend = document.getElementById('enemyLegend');
+  const heartChip = document.getElementById('heartChip');
+  const heartMini = document.getElementById('heartMini');
+  const legendEnemies = document.getElementById('legendEnemies');
+  const legendBonus = document.getElementById('legendBonus');
   const timeVal = document.getElementById('timeVal');
   const timeBox = document.getElementById('timeBox');
   const goldVal = document.getElementById('goldVal');
@@ -334,20 +746,57 @@
   const modeVal = document.getElementById('modeVal');
   const modeBox = document.getElementById('modeBox');
   const overlay = document.getElementById('overlay');
+  const ovStars = document.getElementById('ovStars');
   const ovTitle = document.getElementById('ovTitle');
   const ovDesc = document.getElementById('ovDesc');
   const startBtn = document.getElementById('startBtn');
+  const ovStageBtn = document.getElementById('ovStageBtn');
+  const ovTitleBtn = document.getElementById('ovTitleBtn');
   const digBtn = document.getElementById('digBtn');
   const boardWrap = document.getElementById('boardWrap');
+  const chaseBanner = document.getElementById('chaseBanner');
   const titleScreen = document.getElementById('titleScreen');
   const titleStartBtn = document.getElementById('titleStartBtn');
+  const titleHeartBtn = document.getElementById('titleHeartBtn');
+  const titleHeartIcon = document.getElementById('titleHeartIcon');
+  const titleHeartNum = document.getElementById('titleHeartNum');
+  const titleHeartTimer = document.getElementById('titleHeartTimer');
+  const titleStageBtn = document.getElementById('titleStageBtn');
+  const titleRankBtn = document.getElementById('titleRankBtn');
 
-  // 방해꾼 타입별 특징
+  const stageModal = document.getElementById('stageModal');
+  const stageCloseBtn = document.getElementById('stageCloseBtn');
+  const stageSummary = document.getElementById('stageSummary');
+  const stageList = document.getElementById('stageList');
+
+  const rankModal = document.getElementById('rankModal');
+  const rankCloseBtn = document.getElementById('rankCloseBtn');
+  const rankTabWeek = document.getElementById('rankTabWeek');
+  const rankTabStages = document.getElementById('rankTabStages');
+  const rankWeekPane = document.getElementById('rankWeekPane');
+  const rankStagesPane = document.getElementById('rankStagesPane');
+
+  const heartModal = document.getElementById('heartModal');
+  const heartCloseBtn = document.getElementById('heartCloseBtn');
+  const heartTitle = document.getElementById('heartTitle');
+  const heartBig = document.getElementById('heartBig');
+  const heartNext = document.getElementById('heartNext');
+  const shareHeartBtn = document.getElementById('shareHeartBtn');
+  const shareResult = document.getElementById('shareResult');
+  const devHeartBtn = document.getElementById('devHeartBtn');
+  const toastEl = document.getElementById('toast');
+
+  // ===== 방해꾼 타입별 특징 =====
+  // 기준: 고양이 1.0x. 오소리 = 고양이보다 20% 빠름(1.2x), 여우 = 30% 빠름(1.3x).
+  // 전반 30초: 모든 방해꾼이 0.8x 속도로 자기 층 좌우 왕복 순찰 (기존 대비 약 20% 느림).
+  // 후반 30초: 30초 경고와 함께 추격 전환 + 가속.
   const ENEMY_TYPES = {
-    cat:    { emoji: '🐱', label: '고양이', color: '#ff8787', speedMul: 1.0,  smart: false },
-    badger: { emoji: '🦡', label: '오소리', color: '#adb5bd', speedMul: 0.9,  smart: true  },
-    fox:    { emoji: '🦊', label: '여우',   color: '#ff922b', speedMul: 1.25, smart: true  }
+    cat:    { emoji: '🐱', label: '고양이', color: '#ff8787', speedMul: 1.0 },
+    badger: { emoji: '🦡', label: '오소리', color: '#adb5bd', speedMul: 1.2 },
+    fox:    { emoji: '🦊', label: '여우',   color: '#ff922b', speedMul: 1.3 }
   };
+  const PATROL_BASE_INTERVAL = 0.50 / 0.8; // 0.625초/칸 (고양이 1.0x · 0.8배 순찰) → 기존 0.50초보다 20% 느림
+  const CHASE_BASE_INTERVAL = 0.30;        // 0.30초/칸 (고양이 1.0x 추격)
 
   // 4종 기본 지형 패턴 (변형하여 총 31판 구성)
   const MAP_PATTERNS = [
@@ -405,7 +854,7 @@
     ]
   ];
 
-  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 상급(10)
+  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 상급(10) — 기존 구성을 그대로 유지
   function buildStages() {
     const list = [];
 
@@ -485,29 +934,320 @@
 
   const STAGES = buildStages();
 
+  // ===== 저장소 어댑터 (비동기) =====
+  /**
+   * GameStorage — 비동기 save/load 인터페이스.
+   * 지금은 localStorage 를 감싼 프로토타입 구현이다.
+   * 서버 DB(Firebase / Supabase 등)로 옮길 때는 아래 load()/save() 본문만
+   * 원격 호출로 바꾸면 게임 코드는 한 줄도 바꾸지 않아도 된다.
+   *   예) async load() { const r = await fetch(`${API}/profile`, { headers }); return r.json(); }
+   *       async save(data) { await supabase.from('profiles').upsert({ id, data }); }
+   * 모든 호출부는 await 로 쓰여 있어 동기/비동기를 구분하지 않는다.
+   */
+  const GameStorage = {
+    key: STORAGE_KEY,
+    async load() {
+      try {
+        const raw = localStorage.getItem(this.key);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        return data && typeof data === 'object' ? data : null;
+      } catch (err) {
+        console.warn('[GameStorage] load 실패:', err);
+        return null;
+      }
+    },
+    async save(data) {
+      try {
+        localStorage.setItem(this.key, JSON.stringify(data));
+        return true;
+      } catch (err) {
+        console.warn('[GameStorage] save 실패:', err);
+        return false;
+      }
+    }
+  };
+
+  // ===== 유틸 =====
+  const clampInt = (v, min, max, fallback) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  };
+  const fmt = (n) => Number(n).toLocaleString('ko-KR');
+
+  function weekInfo(now = new Date()) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = (d.getDay() + 6) % 7; // 월=0 ... 일=6
+    const mon = new Date(d); mon.setDate(d.getDate() - dow);
+    const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const key = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+    const rangeLabel = `${mon.getMonth() + 1}/${mon.getDate()}(${WD[0]}) ~ ${sun.getMonth() + 1}/${sun.getDate()}(${WD[6]})`;
+    return { key, rangeLabel };
+  }
+
+  function nextHeartInMs(now = Date.now()) {
+    if (profile.hearts >= MAX_HEARTS) return 0;
+    return Math.max(0, HEART_REGEN_MS - Math.max(0, now - profile.heartUpdatedAt));
+  }
+  function fmtMs(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  // ===== 프로필(하트·별·기록) =====
+  function defaultProfile() {
+    return {
+      version: 4,
+      hearts: MAX_HEARTS,
+      heartUpdatedAt: Date.now(),
+      stages: {},                    // { [stageIdx]: { stars, bestScore, clears, plays } }
+      weekly: { weekKey: weekInfo().key, score: 0, best: 0 },
+      lastStage: 0
+    };
+  }
+  function normalizeProfile(raw) {
+    const base = defaultProfile();
+    if (!raw || typeof raw !== 'object') return base;
+    const p = Object.assign(base, raw);
+    p.stages = (raw.stages && typeof raw.stages === 'object') ? raw.stages : {};
+    p.weekly = Object.assign({ weekKey: weekInfo().key, score: 0, best: 0 }, raw.weekly || {});
+    p.hearts = clampInt(raw.hearts, 0, MAX_HEARTS);
+    p.heartUpdatedAt = Number(raw.heartUpdatedAt) || Date.now();
+    p.lastStage = clampInt(raw.lastStage, 0, STAGES.length - 1, 0);
+    p.version = 4;
+    return p;
+  }
+  let profile = defaultProfile();
+  async function persist() { await GameStorage.save(profile); }
+
+  // 하트 자동 회복: 10분마다 1개. 가득 차면 타이머 정지.
+  function refreshHearts(now = Date.now()) {
+    if (profile.hearts >= MAX_HEARTS) return false;
+    const elapsed = now - profile.heartUpdatedAt;
+    if (elapsed < HEART_REGEN_MS) return false;
+    const gained = Math.floor(elapsed / HEART_REGEN_MS);
+    profile.hearts = Math.min(MAX_HEARTS, profile.hearts + gained);
+    profile.heartUpdatedAt = profile.hearts >= MAX_HEARTS ? now : profile.heartUpdatedAt + gained * HEART_REGEN_MS;
+    return true;
+  }
+
+  function ensureWeekly() {
+    const wk = weekInfo();
+    if (!profile.weekly || profile.weekly.weekKey !== wk.key) {
+      profile.weekly = { weekKey: wk.key, score: 0, best: 0 };
+    }
+    return profile.weekly;
+  }
+
+  function stageRecord(idx) {
+    return profile.stages[idx] || { stars: 0, bestScore: 0, clears: 0, plays: 0 };
+  }
+  function isStageUnlocked(idx) {
+    if (idx === 0) return true;
+    const prev = profile.stages[idx - 1];
+    return !!(prev && prev.clears > 0);
+  }
+  function totalStars() {
+    return Object.keys(profile.stages).reduce((sum, k) => sum + (profile.stages[k].stars || 0), 0);
+  }
+
+  // 별 기준: 클리어 시 남은 시간 또는 점수.
+  //   ★★★ : 남은 시간 20초 이상 또는 최종 점수 1,500점 이상
+  //   ★★  : 남은 시간 8초 이상 또는 최종 점수 1,000점 이상
+  //   ★   : 클리어
+  function calcStars(cleared, timeLeftAtClear, finalScore) {
+    if (!cleared) return 0;
+    if (timeLeftAtClear >= 20 || finalScore >= 1500) return 3;
+    if (timeLeftAtClear >= 8 || finalScore >= 1000) return 2;
+    return 1;
+  }
+
+  async function recordResult({ stage, cleared, stars, finalScore }) {
+    const rec = Object.assign({ stars: 0, bestScore: 0, clears: 0, plays: 0 }, profile.stages[stage] || {});
+    rec.stars = Math.max(rec.stars || 0, stars || 0);
+    rec.bestScore = Math.max(rec.bestScore || 0, finalScore || 0);
+    rec.plays = (rec.plays || 0) + 1;
+    if (cleared) rec.clears = (rec.clears || 0) + 1;
+    profile.stages[stage] = rec;
+    if (cleared) profile.lastStage = stage;
+    const wk = ensureWeekly();
+    wk.score += Math.max(0, finalScore || 0);
+    wk.best = Math.max(wk.best || 0, finalScore || 0);
+    await persist();
+  }
+
+  // ===== 랭킹용 더미 라이벌 =====
+  const RIVALS = [
+    { name: '황금두더지왕', score: 12800 },
+    { name: '두더지헌터', score: 9450 },
+    { name: '땅파기장인', score: 7120 },
+    { name: '지렁이러버', score: 4680 },
+    { name: '달팽이질주', score: 2950 },
+    { name: '초보두더지', score: 1240 }
+  ];
+  const STAGE_RIVAL_NAMES = ['황금두더지왕', '두더지헌터', '땅파기장인', '여우사냥꾼', '광산지기', '땅속의신'];
+  function rivalStageBest(idx) {
+    const base = 900 + (idx % 10) * 120 + Math.floor(idx / 10) * 250;
+    return { name: STAGE_RIVAL_NAMES[idx % STAGE_RIVAL_NAMES.length], score: base + ((idx * 137) % 240) };
+  }
+
+  // ===== 게임 상태 =====
   let stageIdx = 0;
   let grid = [];
   let holes = [];
   let golds = [];
   let enemies = [];
-  let worm = null;
+  let bonuses = [];
+  let bonusPlan = null;
   let player = { x: 4, y: 0, dir: 1, moveCd: 0 };
   let score = 0;
   let collected = 0;
-  let timeLeft = 60;
+  let timeLeft = TOTAL_TIME;
   let feastTimer = 0;
-  let wormSpawned = false;
+  let chaseActive = false;
+  let chaseBannerTimer = 0;
   let running = false;
+  let finishing = false;
+  let starting = false;
+  let pendingStartIdx = null;
   let lastTs = 0;
   let particles = [];
+  let floaters = [];
   let dragDir = { x: 0, y: 0 };
   let touchStart = null;
   const keys = {};
 
+  function starsHtml(n, extra = '') {
+    n = Math.max(0, Math.min(3, n | 0));
+    let out = '';
+    for (let i = 0; i < 3; i++) out += i < n ? '<span class="on">★</span>' : '<span>☆</span>';
+    return `<span class="stars ${extra}">${out}</span>`;
+  }
+
+  // ===== HUD / 하트 UI =====
+  function updateHUD() {
+    timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
+    timeBox.classList.toggle('warn', chaseActive || timeLeft <= CHASE_AT);
+    goldVal.textContent = `${collected}/${golds.length || 5}`;
+    scoreVal.textContent = fmt(score);
+    if (feastTimer > 0) {
+      modeVal.textContent = `포식 ${Math.ceil(feastTimer)}s`;
+      modeBox.classList.add('feast');
+      modeBox.classList.remove('warn');
+    } else if (chaseActive) {
+      modeVal.textContent = '추격!';
+      modeBox.classList.remove('feast');
+      modeBox.classList.add('warn');
+    } else {
+      modeVal.textContent = '순찰';
+      modeBox.classList.remove('feast', 'warn');
+    }
+    if (bonusPlan) {
+      if (!bonusPlan.spawnedPrimary) {
+        legendBonus.textContent = `3개→${bonusPlan.primary === 'worm' ? '🐛 포식' : '🐌 +10초'}`;
+      } else if (!bonusPlan.spawnedSecondary) {
+        legendBonus.textContent = `4개→${bonusPlan.secondary === 'worm' ? '🐛 포식' : '🐌 +10초'}`;
+      } else {
+        legendBonus.textContent = '보너스 아이템 등장!';
+      }
+    }
+  }
+
+  function updateHeartUI() {
+    refreshHearts();
+    const h = profile.hearts;
+    const left = h < MAX_HEARTS ? fmtMs(nextHeartInMs()) : '';
+    titleHeartNum.textContent = `${h}/${MAX_HEARTS}`;
+    titleHeartIcon.classList.toggle('empty', h <= 0);
+    titleHeartTimer.textContent = left ? `· ${left}` : '';
+    heartMini.textContent = `${h}/${MAX_HEARTS}`;
+    heartChip.classList.toggle('empty', h <= 0);
+    heartBig.textContent = `♥ ${h}/${MAX_HEARTS}`;
+    heartBig.classList.toggle('empty', h <= 0);
+    heartNext.textContent = left || '가득 참';
+    heartTitle.textContent = h <= 0 ? '하트가 부족해요' : '하트';
+    if (!stageModal.classList.contains('hidden')) {
+      stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '');
+    }
+    if (running) updateHUDHeartOnly();
+  }
+  function updateHUDHeartOnly() {
+    heartMini.textContent = `${profile.hearts}/${MAX_HEARTS}`;
+    heartChip.classList.toggle('empty', profile.hearts <= 0);
+  }
+
+  let toastTimer = 0;
+  function showToast(text, ms = 1900) {
+    toastEl.textContent = text;
+    toastEl.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), ms);
+  }
+
+  // ===== 파티클 / 플로팅 텍스트 =====
+  function spawnParticles(gx, gy, color, count = 10) {
+    const cx = gx * TILE + TILE / 2;
+    const cy = gy * TILE + TILE / 2;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 30 + Math.random() * 120;
+      particles.push({
+        kind: 'spark', x: cx, y: cy,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40, g: 120,
+        life: 0.35 + Math.random() * 0.3, maxLife: 0.65,
+        size: 3 + Math.random() * 3, color
+      });
+    }
+  }
+  function spawnSparks(gx, gy, color, count = 14) {
+    const cx = gx * TILE + TILE / 2;
+    const cy = gy * TILE + TILE / 2;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 150;
+      particles.push({
+        kind: 'star', x: cx, y: cy,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 30, g: 70,
+        life: 0.5 + Math.random() * 0.45, maxLife: 0.95,
+        size: 2.5 + Math.random() * 3, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12, color
+      });
+    }
+  }
+  // 땅 파기: 흙 조각(회전하는 사각 파편) + 먼지 링
+  function spawnDirt(gx, gy) {
+    const cx = gx * TILE + TILE / 2;
+    const cy = gy * TILE + TILE / 2;
+    const colors = ['#8c5a32', '#a46d3f', '#c08552', '#6f4526', '#d9a066'];
+    for (let i = 0; i < 16; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 150;
+      particles.push({
+        kind: 'dirt',
+        x: cx + (Math.random() - 0.5) * 18,
+        y: cy + (Math.random() - 0.5) * 14,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 90,
+        g: 460,
+        life: 0.45 + Math.random() * 0.35, maxLife: 0.8,
+        size: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 16,
+        color: colors[i % colors.length]
+      });
+    }
+    particles.push({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -8, g: 0, life: 0.4, maxLife: 0.4, r: TILE * 0.34, color: 'rgba(214,170,120,1)' });
+  }
+  function addFloater(gx, gy, text, color = '#ffe066', life = 1.0, size = 14) {
+    floaters.push({ x: gx * TILE + TILE / 2, y: gy * TILE + TILE / 2, text, color, life, maxLife: life, size });
+  }
+
+  // ===== 스테이지 로드 =====
   function loadStage(idx) {
     const s = STAGES[idx];
     stageLabel.textContent = `${s.name} (${idx + 1}/${STAGES.length})`;
-    enemyLegend.innerHTML = `<span>${s.legend}</span><span>총 ${STAGES.length}판</span>`;
+    const primary = idx % 2 === 0 ? 'snail' : 'worm';
+    bonusPlan = { primary, secondary: primary === 'worm' ? 'snail' : 'worm', spawnedPrimary: false, spawnedSecondary: false };
+    legendEnemies.textContent = s.legend;
     grid = s.map.map(row => row.split('').map(Number));
     holes = [];
     golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
@@ -516,43 +1256,20 @@
       trapped: 0, alive: true, moveTimer: 0
     }));
     player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0 };
-    worm = null;
-    wormSpawned = false;
+    bonuses = [];
     collected = 0;
-    timeLeft = 60;
+    score = 0;
+    timeLeft = TOTAL_TIME;
     feastTimer = 0;
+    chaseActive = false;
     particles = [];
+    floaters = [];
+    dragDir = { x: 0, y: 0 };
+    touchStart = null;
+    boardWrap.classList.remove('chase');
+    chaseBanner.classList.remove('show');
+    clearTimeout(chaseBannerTimer);
     updateHUD();
-  }
-
-  function updateHUD() {
-    timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
-    timeBox.classList.toggle('warn', timeLeft <= 30);
-    goldVal.textContent = `${collected}/3`;
-    scoreVal.textContent = score;
-    if (feastTimer > 0) {
-      modeVal.textContent = `포식 ${Math.ceil(feastTimer)}s`;
-      modeBox.classList.add('feast');
-    } else if (timeLeft <= 30) {
-      modeVal.textContent = '추격!';
-      modeBox.classList.remove('feast');
-    } else {
-      modeVal.textContent = '순찰';
-      modeBox.classList.remove('feast');
-    }
-  }
-
-  function spawnParticles(gx, gy, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x: gx * TILE + TILE / 2,
-        y: gy * TILE + TILE / 2,
-        vx: (Math.random() - 0.5) * 120,
-        vy: (Math.random() - 0.8) * 120,
-        life: 0.35 + Math.random() * 0.25,
-        color
-      });
-    }
   }
 
   function isSolid(x, y) {
@@ -560,6 +1277,7 @@
     return grid[y][x] === 1 || grid[y][x] === 2;
   }
 
+  // ===== 땅 파기 =====
   function tryDig() {
     if (!running) return;
     const tx = player.x + player.dir;
@@ -567,7 +1285,8 @@
     if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS && grid[ty][tx] === 1) {
       grid[ty][tx] = 3;
       holes.push({ x: tx, y: ty, timer: 5.5 });
-      spawnParticles(tx, ty, '#b07a4b', 10);
+      spawnDirt(tx, ty);
+      spawnParticles(tx, ty, '#c08552', 4);
       score += 10;
       updateHUD();
       return;
@@ -575,55 +1294,163 @@
     if (tx >= 0 && tx < COLS && grid[player.y][tx] === 1) {
       grid[player.y][tx] = 3;
       holes.push({ x: tx, y: player.y, timer: 5.5 });
-      spawnParticles(tx, player.y, '#b07a4b', 10);
+      spawnDirt(tx, player.y);
+      spawnParticles(tx, player.y, '#c08552', 4);
       score += 10;
       updateHUD();
     }
   }
 
-  function spawnWorm() {
+  // ===== 보너스 아이템 (지렁이 / 달팽이) =====
+  function spawnBonus(type) {
     const empties = [];
-    for (let y = 0; y < ROWS - 1; y++) {
+    for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
-        if (grid[y][x] === 0 && (Math.abs(x - player.x) + Math.abs(y - player.y) >= 3)) {
-          empties.push([x, y]);
-        }
+        if (grid[y][x] !== 0) continue;
+        if (x === player.x && y === player.y) continue;
+        if (Math.abs(x - player.x) + Math.abs(y - player.y) < 2) continue;
+        if (golds.some(g => !g.taken && g.x === x && g.y === y)) continue;
+        if (bonuses.some(b => b.x === x && b.y === y)) continue;
+        if (enemies.some(e => e.alive && e.x === x && e.y === y)) continue;
+        empties.push([x, y]);
       }
     }
-    if (empties.length > 0) {
-      const [wx, wy] = empties[Math.floor(Math.random() * empties.length)];
-      worm = { x: wx, y: wy, bob: 0 };
-      spawnParticles(wx, wy, '#ff7eb9', 14);
+    if (empties.length === 0) return false;
+    const [bx, by] = empties[Math.floor(Math.random() * empties.length)];
+    bonuses.push({ x: bx, y: by, type, bob: 0, spawn: 0 });
+    const col = type === 'worm' ? '#ff7eb9' : '#74c0fc';
+    spawnSparks(bx, by, col, 16);
+    spawnParticles(bx, by, col, 10);
+    addFloater(bx, by - 0.4, type === 'worm' ? '🐛 지렁이 등장!' : '🐌 달팽이 등장!', type === 'worm' ? '#ff9ccf' : '#a5d8ff', 1.3, 13);
+    return true;
+  }
+
+  // ===== 30초 추격 전환 =====
+  function triggerChase() {
+    chaseActive = true;
+    boardWrap.classList.add('chase');
+    chaseBanner.classList.remove('show');
+    void chaseBanner.offsetWidth; // 애니메이션 재시작
+    chaseBanner.classList.add('show');
+    clearTimeout(chaseBannerTimer);
+    chaseBannerTimer = setTimeout(() => chaseBanner.classList.remove('show'), 2500);
+  }
+
+  // ===== 스테이지 시작/종료 =====
+  async function attemptStart(idx) {
+    if (starting) return false;
+    starting = true;
+    try {
+      refreshHearts();
+      if (profile.hearts <= 0) {
+        pendingStartIdx = idx;
+        updateHeartUI();
+        openHeartModal();
+        return false;
+      }
+      if (profile.hearts === MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+      profile.hearts -= 1;
+      pendingStartIdx = null;
+      await persist();
+      updateHeartUI();
+      stageIdx = idx;
+      overlay.classList.add('hidden');
+      loadStage(idx);
+      running = true;
+      return true;
+    } finally {
+      starting = false;
     }
   }
 
-  function endGame(title, desc, btnText, nextStage = false) {
-    running = false;
-    ovTitle.textContent = title;
-    ovDesc.innerHTML = desc;
-    startBtn.textContent = btnText;
-    startBtn.dataset.next = nextStage ? '1' : '0';
-    overlay.classList.remove('hidden');
+  async function refundHeart() {
+    profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+    if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+    await persist();
+    updateHeartUI();
   }
 
+  async function finishStage(cleared, failTitle, failReasonHtml) {
+    if (!running || finishing) return;
+    finishing = true;
+    running = false;
+
+    let finalScore = score;
+    let stars = 0;
+    const timeAtEnd = Math.max(0, timeLeft);
+    const timeBonus = cleared ? Math.ceil(timeAtEnd) * 10 : 0;
+
+    if (cleared) {
+      finalScore += timeBonus;
+      score = finalScore;
+      stars = calcStars(true, timeAtEnd, finalScore);
+      await refundHeart(); // 클리어 시 사용한 하트 1개 반환 → 실질 소모 없음
+    }
+    await recordResult({ stage: stageIdx, cleared, stars, finalScore });
+    finishing = false;
+
+    const rec = stageRecord(stageIdx);
+    const isLast = stageIdx >= STAGES.length - 1;
+
+    ovStars.style.display = cleared ? '' : 'none';
+    ovStars.innerHTML = starsHtml(stars);
+    let descHtml = '';
+    let btnText = '다시 도전';
+    let nextAttr = '0';
+
+    if (cleared) {
+      descHtml = `점수 <strong>${fmt(finalScore)}</strong>점 (남은 시간 보너스 +${fmt(timeBonus)})<br>` +
+        `별 <strong class="star-line">${starsHtml(stars)}</strong> · 최고 기록 ${fmt(rec.bestScore)}점<br>` +
+        `하트는 클리어 보상으로 돌려받았어요 (♥ ${profile.hearts}/${MAX_HEARTS})`;
+      if (!isLast) {
+        const next = STAGES[stageIdx + 1];
+        descHtml += `<br>다음: ${next.name} · ${next.legend}`;
+        btnText = '다음 단계';
+        nextAttr = '1';
+      } else {
+        descHtml += `<br>🏆 전 31판 클리어! 축하합니다!`;
+        btnText = '처음부터 다시';
+        nextAttr = 'restart';
+      }
+    } else {
+      descHtml = `${failReasonHtml || ''}<br>점수 <strong>${fmt(finalScore)}</strong>점 · 하트 1개 소모 (♥ ${profile.hearts}/${MAX_HEARTS})<br>하트는 10분마다 1개씩 회복됩니다`;
+      btnText = '다시 도전';
+      nextAttr = '0';
+    }
+
+    ovTitle.textContent = cleared ? (isLast ? '전 31판 클리어!' : '스테이지 클리어!') : failTitle;
+    ovDesc.innerHTML = descHtml;
+    startBtn.textContent = btnText;
+    startBtn.dataset.next = nextAttr;
+    overlay.classList.remove('hidden');
+    updateHUD();
+    updateHeartUI();
+  }
+
+  // ===== 업데이트 루프 =====
   function update(dt) {
     if (!running) return;
+
     timeLeft -= dt;
     if (timeLeft <= 0) {
-      endGame('시간 종료!', `현재 점수: <strong>${score}</strong>점`, '다시 도전');
+      timeLeft = 0;
+      finishStage(false, '시간 종료!', '제한 시간 60초가 모두 지났습니다.');
       return;
     }
+    if (!chaseActive && timeLeft <= CHASE_AT) triggerChase();
     if (feastTimer > 0) feastTimer = Math.max(0, feastTimer - dt);
 
+    // 구덩이 메워짐
     for (let i = holes.length - 1; i >= 0; i--) {
       holes[i].timer -= dt;
       if (holes[i].timer <= 0) {
         const h = holes[i];
-        grid[h.y][h.x] = 1;
+        if (grid[h.y][h.x] === 3) grid[h.y][h.x] = 1;
         holes.splice(i, 1);
       }
     }
 
+    // 플레이어 이동
     player.moveCd -= dt;
     let ix = dragDir.x;
     let iy = dragDir.y;
@@ -658,42 +1485,60 @@
       }
     }
 
+    // 황금 획득
     for (const g of golds) {
       if (!g.taken && g.x === player.x && g.y === player.y) {
         g.taken = true;
         collected += 1;
         score += 100;
-        spawnParticles(g.x, g.y, '#ffd43b', 12);
-        if (collected === 3 && !wormSpawned) {
-          wormSpawned = true;
-          spawnWorm();
+        spawnSparks(g.x, g.y, '#ffd43b', 14);
+        spawnParticles(g.x, g.y, '#ffd43b', 8);
+        addFloater(g.x, g.y - 0.2, '+100', '#ffe066', 0.9, 13);
+        if (collected === 3 && !bonusPlan.spawnedPrimary) {
+          bonusPlan.spawnedPrimary = true;
+          spawnBonus(bonusPlan.primary);
+        }
+        if (collected === 4 && !bonusPlan.spawnedSecondary) {
+          bonusPlan.spawnedSecondary = true;
+          spawnBonus(bonusPlan.secondary);
         }
         if (golds.every(item => item.taken)) {
-          score += Math.ceil(timeLeft) * 10;
-          if (stageIdx < STAGES.length - 1) {
-            const next = STAGES[stageIdx + 1];
-            endGame('스테이지 클리어!', `점수: <strong>${score}</strong>점<br>다음: ${next.name} (${next.legend})`, '다음 단계', true);
-          } else {
-            endGame('전 31판 클리어!', `축하합니다! 최종 점수: <strong>${score}</strong>점`, '처음부터 다시', false);
-          }
+          finishStage(true, '');
           return;
         }
+        updateHUD();
       }
     }
 
-    if (worm) {
-      worm.bob += dt * 5;
-      if (worm.x === player.x && worm.y === player.y) {
-        worm = null;
-        feastTimer = 7;
-        score += 200;
-        spawnParticles(player.x, player.y, '#ff7eb9', 16);
+    // 보너스 아이템(지렁이/달팽이) 획득
+    for (let i = bonuses.length - 1; i >= 0; i--) {
+      const b = bonuses[i];
+      b.bob += dt * 5;
+      b.spawn = Math.min(1, b.spawn + dt * 4);
+      if (b.x === player.x && b.y === player.y) {
+        bonuses.splice(i, 1);
+        if (b.type === 'worm') {
+          feastTimer = WORM_FEAST_SEC;
+          score += 200;
+          spawnSparks(b.x, b.y, '#ff7eb9', 26);
+          spawnParticles(b.x, b.y, '#ff7eb9', 16);
+          addFloater(b.x, b.y - 0.5, '포식 모드 7초!', '#ff9ccf', 1.4, 15);
+        } else {
+          timeLeft += SNAIL_BONUS_SEC;
+          score += 150;
+          spawnSparks(b.x, b.y, '#ffe066', 22);
+          spawnParticles(b.x, b.y, '#74c0fc', 16);
+          addFloater(b.x, b.y - 0.5, '+10초!', '#ffe066', 1.5, 21);
+          spawnSparks(player.x, player.y, '#a5d8ff', 12);
+        }
+        updateHUD();
       }
     }
 
-    // 방해꾼 AI: 고양이(기본 순찰/추격), 오소리(집요한 추격), 여우(빠른 속도+추격)
-    const chaseMode = timeLeft <= 30;
-    const baseInterval = chaseMode ? 0.30 : 0.50;
+    // 방해꾼 AI
+    // 전반 30초: 0.8x 느린 속도로 자기 층 좌우 왕복 순찰
+    // 후반 30초: 추격 전환 + 가속 (기본 0.30초/칸, 타입별 배율: 고양이 1.0 · 오소리 1.2 · 여우 1.3)
+    const baseInterval = chaseActive ? CHASE_BASE_INTERVAL : PATROL_BASE_INTERVAL;
     for (const e of enemies) {
       if (!e.alive) continue;
       if (e.trapped > 0) {
@@ -704,8 +1549,8 @@
       const interval = baseInterval / spec.speedMul;
       e.moveTimer += dt;
       if (e.moveTimer >= interval) {
-        e.moveTimer = 0;
-        if ((chaseMode || (spec.smart && timeLeft <= 45)) && feastTimer <= 0) {
+        e.moveTimer -= interval;
+        if (chaseActive) {
           const dx = Math.sign(player.x - e.x);
           const dy = Math.sign(player.y - e.y);
           if (dx !== 0 && !isSolid(e.x + dx, e.y)) {
@@ -729,40 +1574,55 @@
         if (grid[e.y][e.x] === 3) {
           e.trapped = 3.2;
           score += 50;
-          spawnParticles(e.x, e.y, '#ffa94d', 8);
+          spawnParticles(e.x, e.y, '#ffa94d', 10);
+          addFloater(e.x, e.y - 0.2, '함정! +50', '#ffa94d', 0.9, 12);
         }
       }
       if (e.x === player.x && e.y === player.y) {
         if (feastTimer > 0) {
           e.alive = false;
           score += 300;
-          spawnParticles(e.x, e.y, '#ff7eb9', 18);
+          spawnSparks(e.x, e.y, '#ff7eb9', 24);
+          spawnParticles(e.x, e.y, '#ff7eb9', 14);
+          addFloater(e.x, e.y - 0.2, '포식! +300', '#ff9ccf', 1.1, 15);
         } else if (e.trapped <= 0) {
-          endGame('게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!<br>점수: <strong>${score}</strong>점`, '다시 시작');
+          finishStage(false, '게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!`);
           return;
         }
       }
     }
 
+    // 파티클 / 플로팅 텍스트
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
+      p.vy += (p.g || 0) * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      p.rot = (p.rot || 0) + (p.vr || 0) * dt;
       p.life -= dt;
       if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      floaters[i].life -= dt;
+      if (floaters[i].life <= 0) floaters.splice(i, 1);
     }
 
     updateHUD();
   }
 
+  // ===== 그리기 =====
   function draw() {
+    const now = performance.now() / 1000;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (timeLeft <= 30 && running) {
-      ctx.fillStyle = 'rgba(255, 60, 60, 0.08)';
+    // 추격 모드 붉은 펄스 틴트
+    if (chaseActive && running) {
+      const pulse = 0.09 + 0.06 * Math.sin(now * 6.5);
+      ctx.fillStyle = `rgba(255, 66, 36, ${pulse.toFixed(3)})`;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
+    // 지형
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         const t = grid[y][x];
@@ -779,41 +1639,106 @@
           ctx.fillStyle = '#757d85';
           ctx.fillRect(px + 4, py + 4, TILE - 8, 6);
         } else if (t === 3) {
-          ctx.strokeStyle = 'rgba(255,212,59,0.28)';
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+          ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+          ctx.strokeStyle = 'rgba(255,212,59,0.35)';
           ctx.lineWidth = 2;
           ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
         }
       }
     }
 
+    // 황금
     for (const g of golds) {
       if (g.taken) continue;
       const cx = g.x * TILE + TILE / 2;
-      const cy = g.y * TILE + TILE / 2;
+      const cy = g.y * TILE + TILE / 2 + Math.sin(now * 3 + g.x) * 1.5;
+      ctx.fillStyle = 'rgba(255, 212, 59, 0.22)';
+      ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffd43b';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff3bf';
-      ctx.beginPath();
-      ctx.arc(cx - 3, cy - 3, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - 3, cy - 3, 3.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    if (worm) {
-      const cx = worm.x * TILE + TILE / 2;
-      const cy = worm.y * TILE + TILE / 2 + Math.sin(worm.bob) * 3;
-      ctx.strokeStyle = '#ff7eb9';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, cy + 2);
-      ctx.quadraticCurveTo(cx - 3, cy - 7, cx + 3, cy + 2);
-      ctx.quadraticCurveTo(cx + 8, cy + 8, cx + 11, cy - 2);
-      ctx.stroke();
+    // 보너스 아이템(지렁이 / 달팽이)
+    for (const b of bonuses) {
+      const cx = b.x * TILE + TILE / 2;
+      const cy = b.y * TILE + TILE / 2 + Math.sin(b.bob) * 3;
+      const pop = 0.65 + 0.35 * Math.min(1, b.spawn);
+      if (b.type === 'worm') {
+        ctx.save();
+        ctx.globalAlpha = 0.32 + 0.18 * Math.sin(now * 6 + b.x);
+        ctx.fillStyle = '#ff7eb9';
+        ctx.beginPath(); ctx.arc(cx, cy, 17 * pop, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#ff7eb9';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy + 2);
+        ctx.quadraticCurveTo(cx - 3, cy - 7, cx + 3, cy + 2);
+        ctx.quadraticCurveTo(cx + 8, cy + 8, cx + 11, cy - 2);
+        ctx.stroke();
+        // 눈
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(cx + 11, cy - 4, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1a1410';
+        ctx.beginPath(); ctx.arc(cx + 12, cy - 4, 1.1, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.save();
+        ctx.globalAlpha = 0.32 + 0.18 * Math.sin(now * 6 + b.y);
+        ctx.fillStyle = '#74c0fc';
+        ctx.beginPath(); ctx.arc(cx, cy, 17 * pop, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // 몸통
+        ctx.fillStyle = '#e9d8b8';
+        ctx.beginPath(); ctx.ellipse(cx - 2, cy + 7, 12, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 9, cy + 4, 4.2, 0, Math.PI * 2); ctx.fill();
+        // 더듬이
+        ctx.strokeStyle = '#e9d8b8'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx + 10, cy + 1); ctx.lineTo(cx + 13, cy - 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 8, cy + 1); ctx.lineTo(cx + 9, cy - 5); ctx.stroke();
+        // 껍데기
+        ctx.fillStyle = '#ffb347';
+        ctx.beginPath(); ctx.arc(cx - 1, cy - 1, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b35c00'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let first = true;
+        for (let a = 0; a < Math.PI * 3.3; a += 0.22) {
+          const rr = 1.0 + a * 0.9;
+          const x = cx - 1 + Math.cos(a) * rr;
+          const y = cy - 1 + Math.sin(a) * rr;
+          if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
     }
 
-    // 방해꾼 (고양이 / 오소리 / 여우)
+    // 포식 모드 오라 (플레이어 주변)
+    const px = player.x * TILE + TILE / 2;
+    const py = player.y * TILE + TILE / 2;
+    if (feastTimer > 0) {
+      const r = 24 + Math.sin(now * 9) * 3;
+      const grad = ctx.createRadialGradient(px, py, 6, px, py, r + 14);
+      grad.addColorStop(0, 'rgba(255,126,185,0.62)');
+      grad.addColorStop(0.6, 'rgba(255,126,185,0.24)');
+      grad.addColorStop(1, 'rgba(255,126,185,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(px, py, r + 14, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,170,215,0.95)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.stroke();
+      for (let k = 0; k < 3; k++) {
+        const a = now * 5 + k * (Math.PI * 2 / 3);
+        const sx = px + Math.cos(a) * (r + 2);
+        const sy = py + Math.sin(a) * (r + 2);
+        ctx.fillStyle = '#ffd1e6';
+        ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 방해꾼
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (const e of enemies) {
@@ -827,28 +1752,78 @@
       ctx.fill();
       ctx.font = '18px sans-serif';
       ctx.fillText(spec.emoji, cx, cy + 1);
+      if (e.trapped > 0) {
+        ctx.font = '700 10px sans-serif';
+        ctx.fillStyle = '#24180c';
+        ctx.fillText(Math.ceil(e.trapped) + 's', cx, cy + 18);
+      }
     }
 
     // 플레이어 (황금 두더지)
-    const px = player.x * TILE + TILE / 2;
-    const py = player.y * TILE + TILE / 2;
     ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
-    ctx.beginPath();
-    ctx.arc(px, py, 14, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e8590c';
-    ctx.beginPath();
-    ctx.arc(px + player.dir * 9, py + 1, 4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(px + player.dir * 9, py + 1, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#1a1410';
-    ctx.beginPath();
-    ctx.arc(px + player.dir * 3, py - 4, 2.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(px + player.dir * 3, py - 4, 2.5, 0, Math.PI * 2); ctx.fill();
 
+    // 파티클
     for (const p of particles) {
-      ctx.globalAlpha = Math.max(0, p.life * 2);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+      const a = Math.max(0, Math.min(1, p.life / (p.maxLife || 0.6)));
+      ctx.globalAlpha = a;
+      if (p.kind === 'dirt') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot || 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      } else if (p.kind === 'dust') {
+        const grow = 1 - a;
+        ctx.globalAlpha = a * 0.5;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (0.4 + grow), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.kind === 'star') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot || 0);
+        ctx.fillStyle = p.color;
+        const s = (p.size || 4) * (0.5 + a);
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const ang = k * Math.PI / 4;
+          const rr = (k % 2 === 0) ? s * 1.7 : s * 0.6;
+          const x = Math.cos(ang) * rr;
+          const y = Math.sin(ang) * rr;
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = p.color;
+        const s = p.size || 4;
+        ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 플로팅 텍스트 (+10초!, +100 등)
+    for (const f of floaters) {
+      const t = 1 - f.life / f.maxLife;
+      const yy = f.y - 12 - t * 30;
+      ctx.globalAlpha = Math.max(0, Math.min(1, (f.life / f.maxLife) * 1.8));
+      ctx.font = `900 ${f.size}px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(20,12,6,0.92)';
+      ctx.strokeText(f.text, f.x, yy);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, yy);
     }
     ctx.globalAlpha = 1;
   }
@@ -861,36 +1836,271 @@
     requestAnimationFrame(loop);
   }
 
-  startBtn.addEventListener('click', () => {
-    if (startBtn.dataset.next === '1') {
-      stageIdx = Math.min(STAGES.length - 1, stageIdx + 1);
-    } else if (ovTitle.textContent.includes('전 31판')) {
-      stageIdx = 0;
-      score = 0;
-    } else {
-      score = 0;
-    }
-    loadStage(stageIdx);
-    overlay.classList.add('hidden');
-    running = true;
-  });
-
-  // 타이틀 화면의 '게임 시작' → 항상 1번(튜토리얼) 스테이지부터 새로 시작
-  function startFromTitle() {
-    titleScreen.classList.add('hidden');
-    overlay.classList.add('hidden');
-    stageIdx = 0;
-    score = 0;
-    loadStage(0);
-    running = true;
+  // ===== 모달 =====
+  function openModal(el) { el.classList.remove('hidden'); }
+  function closeModal(el) { el.classList.add('hidden'); }
+  function closeAllModals() {
+    closeModal(stageModal);
+    closeModal(rankModal);
+    closeModal(heartModal);
+    pendingStartIdx = null;
   }
+
+  // ----- 스테이지 선택 -----
+  const TIERS = [
+    { key: '튜토리얼', title: '🎓 튜토리얼', desc: '조작 연습 1판' },
+    { key: '초급', title: '🥉 초급', desc: '🐱 고양이 · 10판' },
+    { key: '중급', title: '🥈 중급', desc: '🐱 고양이 + 🦡 오소리 · 10판' },
+    { key: '상급', title: '🥇 상급', desc: '🐱 + 🦡 + 🦊 여우 · 10판' }
+  ];
+  function renderStageList() {
+    const h = profile.hearts;
+    const left = h < MAX_HEARTS ? fmtMs(nextHeartInMs()) : '';
+    stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '');
+    stageList.innerHTML = '';
+    for (const tier of TIERS) {
+      const items = STAGES.map((s, i) => ({ s, i })).filter(o => o.s.tier === tier.key);
+      const head = document.createElement('div');
+      head.className = 'tier-head';
+      head.innerHTML = `${tier.title} <small>${tier.desc}</small>`;
+      stageList.appendChild(head);
+      const grid = document.createElement('div');
+      grid.className = 'stage-grid';
+      for (const { s, i } of items) {
+        const rec = stageRecord(i);
+        const unlocked = isStageUnlocked(i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'stage-card' + (unlocked ? '' : ' locked') + (rec.clears > 0 ? ' cleared' : '') + (i === stageIdx ? ' current' : '');
+        btn.dataset.idx = String(i);
+        btn.innerHTML =
+          `<span class="sc-name">${s.name}</span>` +
+          `<span class="sc-stars">${starsHtml(rec.stars || 0)}</span>` +
+          `<span class="sc-best">${unlocked ? (rec.bestScore ? '최고 ' + fmt(rec.bestScore) : '미도전') : '🔒 잠김'}</span>`;
+        btn.addEventListener('click', () => onPickStage(i));
+        grid.appendChild(btn);
+      }
+      stageList.appendChild(grid);
+    }
+  }
+  function openStageModal() {
+    renderStageList();
+    openModal(stageModal);
+  }
+  async function onPickStage(i) {
+    if (!isStageUnlocked(i)) {
+      showToast('이전 스테이지를 먼저 클리어하면 열려요');
+      return;
+    }
+    closeModal(stageModal);
+    const fromTitle = !titleScreen.classList.contains('hidden');
+    if (fromTitle) titleScreen.classList.add('hidden');
+    const ok = await attemptStart(i);
+    if (!ok && fromTitle) titleScreen.classList.remove('hidden');
+  }
+
+  // ----- 랭킹 -----
+  function rankRowHtml(posLabel, r) {
+    const badges = (r.me ? '<span class="you">내 기록</span>' : '') + (r.dummy ? '<span class="dummy">더미</span>' : '');
+    return `<div class="rank-row ${r.me ? 'me' : ''}">` +
+      `<span class="rank-pos">${posLabel}</span>` +
+      `<span class="rank-name">${r.name}${badges}</span>` +
+      `<span class="rank-score">${fmt(r.score)}점</span></div>`;
+  }
+  function renderRankWeek() {
+    const wk = ensureWeekly();
+    const info = weekInfo(new Date());
+    const rows = RIVALS.map(r => ({ name: r.name, score: r.score, dummy: true }));
+    rows.push({ name: '나', score: wk.score, me: true });
+    rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    const myPos = rows.findIndex(r => r.me) + 1;
+    let html = `<div class="rank-section-title">이번 주 경쟁 순위</div>`;
+    html += `<div class="rank-meta">이번 주 기간: <b>${info.rangeLabel}</b> · 리셋: <b>매주 월요일 00:00</b><br>` +
+      `집계: 이번 주 플레이한 모든 판의 점수 합 · 내 순위 <b>${myPos}위</b> (${fmt(wk.score)}점)</div>`;
+    rows.forEach((r, i) => {
+      const posLabel = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+      html += rankRowHtml(posLabel, r);
+    });
+    html += `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 기본 라이벌은 화면 구성용 더미 데이터이며, 주간 기록은 매주 월요일 00:00에 초기화됩니다.</p>`;
+    rankWeekPane.innerHTML = html;
+  }
+  function renderRankStages() {
+    const cur = stageIdx;
+    const recCur = stageRecord(cur);
+    const rival = rivalStageBest(cur);
+    const rows = [
+      { name: '나', score: recCur.bestScore || 0, me: true },
+      { name: rival.name, score: rival.score, dummy: true }
+    ].sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+
+    let html = `<div class="rank-section-title">📍 현재 스테이지 · ${STAGES[cur].name}</div>`;
+    html += `<div class="rank-meta">이 스테이지 최고 점수 (내 기기 기록 기준)</div>`;
+    rows.forEach((r, i) => {
+      const posLabel = i === 0 ? '🥇' : i === 1 ? '🥈' : String(i + 1);
+      html += rankRowHtml(posLabel, r);
+    });
+    if (recCur.clears > 0 && (recCur.bestScore || 0) > rival.score) {
+      html += `<div class="rank-meta">🎉 내 최고 기록이 더미 라이벌을 앞서고 있어요!</div>`;
+    }
+    html += `<div class="rank-section-title" style="margin-top:14px">📋 전체 스테이지 최고 기록</div>`;
+    html += `<div class="stage-rank-list">`;
+    STAGES.forEach((s, i) => {
+      const rec = stageRecord(i);
+      const unlocked = isStageUnlocked(i);
+      html += `<div class="stage-rank-row ${i === cur ? 'me' : ''}">` +
+        `<span class="sr-name">${s.name}</span>` +
+        `<span class="sr-stars">${starsHtml(rec.stars || 0)}</span>` +
+        `<span class="sr-best">${unlocked ? (rec.bestScore ? fmt(rec.bestScore) + '점' : '기록 없음') : '🔒'}</span></div>`;
+    });
+    html += `</div>`;
+    html += `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 더미 라이벌은 화면 구성용 기본 데이터이며, 서버 연동(Firebase/Supabase) 시 친구·전 세계 기록과 실시간으로 합산됩니다.</p>`;
+    rankStagesPane.innerHTML = html;
+  }
+  function openRankModal() {
+    ensureWeekly();
+    renderRankWeek();
+    renderRankStages();
+    openModal(rankModal);
+  }
+  function setRankTab(which) {
+    const isWeek = which === 'week';
+    rankTabWeek.classList.toggle('active', isWeek);
+    rankTabStages.classList.toggle('active', !isWeek);
+    rankWeekPane.classList.toggle('hidden', !isWeek);
+    rankStagesPane.classList.toggle('hidden', isWeek);
+  }
+
+  // ----- 하트 -----
+  function openHeartModal() {
+    updateHeartUI();
+    shareResult.innerHTML = '링크를 복사하거나 공유하면 하트 5개가 충전됩니다.<br>(프로토타입 보상 · 서버 연동 시 친구 초대 보상으로 교체)';
+    openModal(heartModal);
+  }
+  function grantFullHearts(msg) {
+    profile.hearts = MAX_HEARTS;
+    profile.heartUpdatedAt = Date.now();
+    persist();
+    updateHeartUI();
+    showToast(msg);
+  }
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (err) { /* fall through */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+  async function shareForHeart() {
+    const text = '황금 두더지 — 60초 광산 탈출 게임! 함께 해요 🐹⛏️';
+    let done = false;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: '황금 두더지', text, url: SHARE_URL });
+        done = true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          shareResult.textContent = '공유가 취소되었어요. 링크 복사로도 하트를 받을 수 있어요.';
+          return;
+        }
+      }
+    }
+    if (!done) {
+      done = await copyText(`${text} ${SHARE_URL}`);
+      if (!done) {
+        shareResult.textContent = '복사에 실패했어요. 아래 테스트용 버튼으로 충전할 수 있어요.';
+        return;
+      }
+    }
+    grantFullHearts('♥ 친구 공유 보상! 하트 5개 충전 완료');
+    shareResult.textContent = '공유 완료! 하트 5개가 충전되었어요. (프로토타입 보상)';
+    await resumePendingStart();
+  }
+  async function resumePendingStart() {
+    if (pendingStartIdx === null) return;
+    const t = pendingStartIdx;
+    pendingStartIdx = null;
+    closeModal(heartModal);
+    titleScreen.classList.add('hidden');
+    await attemptStart(t);
+  }
+
+  // ===== 타이틀 시작 / 종료 화면 버튼 =====
+  async function startFromTitle() {
+    refreshHearts();
+    updateHeartUI();
+    if (profile.hearts <= 0) {
+      pendingStartIdx = 0;
+      openHeartModal();
+      return;
+    }
+    titleScreen.classList.add('hidden');
+    const ok = await attemptStart(0);
+    if (!ok) titleScreen.classList.remove('hidden');
+  }
+  function goTitle() {
+    running = false;
+    overlay.classList.add('hidden');
+    titleScreen.classList.remove('hidden');
+    updateHeartUI();
+  }
+
+  // ===== 이벤트 바인딩 =====
   titleStartBtn.addEventListener('click', startFromTitle);
+  titleStageBtn.addEventListener('click', openStageModal);
+  titleRankBtn.addEventListener('click', openRankModal);
+  titleHeartBtn.addEventListener('click', openHeartModal);
+
+  startBtn.addEventListener('click', async () => {
+    const mode = startBtn.dataset.next;
+    let target = stageIdx;
+    if (mode === '1') target = Math.min(STAGES.length - 1, stageIdx + 1);
+    else if (mode === 'restart') target = 0;
+    await attemptStart(target);
+  });
+  ovStageBtn.addEventListener('click', openStageModal);
+  ovTitleBtn.addEventListener('click', goTitle);
 
   digBtn.addEventListener('click', tryDig);
-  digBtn.addEventListener('touchstart', (e) => { e.preventDefault(); tryDig(); });
+  digBtn.addEventListener('touchstart', (e) => { e.preventDefault(); tryDig(); }, { passive: false });
+
+  stageCloseBtn.addEventListener('click', () => closeModal(stageModal));
+  stageModal.addEventListener('click', (e) => { if (e.target === stageModal) closeModal(stageModal); });
+
+  rankCloseBtn.addEventListener('click', () => closeModal(rankModal));
+  rankModal.addEventListener('click', (e) => { if (e.target === rankModal) closeModal(rankModal); });
+  rankTabWeek.addEventListener('click', () => setRankTab('week'));
+  rankTabStages.addEventListener('click', () => setRankTab('stages'));
+
+  heartCloseBtn.addEventListener('click', () => { pendingStartIdx = null; closeModal(heartModal); });
+  heartModal.addEventListener('click', (e) => { if (e.target === heartModal) { pendingStartIdx = null; closeModal(heartModal); } });
+  shareHeartBtn.addEventListener('click', shareForHeart);
+  devHeartBtn.addEventListener('click', async () => {
+    grantFullHearts('♥ 하트 5개 즉시 충전 (테스트용)');
+    await resumePendingStart();
+  });
 
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
+    const anyModalOpen = !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden');
+    if (anyModalOpen) {
+      if (e.code === 'Escape') closeAllModals();
+      return;
+    }
     if (!titleScreen.classList.contains('hidden')) {
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
@@ -923,9 +2133,31 @@
     touchStart = null;
     dragDir = { x: 0, y: 0 };
   });
+  boardWrap.addEventListener('touchcancel', () => {
+    touchStart = null;
+    dragDir = { x: 0, y: 0 };
+  });
 
-  loadStage(0);
-  requestAnimationFrame(loop);
+  // ===== 하트 회복 타이머 (1초마다) =====
+  function tickHearts() {
+    const changed = refreshHearts();
+    if (changed) persist();
+    updateHeartUI();
+  }
+
+  // ===== 초기화 =====
+  async function init() {
+    const raw = await GameStorage.load();
+    profile = normalizeProfile(raw);
+    ensureWeekly();   // 주가 바뀌었으면 주간 기록 초기화
+    refreshHearts();
+    updateHeartUI();
+    loadStage(0);
+    await persist();
+    setInterval(tickHearts, 1000);
+    requestAnimationFrame(loop);
+  }
+  init();
 })();
 </script>
 </body>

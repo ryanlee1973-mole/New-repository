@@ -38,6 +38,7 @@
 
 - `golden-mole-v3.html` — 게임 본체 (단일 파일)
 - `index.html` — GitHub Pages 서비스용 사본 (같은 내용)
+- `title-bg.jpg` — 타이틀 화면 배경 일러스트 (9:16)
 
 ---
 

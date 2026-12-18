@@ -665,9 +665,9 @@
 
   <div class="controls">
     <div class="hint">
-      <strong>이동</strong> 드래그·WASD · <strong>파기</strong> ↙↓↘ (Z X C)<br>
-      구덩이 빠진 적은 <strong>밟고 통과</strong> · 3.6초 뒤 탈출<br>
-      <span class="hint-extra">30초 뒤 추격 시작 · 황금3→🐛7초·🐌+10초</span>
+      <strong>이동</strong> 좌우 드래그·A/D · <strong>사다리</strong>에서만 ↑↓<br>
+      <strong>파기</strong> ↙↓↘ (Z X C) · ↓ 파면 아래층으로 낙하<br>
+      <span class="hint-extra">빠진 적 밟고 통과·3.6초 탈출 · 30초 추격 · 3개→🐛7초·🐌+10초</span>
     </div>
     <div class="dig-row" id="digRow">
       <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)"><span class="dig-arrow">↙</span><span class="dig-label">좌하단</span><span class="dig-key">Z</span></button>
@@ -819,22 +819,25 @@
   // ===== 구덩이(함정) 규칙 — 로드 러너식 + 황금 두더지 고유 =====
   const HOLE_LIFE = 5.5;   // 파놓은 구덩이가 흙으로 다시 굳는 시간
   const TRAP_TIME = 3.6;   // 구덩이에 빠진 방해꾼이 기어 올라오기까지 (구덩이가 굳기 전에 반드시 탈출)
+  const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
   // 4종 기본 지형 패턴 — 모두 위→아래 4개 층 구조 (4층 → 3층 → 2층 → 1층)
   //   y0: 4층 통로          y1: 4→3층 흙층        y2: 3층 통로        y3: 3→2층 흙층
   //   y4: 2층 통로          y5: 2→1층 흙층        y6~y7: 1층 통로    y8~y9: 지반    y10: 강철
-  //   1 = 흙(아래 3방향 디그로 파기) · 2 = 강철 · 0 = 빈 칸
-  //   흙층의 '0'은 층 사이를 영구히 오르내릴 수 있는 통로(사다리 역할)다.
-  //   흙층의 '2'는 강철 기둥이라 그 아래로는 팔 수 없다.
+  //   1 = 흙(아래 3방향 디그로 파기) · 2 = 강철 · 3 = 구덩이 · 4 = 사다리 · 0 = 빈 칸
+  //   사다리(4) 칸에서만 위·아래로 오르내릴 수 있고, 사다리가 없는 칸에서는 절대 위로 올라가지 못한다.
+  //   발밑이 흙·강철·사다리 꼭대기·빠진 방해꾼의 머리가 아니면 중력으로 아래로 떨어진다.
+  //   y6의 '4'는 1층 바닥(y7)까지 이어지는 사다리라 1층에서도 위층으로 다시 올라갈 수 있다.
+  //   흙층의 '2'는 강철 기둥이라 그 아래로는 팔 수 없고, y8~y9 지반도 파지 못한다.
   const MAP_PATTERNS = [
     [
       '000000000',
-      '011121111',
+      '411121111',
       '000000000',
-      '111121110',
+      '111121114',
       '000000000',
-      '011112111',
-      '000000000',
+      '411112111',
+      '400000000',
       '000000000',
       '111121111',
       '111111111',
@@ -842,12 +845,12 @@
     ],
     [
       '000000000',
-      '111121110',
+      '111121114',
       '000000000',
-      '011121111',
+      '411121111',
       '000000000',
-      '111121110',
-      '000000000',
+      '111121114',
+      '000000004',
       '000000000',
       '121111211',
       '111212111',
@@ -855,12 +858,12 @@
     ],
     [
       '000000000',
-      '011112111',
+      '411112111',
       '000000000',
-      '112112110',
+      '112112114',
       '000000000',
-      '011211111',
-      '000000000',
+      '411211111',
+      '400000000',
       '000000000',
       '112111211',
       '111121111',
@@ -868,12 +871,12 @@
     ],
     [
       '000000000',
-      '111211110',
+      '111211114',
       '000000000',
-      '011121111',
+      '411121111',
       '000000000',
-      '111112110',
-      '000000000',
+      '111112114',
+      '000000004',
       '000000000',
       '111121111',
       '111111111',
@@ -890,12 +893,13 @@
     [[1, 0], [7, 2], [1, 4], [2, 7], [7, 7]]    // 패턴 3
   ];
 
-  // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층 상단(y6) · 1층 바닥(y7) — 황금이 없는 열
+  // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층 바닥(y7) 두 곳 — 황금이 없는 열
+  // (1층은 y7 바닥에서만 걸어 다닌다 — y6은 사다리가 지나는 빈 공간이라 중력으로 y7에 내려앉는다)
   const ENEMY_SLOTS = {
     s1: { x: 4, y: 2, dir: -1 },   // 3층 한가운데
     s2: { x: 4, y: 4, dir: 1 },    // 2층 한가운데
     s3: { x: 4, y: 7, dir: 1 },    // 1층 바닥 한가운데
-    s4: { x: 4, y: 6, dir: -1 },   // 1층 상단 한가운데
+    s4: { x: 5, y: 7, dir: -1 },   // 1층 바닥 한가운데 오른쪽
     s5: { x: 0, y: 4, dir: 1 }     // 2층 왼쪽 끝
   };
   function makeEnemies(pairs) {
@@ -1132,7 +1136,7 @@
   let enemies = [];
   let bonuses = [];
   let bonusPlan = null;
-  let player = { x: 4, y: 0, dir: 1, moveCd: 0 };
+  let player = { x: 4, y: 0, dir: 1, moveCd: 0, fallCd: 0 };
   let score = 0;
   let collected = 0;
   let timeLeft = TOTAL_TIME;
@@ -1285,9 +1289,9 @@
     golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
-      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0
+      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0
     }));
-    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, overTrap: null, stompKey: '' };
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, overTrap: null, stompKey: '' };
     bonuses = [];
     collected = 0;
     score = 0;
@@ -1309,25 +1313,51 @@
     return grid[y][x] === 1 || grid[y][x] === 2;
   }
 
-  // 파놓은 구덩이(3)인가 — 두더지에게는 '밟고 지나가는 바닥', 방해꾼에게는 함정
+  // 사다리(4) — 이 칸에서만 위·아래로 오르내릴 수 있다
+  function isLadder(x, y) {
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] === 4;
+  }
+
+  // 파놓은 구덩이(3)인가 — 빠진 방해꾼의 머리는 밟고 지나갈 수 있고, 빈 구덩이 위로는 중력으로 떨어진다
   function isPit(x, y) {
     return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] === 3;
   }
 
-  // 두더지는 구덩이로 뚫고 내려가지 않고 위를 밟고 지나간다 (흙·강철과 같이 막힌 칸으로 본다)
-  function blocksPlayer(x, y) {
-    return isSolid(x, y) || isPit(x, y);
+  // 구덩이에 빠져 있는 방해꾼의 머리가 있는가 — 두더지·방해꾼이 밟고 설 수 있는 발판
+  function trappedHeadAt(x, y) {
+    return enemies.some(e => e.alive && e.trapped > 0 && e.x === x && e.y === y);
+  }
+
+  // 두더지의 발밑이 받쳐 주는가: 흙(1)·강철(2)·사다리 꼭대기(4)·빠진 방해꾼의 머리
+  function playerFooted(x, y) {
+    const by = y + 1;
+    if (by >= ROWS) return true;
+    return isSolid(x, by) || isLadder(x, by) || trappedHeadAt(x, by);
+  }
+
+  // 방해꾼의 발밑이 받쳐 주는가: 흙(1)·강철(2)·사다리 꼭대기(4)·(구덩이에 빠진 동료의 머리)
+  function enemyFooted(x, y) {
+    const by = y + 1;
+    if (by >= ROWS) return true;
+    return isSolid(x, by) || isLadder(x, by) || (isPit(x, by) && trappedHeadAt(x, by));
   }
 
   // ===== 땅 파기 =====
   // 밑 3방향만 판다: dirX = -1 좌하단 (x-1, y+1) · 0 하단 (x, y+1) · +1 우하단 (x+1, y+1)
   // 같은 층 옆 칸(px±1, py)은 파지 않는다.
+  // ↓ 하단으로 발밑 흙을 파면 그 구덩이로 두더지가 그대로 떨어진다(아래층 통로에 착지).
+  // 단, 그 구덩이에 방해꾼이 이미 빠져 있으면(흙이 아니라서 팔 수도 없고) 그 머리를 밟고 서 있을 수 있다.
   const DIG_DIRS = { left: -1, down: 0, right: 1 };
+  const BEDROCK_Y = 8;   // 1층 바닥(y7) 아래 지반(y8~)은 단단해서 파지 못한다
   function tryDig(dirX) {
     if (!running) return;
     const tx = player.x + dirX;
     const ty = player.y + 1;
     if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return;
+    if (ty >= BEDROCK_Y) {
+      addFloater(tx, ty - 0.35, '단단한 지반!', '#b8a593', 0.8, 11);
+      return;
+    }
     if (grid[ty][tx] !== 1) return;
     grid[ty][tx] = 3;
     holes.push({ x: tx, y: ty, timer: HOLE_LIFE });
@@ -1358,12 +1388,23 @@
     addFloater(e.x, e.y - 0.45, '함정! +50', '#ffa94d', 1.0, 12);
   }
 
-  // 일정 시간이 지나면 죽지 않고 구덩이 위 칸으로 기어 올라와 다시 움직인다
+  // 구덩이를 흙으로 메운다 (사다리 없이 서 있을 수 있도록 기어 올라오며 메워진다)
+  function fillPit(x, y) {
+    if (!isPit(x, y)) return;
+    grid[y][x] = 1;
+    const hi = holes.findIndex(h => h.x === x && h.y === y);
+    if (hi >= 0) holes.splice(hi, 1);
+    spawnParticles(x, y, '#8c5a32', 4);
+  }
+
+  // 일정 시간이 지나면 죽지 않고 구덩이 위 칸으로 기어 올라와 다시 움직인다.
+  // 흙층이 1칸 두께이므로, 기어 올라오는 순간 구덩이는 흙으로 메워져 위 칸에 설 수 있게 된다.
   function climbOutOfPit(e) {
     e.trapped = 0;
     e.moveTimer = 0;
     const up = e.y - 1;
     if (up >= 0 && !isSolid(e.x, up)) {
+      if (isPit(e.x, e.y)) fillPit(e.x, e.y);
       e.y = up;
       e.climbFx = 0.5;
       spawnParticles(e.x, e.y, '#c08552', 5);
@@ -1407,13 +1448,22 @@
   }
 
   // ===== 방해꾼 길찾기 =====
-  // 지나갈 수 있는 칸: 빈 칸(0)과 파놓은 구덩이(3). 흙(1)·강철(2)은 막힌다.
+  // 지나갈 수 있는 칸: 흙(1)·강철(2)이 아닌 칸 (빈 칸 0 · 구덩이 3 · 사다리 4)
   function canWalk(x, y) {
     return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] !== 1 && grid[y][x] !== 2;
   }
-  const STEP_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-  // 전반 30초: 자기 층에서 좌우 왕복 순찰
+  // 방해꾼이 서 있을 수 있는 칸: 사다리 위이거나, 발밑이 흙·강철·사다리 꼭대기(또는 빠진 동료의 머리)인 칸.
+  // 추격 BFS는 이 칸들 사이에서만 움직인다 — 위로는 사다리를 통해서만 오르고, 빈 구덩이 위로는 가지 않는다.
+  function enemyStandable(x, y) {
+    if (!canWalk(x, y)) return false;
+    if (isLadder(x, y)) return true;
+    if (isSolid(x, y + 1) || isLadder(x, y + 1)) return true;
+    if (isPit(x, y + 1) && trappedHeadAt(x, y + 1)) return true;
+    return false;
+  }
+
+  // 전반 30초: 자기 층에서 좌우 왕복 순찰 (구덩이 위로 걸어가면 중력으로 빠진다)
   function patrolStep(e) {
     if (!canWalk(e.x + e.dir, e.y)) {
       e.dir = -e.dir;
@@ -1422,21 +1472,22 @@
     return { x: e.x + e.dir, y: e.y, dir: e.dir };
   }
 
-  // 후반 30초: 팩맨처럼 두더지가 있는 칸까지 실제 경로(사다리·구멍 포함)를 찾아 한 칸씩
+  // 후반 30초: 팩맨처럼 두더지가 있는 칸까지 실제 경로(사다리·낙하 포함)를 찾아 한 칸씩
   function chaseStep(e) {
     const step = bfsFirstStep(e.x, e.y, player.x, player.y);
     if (step) return step;
     const dx = Math.sign(player.x - e.x);
-    if (dx !== 0 && canWalk(e.x + dx, e.y)) return { x: e.x + dx, y: e.y, dir: dx };
+    if (dx !== 0 && enemyStandable(e.x + dx, e.y)) return { x: e.x + dx, y: e.y, dir: dx };
     const flip = -e.dir;
-    if (canWalk(e.x + flip, e.y)) return { x: e.x + flip, y: e.y, dir: flip };
+    if (enemyStandable(e.x + flip, e.y)) return { x: e.x + flip, y: e.y, dir: flip };
     return null;
   }
 
   // BFS로 최단 경로의 '첫 한 칸'을 찾는다 (없으면 null)
+  // 좌우 이동 + 사다리를 통한 위·아래 이동만 허용한다 — 사다리가 없으면 절대 위로 올라가지 않는다.
   function bfsFirstStep(sx, sy, tx, ty) {
     if (sx === tx && sy === ty) return null;
-    if (!canWalk(tx, ty)) return null;
+    if (!enemyStandable(tx, ty)) return null;
     const total = COLS * ROWS;
     const prev = new Int16Array(total).fill(-1);
     const seen = new Uint8Array(total);
@@ -1452,15 +1503,24 @@
       if (cur === goal) { found = true; break; }
       const cx = cur % COLS;
       const cy = (cur - cx) / COLS;
-      for (const [dx, dy] of STEP_DIRS) {
-        const nx = cx + dx;
-        const ny = cy + dy;
-        if (!canWalk(nx, ny)) continue;
-        const ni = ny * COLS + nx;
-        if (seen[ni]) continue;
-        seen[ni] = 1;
-        prev[ni] = cur;
-        queue[tail++] = ni;
+      // 좌우: 서 있을 수 있는 칸으로만
+      if (cx + 1 < COLS && enemyStandable(cx + 1, cy)) {
+        const ni = cy * COLS + (cx + 1);
+        if (!seen[ni]) { seen[ni] = 1; prev[ni] = cur; queue[tail++] = ni; }
+      }
+      if (cx - 1 >= 0 && enemyStandable(cx - 1, cy)) {
+        const ni = cy * COLS + (cx - 1);
+        if (!seen[ni]) { seen[ni] = 1; prev[ni] = cur; queue[tail++] = ni; }
+      }
+      // 위: 지금 칸이 사다리이거나 위 칸이 사다리일 때만
+      if (cy - 1 >= 0 && (isLadder(cx, cy) || isLadder(cx, cy - 1)) && enemyStandable(cx, cy - 1)) {
+        const ni = (cy - 1) * COLS + cx;
+        if (!seen[ni]) { seen[ni] = 1; prev[ni] = cur; queue[tail++] = ni; }
+      }
+      // 아래: 지금 칸이 사다리이거나 아래 칸이 사다리일 때만
+      if (cy + 1 < ROWS && (isLadder(cx, cy) || isLadder(cx, cy + 1)) && enemyStandable(cx, cy + 1)) {
+        const ni = (cy + 1) * COLS + cx;
+        if (!seen[ni]) { seen[ni] = 1; prev[ni] = cur; queue[tail++] = ni; }
       }
     }
     if (!found) return null;
@@ -1475,21 +1535,29 @@
   }
 
   // ===== 보너스 아이템 (지렁이 / 달팽이) =====
+  // 항상 '땅 위'에만 등장한다: 바로 아래 칸(y+1)이 흙(1)·강철(2)·사다리 꼭대기(4)인 빈 칸만 후보.
+  // 공중(발밑이 빈 칸)이나 빈 구덩이 위에는 뜨지 않는다.
+  // 현재 두더지가 있는 층 또는 아래층(앞으로 내려갈 층, y >= player.y)의 땅 위를 우선으로 골라
+  // 위층으로 다시 못 올라가는 상황에서도 항상 먹을 수 있게 한다.
   function spawnBonus(type) {
-    const empties = [];
+    const ground = [];
+    const sameOrLower = [];
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         if (grid[y][x] !== 0) continue;
+        if (!(isSolid(x, y + 1) || isLadder(x, y + 1))) continue;   // 발밑이 흙·강철·사다리 꼭대기인 땅 위만
         if (x === player.x && y === player.y) continue;
         if (Math.abs(x - player.x) + Math.abs(y - player.y) < 2) continue;
         if (golds.some(g => !g.taken && g.x === x && g.y === y)) continue;
         if (bonuses.some(b => b.x === x && b.y === y)) continue;
         if (enemies.some(e => e.alive && e.x === x && e.y === y)) continue;
-        empties.push([x, y]);
+        ground.push([x, y]);
+        if (y >= player.y) sameOrLower.push([x, y]);
       }
     }
-    if (empties.length === 0) return false;
-    const [bx, by] = empties[Math.floor(Math.random() * empties.length)];
+    const pool = sameOrLower.length ? sameOrLower : ground;
+    if (pool.length === 0) return false;
+    const [bx, by] = pool[Math.floor(Math.random() * pool.length)];
     bonuses.push({ x: bx, y: by, type, bob: 0, spawn: 0 });
     const col = type === 'worm' ? '#ff7eb9' : '#74c0fc';
     spawnSparks(bx, by, col, 16);
@@ -1644,8 +1712,9 @@
       spawnParticles(h.x, h.y, '#8c5a32', 3);
     }
 
-    // 플레이어 이동
+    // 플레이어 이동 — 좌우는 자유롭게, 위·아래는 사다리(4) 칸에서만
     player.moveCd -= dt;
+    player.fallCd = Math.max(0, player.fallCd - dt);
     let ix = dragDir.x;
     let iy = dragDir.y;
     if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
@@ -1658,14 +1727,22 @@
       if (ix !== 0) {
         player.dir = ix;
         const nx = player.x + ix;
-        if (!blocksPlayer(nx, player.y)) {
+        // 좌우 이동은 고체(흙·강철)만 막는다. 구덩이 위 칸으로 걸어가면 중력으로 떨어진다.
+        if (!isSolid(nx, player.y)) {
           player.x = nx;
           moved = true;
         }
-      } else if (iy !== 0) {
-        const ny = player.y + iy;
-        // 아래로 직접 내려갈 때만 구덩이 안으로 들어간다 (그 뒤로는 아래 층까지 떨어진다)
-        if (!isSolid(player.x, ny)) {
+      } else if (iy < 0) {
+        // 위로는 사다리 칸에서만: 지금 칸이 사다리이거나, 위 칸이 사다리일 때만 오른다
+        const ny = player.y - 1;
+        if (ny >= 0 && !isSolid(player.x, ny) && (isLadder(player.x, player.y) || isLadder(player.x, ny))) {
+          player.y = ny;
+          moved = true;
+        }
+      } else if (iy > 0) {
+        // 아래로는 사다리로 내려가거나, 사다리 위에서 내려설 때만 (그 밖에는 중력이 떨어뜨린다)
+        const ny = player.y + 1;
+        if (ny < ROWS && !isSolid(player.x, ny) && (isLadder(player.x, ny) || isLadder(player.x, player.y))) {
           player.y = ny;
           moved = true;
         }
@@ -1673,18 +1750,14 @@
       if (moved) player.moveCd = 0.14;
     }
 
-    // 아래로 떨어지기 — 구덩이는 두더지에게도 ‘밟고 지나가는 바닥’이다.
-    // (구덩이 안에 들어가 있으면 예전처럼 아래 층까지 그대로 떨어진다)
-    const inPit = isPit(player.x, player.y);
-    if (player.moveCd <= 0 && player.y < ROWS - 1) {
-      const belowSolid = isSolid(player.x, player.y + 1);
-      const belowPit = isPit(player.x, player.y + 1);
-      if (!belowSolid && (!belowPit || inPit)) {
-        if (!(keys['ArrowUp'] || keys['KeyW'] || dragDir.y < 0)) {
-          player.y += 1;
-          player.moveCd = 0.12;
-        }
-      }
+    // 중력 — 사다리에 매달려 있지 않고 발밑이 비어 있으면 아래로 떨어진다.
+    // (아래 칸이 흙·강철·사다리 꼭대기·빠진 방해꾼의 머리가 아니면 낙하)
+    // 드래그를 계속 쥐고 있어도 발밑이 열리면 이동보다 낙하가 먼저 일어나야 하므로
+    // 이동 쿨다운(moveCd)과 낙하 쿨다운(fallCd)을 따로 둔다(빈 구덩이 위를 눌러서 건너질 수 없음).
+    if (!isLadder(player.x, player.y) && player.y < ROWS - 1 && !playerFooted(player.x, player.y) && player.fallCd <= 0) {
+      player.y += 1;
+      player.fallCd = 0.11;
+      player.moveCd = Math.max(player.moveCd, 0.11);
     }
 
     // 황금 획득
@@ -1740,6 +1813,7 @@
     // 방해꾼 AI
     // 전반 30초: 0.8x 느린 속도로 자기 층 좌우 왕복 순찰
     // 후반 30초: 팩맨처럼 두더지를 실제 경로로 추격 (기본 0.30초/칸, 타입별 배율: 고양이 1.0 · 오소리 1.2 · 여우 1.3)
+    // 두더지와 똑같이 사다리 칸에서만 위·아래로 오르내리고, 발밑이 비면 중력으로 떨어진다.
     const baseInterval = chaseActive ? CHASE_BASE_INTERVAL : PATROL_BASE_INTERVAL;
     for (const e of enemies) {
       if (!e.alive) continue;
@@ -1753,19 +1827,29 @@
         continue;
       }
 
+      // 중력 — 사다리에 매달려 있지 않고 발밑이 비어 있으면 떨어진다 (구덩이에 빠지면 함정)
       const spec = ENEMY_TYPES[e.type];
-      const interval = baseInterval / spec.speedMul;
-      e.moveTimer += dt;
-      if (e.moveTimer >= interval) {
-        e.moveTimer -= interval;
-        const step = chaseActive ? chaseStep(e) : patrolStep(e);
-        if (step) {
-          e.x = step.x;
-          e.y = step.y;
-          if (step.dir) e.dir = step.dir;
-          // 구덩이 칸에 들어오거나, 구덩이 바로 위를 지나가면 그대로 빠진다
+      if (!isLadder(e.x, e.y) && !enemyFooted(e.x, e.y)) {
+        e.fallT = (e.fallT || 0) + dt;
+        if (e.fallT >= ENEMY_FALL_INTERVAL) {
+          e.fallT = 0;
+          if (e.y < ROWS - 1) e.y += 1;
+          e.moveTimer = 0;
           if (isPit(e.x, e.y)) trapEnemy(e);
-          else if (isPit(e.x, e.y + 1)) { e.y += 1; trapEnemy(e); }
+        }
+      } else {
+        e.fallT = 0;
+        const interval = baseInterval / spec.speedMul;
+        e.moveTimer += dt;
+        if (e.moveTimer >= interval) {
+          e.moveTimer -= interval;
+          const step = chaseActive ? chaseStep(e) : patrolStep(e);
+          if (step) {
+            e.x = step.x;
+            e.y = step.y;
+            if (step.dir) e.dir = step.dir;
+            if (isPit(e.x, e.y)) trapEnemy(e);
+          }
         }
       }
 
@@ -1916,6 +2000,27 @@
           ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
           ctx.fillStyle = '#757d85';
           ctx.fillRect(px + 4, py + 4, TILE - 8, 6);
+        } else if (t === 4) {
+          // 사다리: 층 사이를 오르내리는 나무 세로대 + 노란 가로대 (이 칸에서만 위·아래 이동)
+          ctx.fillStyle = '#1b130d';
+          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = 'rgba(255, 212, 59, 0.12)';
+          ctx.fillRect(px + 3, py + 2, TILE - 6, TILE - 4);
+          // 양쪽 세로대
+          ctx.fillStyle = '#c98b4a';
+          ctx.fillRect(px + 8, py, 5, TILE);
+          ctx.fillRect(px + TILE - 13, py, 5, TILE);
+          ctx.fillStyle = '#7a4a1d';
+          ctx.fillRect(px + 8, py, 1.5, TILE);
+          ctx.fillRect(px + TILE - 13, py, 1.5, TILE);
+          // 가로대 3개
+          for (let r = 0; r < 3; r++) {
+            const ry = py + 5 + r * 13;
+            ctx.fillStyle = '#ffd43b';
+            ctx.fillRect(px + 7, ry, TILE - 14, 5);
+            ctx.fillStyle = '#b87333';
+            ctx.fillRect(px + 7, ry + 4, TILE - 14, 1.5);
+          }
         } else if (t === 3) {
           // 구덩이: 흙을 파내 생긴 깊은 구멍 (두더지는 위를 밟고 지나간다)
           const pitGrad = ctx.createLinearGradient(px, py, px, py + TILE);

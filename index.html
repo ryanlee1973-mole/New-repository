@@ -243,34 +243,72 @@
   .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9c5700; }
   .btn:disabled { opacity: .5; }
   .controls {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
   .hint {
     background: var(--panel);
     border-radius: 10px;
-    padding: 9px 10px;
+    padding: 8px 10px;
     font-size: 11.5px;
     color: #cbbba8;
     line-height: 1.45;
   }
+  .dig-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
   .dig-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
     width: 100%;
-    height: 60px;
+    min-height: 68px;
+    padding: 6px 4px 5px;
     border: none;
     border-radius: 14px;
-    font-size: 17px;
+    font-family: inherit;
     font-weight: 900;
     background: linear-gradient(180deg, #ff922b, #d9480f);
     color: #fff;
     box-shadow: 0 4px 0 #8a2c07;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dig-btn .dig-arrow { font-size: 20px; line-height: 1; }
+  .dig-btn .dig-label { font-size: 15px; line-height: 1.15; letter-spacing: -0.3px; }
+  .dig-btn .dig-key {
+    font-size: 9.5px;
+    line-height: 1.15;
+    font-weight: 800;
+    opacity: .82;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    padding: 1px 5px;
   }
   .dig-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a2c07; }
+  @media (max-height: 700px) {
+    body { padding: 6px 8px 10px; }
+    .wrap { width: 88vw; gap: 6px; }
+    header { padding: 7px 10px; gap: 4px; }
+    .stats { gap: 4px; }
+    .stat { padding: 3px 5px; }
+    .stat strong { font-size: 13px; }
+    .dig-row { gap: 6px; }
+    .dig-btn { min-height: 52px; padding: 4px 4px 3px; }
+    .dig-btn .dig-arrow { font-size: 17px; }
+    .dig-btn .dig-label { font-size: 14px; }
+    .hint { padding: 5px 10px; font-size: 11px; line-height: 1.35; }
+    .hint .hint-extra { display: none; }
+  }
 
-  /* 타이틀 화면: 일러스트 한 장을 화면에 꽉 차게 띄우고, 아래 철로 위에 안내와 시작 버튼을 얹는다 */
+  /* 타이틀 화면: 새 일러스트(title-bg.jpg, 955x2048)를 화면에 꽉 차게 띄우고,
+     이미지 안에 그려진 START 버튼과 하단 4개 아이콘 위에 투명 핫스팟을 정확히 얹는다. */
   .title-screen {
     position: fixed;
     inset: 0;
@@ -292,9 +330,9 @@
   .title-stage {
     position: relative;
     height: 100vh;
-    height: min(100vh, calc(100vw * 16 / 9));
-    height: min(100dvh, calc(100vw * 16 / 9));
-    aspect-ratio: 9 / 16;
+    height: min(100vh, calc(100vw * 2048 / 955));
+    height: min(100dvh, calc(100vw * 2048 / 955));
+    aspect-ratio: 955 / 2048;
     max-width: 100vw;
     overflow: hidden;
     box-shadow: 0 0 48px rgba(0, 0, 0, 0.65);
@@ -307,87 +345,64 @@
     object-fit: cover;
     display: block;
     pointer-events: none;
+    -webkit-user-drag: none;
   }
-  .title-ui {
+  /* 이미지 속 버튼·아이콘 위에 얹는 투명 클릭·터치 영역 (누르면 살짝 빛남) */
+  .title-hotspot {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 4.2%;
-    padding: 0 5%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    gap: clamp(7px, min(2.0vw, 1.05dvh), 13px);
-  }
-  .title-meta {
+    z-index: 2;
+    border: none;
+    background: transparent;
+    padding: 0;
     margin: 0;
-    padding: 0.5em 1.15em;
-    border-radius: 999px;
-    background: rgba(20, 12, 6, 0.78);
-    border: 1px solid rgba(255, 212, 59, 0.45);
-    color: #ffe8a3;
-    font-size: 13px;
-    font-size: clamp(10px, min(3.3vw, 1.85dvh), 15px);
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    line-height: 1.35;
-    text-align: center;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background .12s, box-shadow .12s;
   }
-  .title-meta strong { color: var(--gold); }
-  .btn.title-start {
-    width: 62%;
-    max-width: 290px;
-    padding: 0.8em 1.2em;
-    border-radius: 16px;
-    font-size: 18px;
-    font-size: clamp(15px, min(4.8vw, 2.7dvh), 22px);
-    letter-spacing: 0.5px;
-    box-shadow: 0 0 0 3px rgba(255, 232, 163, 0.3), 0 5px 0 #9c5700, 0 10px 22px rgba(0, 0, 0, 0.45);
-    animation: titlePulse 1.8s ease-in-out infinite;
+  .title-hotspot:active {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(255, 236, 160, 0.6), 0 0 28px rgba(255, 220, 120, 0.7);
   }
-  .btn.title-start:active {
-    transform: translateY(2px);
-    box-shadow: 0 0 0 3px rgba(255, 232, 163, 0.3), 0 3px 0 #9c5700, 0 6px 14px rgba(0, 0, 0, 0.4);
-    animation: none;
+  .title-hotspot:focus-visible {
+    outline: 3px solid rgba(255, 236, 160, 0.9);
+    outline-offset: -3px;
   }
-  @keyframes titlePulse {
-    0%, 100% { box-shadow: 0 0 0 3px rgba(255, 232, 163, 0.3), 0 5px 0 #9c5700, 0 10px 22px rgba(0, 0, 0, 0.45); }
-    50% { box-shadow: 0 0 0 6px rgba(255, 224, 130, 0.55), 0 5px 0 #9c5700, 0 12px 26px rgba(0, 0, 0, 0.5); }
-  }
-  /* 타이틀 아래쪽 보조 줄: 하트 표시 + 스테이지/랭킹 버튼 */
-  .title-aux {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(5px, min(1.6vw, 0.9dvh), 8px);
-    width: 100%;
-  }
-  .aux-pill {
+  /* START / 게임 시작 버튼 (원본 이미지 955x2048 기준 x 255~742 · y 1612~1838) */
+  .hotspot-start { left: 26.70%; top: 78.71%; width: 51.00%; height: 11.05%; border-radius: 26px; }
+  /* 하단 동그란 아이콘: 1번째 톱니 = 스테이지 · 3번째 트로피 = 랭킹 · 4번째 카트 = 하트 충전/정보 */
+  .hotspot-icon { width: 12.15%; height: 5.66%; border-radius: 50%; }
+  .hotspot-stage { left: 20.73%; top: 91.80%; }
+  .hotspot-rank  { left: 51.57%; top: 91.80%; }
+  .hotspot-heart { left: 66.91%; top: 91.80%; }
+  /* 우상단 모서리의 작은 반투명 하트 배지 (일러스트를 가리지 않게) */
+  .title-heart-badge {
+    position: absolute;
+    z-index: 3;
+    top: 2.2%;
+    right: 3.2%;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     border: 1px solid rgba(255, 212, 59, 0.42);
-    background: rgba(20, 12, 6, 0.82);
+    background: rgba(20, 12, 6, 0.58);
     color: #ffe8a3;
     font-family: inherit;
     font-weight: 800;
+    font-size: clamp(10px, 3.1vw, 13px);
+    line-height: 1.1;
+    padding: 0.42em 0.78em;
     border-radius: 999px;
-    padding: 0.45em 0.85em;
-    font-size: clamp(9.5px, min(2.9vw, 1.62dvh), 12.5px);
-    line-height: 1.15;
-    letter-spacing: -0.2px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     cursor: pointer;
     white-space: nowrap;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    -webkit-tap-highlight-color: transparent;
   }
-  .aux-pill:active { transform: translateY(1px); }
-  .aux-pill .heart-icon { color: var(--heart); font-size: 1.2em; line-height: 1; }
-  .aux-pill .heart-icon.empty { color: #7b6a5c; }
-  .aux-pill .heart-timer { color: #cbbba8; font-weight: 700; font-size: .85em; }
+  .title-heart-badge:active { transform: translateY(1px); }
+  .title-heart-badge .heart-icon { color: var(--heart); font-size: 1.25em; line-height: 1; }
+  .title-heart-badge .heart-icon.empty { color: #7b6a5c; }
+  .title-heart-badge .heart-timer { color: #cbbba8; font-weight: 700; font-size: .85em; }
 
   /* ===== 모달 (스테이지 선택 / 랭킹 / 하트) ===== */
   .modal {
@@ -594,18 +609,14 @@
 <body>
 <div class="title-screen" id="titleScreen">
   <div class="title-stage">
-    <img src="title-bg.jpg" alt="황금 두더지 KING MOLE / GOLDEN MOLE 타이틀 일러스트" draggable="false" />
-    <div class="title-ui">
-      <p class="title-meta">총 <strong>31 스테이지</strong> · 튜토리얼 → 초급 → 중급 → 상급</p>
-      <div class="title-aux">
-        <button class="aux-pill heart-pill" id="titleHeartBtn" type="button" aria-label="하트 상태 보기">
-          <span class="heart-icon" id="titleHeartIcon">♥</span><span id="titleHeartNum">5/5</span><span class="heart-timer" id="titleHeartTimer"></span>
-        </button>
-        <button class="aux-pill" id="titleStageBtn" type="button">스테이지</button>
-        <button class="aux-pill" id="titleRankBtn" type="button">랭킹</button>
-      </div>
-      <button class="btn title-start" id="titleStartBtn" type="button">게임 시작</button>
-    </div>
+    <img src="title-bg.jpg" alt="황금 두더지 GOLDEN MOLE 타이틀 일러스트" draggable="false" />
+    <button class="title-heart-badge" id="titleHeartBtn" type="button" aria-label="하트 상태 보기">
+      <span class="heart-icon" id="titleHeartIcon">♥</span><span id="titleHeartNum">5/5</span><span class="heart-timer" id="titleHeartTimer"></span>
+    </button>
+    <button class="title-hotspot hotspot-start" id="titleStartBtn" type="button" aria-label="게임 시작 (START)"></button>
+    <button class="title-hotspot hotspot-icon hotspot-stage" id="titleStageBtn" type="button" aria-label="스테이지 선택"></button>
+    <button class="title-hotspot hotspot-icon hotspot-rank" id="titleRankBtn" type="button" aria-label="랭킹"></button>
+    <button class="title-hotspot hotspot-icon hotspot-heart" id="titleHeartChargeBtn" type="button" aria-label="하트 충전 및 정보"></button>
   </div>
 </div>
 
@@ -654,11 +665,15 @@
 
   <div class="controls">
     <div class="hint">
-      <strong>모바일:</strong> 드래그 이동 · DIG<br>
-      <strong>PC:</strong> 방향키/WASD + 스페이스<br>
-      황금3→🐛 7초·🐌 +10초
+      <strong>모바일:</strong> 드래그 이동 · 아래 3버튼으로 밑 파기<br>
+      <strong>PC:</strong> WASD/방향키 이동 · Z↙ X↓ C↘<br>
+      <span class="hint-extra">황금3→🐛 7초·🐌 +10초</span>
     </div>
-    <button class="dig-btn" id="digBtn">땅 파기 (DIG)</button>
+    <div class="dig-row" id="digRow">
+      <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)"><span class="dig-arrow">↙</span><span class="dig-label">좌하단</span><span class="dig-key">Z</span></button>
+      <button class="dig-btn" id="digDownBtn" type="button" aria-label="하단 파기 (X)"><span class="dig-arrow">↓</span><span class="dig-label">하단</span><span class="dig-key">X</span></button>
+      <button class="dig-btn" id="digRightBtn" type="button" aria-label="우하단 파기 (C)"><span class="dig-arrow">↘</span><span class="dig-label">우하단</span><span class="dig-key">C</span></button>
+    </div>
   </div>
 </div>
 
@@ -752,7 +767,9 @@
   const startBtn = document.getElementById('startBtn');
   const ovStageBtn = document.getElementById('ovStageBtn');
   const ovTitleBtn = document.getElementById('ovTitleBtn');
-  const digBtn = document.getElementById('digBtn');
+  const digLeftBtn = document.getElementById('digLeftBtn');
+  const digDownBtn = document.getElementById('digDownBtn');
+  const digRightBtn = document.getElementById('digRightBtn');
   const boardWrap = document.getElementById('boardWrap');
   const chaseBanner = document.getElementById('chaseBanner');
   const titleScreen = document.getElementById('titleScreen');
@@ -763,6 +780,7 @@
   const titleHeartTimer = document.getElementById('titleHeartTimer');
   const titleStageBtn = document.getElementById('titleStageBtn');
   const titleRankBtn = document.getElementById('titleRankBtn');
+  const titleHeartChargeBtn = document.getElementById('titleHeartChargeBtn');
 
   const stageModal = document.getElementById('stageModal');
   const stageCloseBtn = document.getElementById('stageCloseBtn');
@@ -798,135 +816,145 @@
   const PATROL_BASE_INTERVAL = 0.50 / 0.8; // 0.625초/칸 (고양이 1.0x · 0.8배 순찰) → 기존 0.50초보다 20% 느림
   const CHASE_BASE_INTERVAL = 0.30;        // 0.30초/칸 (고양이 1.0x 추격)
 
-  // 4종 기본 지형 패턴 (변형하여 총 31판 구성)
+  // 4종 기본 지형 패턴 — 모두 위→아래 4개 층 구조 (4층 → 3층 → 2층 → 1층)
+  //   y0: 4층 통로          y1: 4→3층 흙층        y2: 3층 통로        y3: 3→2층 흙층
+  //   y4: 2층 통로          y5: 2→1층 흙층        y6~y7: 1층 통로    y8~y9: 지반    y10: 강철
+  //   1 = 흙(아래 3방향 디그로 파기) · 2 = 강철 · 0 = 빈 칸
+  //   흙층의 '0'은 층 사이를 영구히 오르내릴 수 있는 통로(사다리 역할)다.
+  //   흙층의 '2'는 강철 기둥이라 그 아래로는 팔 수 없다.
   const MAP_PATTERNS = [
     [
       '000000000',
-      '011101110',
-      '010000010',
-      '011111110',
+      '011121111',
       '000000000',
-      '111020111',
+      '111121110',
       '000000000',
-      '011111110',
+      '011112111',
       '000000000',
+      '000000000',
+      '111121111',
       '111111111',
       '222222222'
     ],
     [
       '000000000',
-      '111011101',
+      '111121110',
       '000000000',
-      '011121110',
+      '011121111',
       '000000000',
-      '110111011',
+      '111121110',
       '000000000',
-      '111101111',
       '000000000',
-      '111111111',
+      '121111211',
+      '111212111',
       '222222222'
     ],
     [
       '000000000',
-      '110111011',
+      '011112111',
       '000000000',
-      '111020111',
+      '112112110',
       '000000000',
-      '011101110',
+      '011211111',
       '000000000',
-      '110111011',
       '000000000',
-      '111111111',
+      '112111211',
+      '111121111',
       '222222222'
     ],
     [
       '000000000',
-      '111010111',
+      '111211110',
       '000000000',
-      '011212110',
+      '011121111',
       '000000000',
-      '110111011',
+      '111112110',
       '000000000',
-      '111020111',
       '000000000',
+      '111121111',
       '111111111',
       '222222222'
     ]
   ];
 
-  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 상급(10) — 기존 구성을 그대로 유지
+  // 패턴별 황금 5개 배치 — 4층 1개 → 3층 1개 → 2층 1개 → 1층 2개
+  // (3번째 = 2층 황금을 먹는 순간 보너스 아이템 등장, 1층 2개까지 먹으면 클리어)
+  const MAP_GOLDS = [
+    [[2, 0], [7, 2], [2, 4], [1, 7], [7, 7]],   // 패턴 0
+    [[6, 0], [2, 2], [6, 4], [3, 7], [7, 7]],   // 패턴 1
+    [[7, 0], [1, 2], [7, 4], [2, 7], [6, 7]],   // 패턴 2
+    [[1, 0], [7, 2], [1, 4], [2, 7], [7, 7]]    // 패턴 3
+  ];
+
+  // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층 상단(y6) · 1층 바닥(y7) — 황금이 없는 열
+  const ENEMY_SLOTS = {
+    s1: { x: 4, y: 2, dir: -1 },   // 3층 한가운데
+    s2: { x: 4, y: 4, dir: 1 },    // 2층 한가운데
+    s3: { x: 4, y: 7, dir: 1 },    // 1층 바닥 한가운데
+    s4: { x: 4, y: 6, dir: -1 },   // 1층 상단 한가운데
+    s5: { x: 0, y: 4, dir: 1 }     // 2층 왼쪽 끝
+  };
+  function makeEnemies(pairs) {
+    return pairs.map(([slot, type]) => ({ ...ENEMY_SLOTS[slot], type }));
+  }
+  function enemiesLegend(enemies) {
+    const kinds = [['cat', '🐱 고양이'], ['badger', '🦡 오소리'], ['fox', '🦊 여우']];
+    const parts = kinds
+      .map(([type, label]) => {
+        const n = enemies.filter(e => e.type === type).length;
+        return n > 0 ? `${label} ×${n}` : null;
+      })
+      .filter(Boolean);
+    return parts.length ? `방해꾼: ${parts.join(' · ')}` : '방해꾼: 없음 (튜토리얼)';
+  }
+
+  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 상급(10)
+  // 방해꾼 난이도 곡선: 튜토리얼 0 → 초급 고양이 1~3 → 중급 3~4 → 상급 4~5 (한 판 최대 5마리)
   function buildStages() {
     const list = [];
-
-    // 1. 튜토리얼 (1판)
-    list.push({
-      name: '튜토리얼',
-      tier: '튜토리얼',
-      legend: '방해꾼: 없음 (조작 연습)',
-      map: MAP_PATTERNS[0],
-      golds: [[1,0],[7,0],[4,4],[2,8],[6,8]],
-      player: [4, 2],
-      enemies: []
-    });
-
-    // 2. 초급 1~10판 (고양이만 등장)
-    for (let i = 1; i <= 10; i++) {
-      const catCount = i <= 6 ? 1 : 2;
-      const enemies = [];
-      enemies.push({ x: (i % 2 === 0 ? 1 : 7), y: 6, dir: (i % 2 === 0 ? 1 : -1), type: 'cat' });
-      if (catCount === 2) {
-        enemies.push({ x: (i % 2 === 0 ? 7 : 1), y: 8, dir: (i % 2 === 0 ? -1 : 1), type: 'cat' });
-      }
+    const push = (name, tier, p, enemyPairs) => {
+      const enemies = makeEnemies(enemyPairs);
       list.push({
-        name: `초급 ${i}`,
-        tier: '초급',
-        legend: `방해꾼: 🐱 고양이 ×${catCount}`,
-        map: MAP_PATTERNS[i % MAP_PATTERNS.length],
-        golds: [[0,0],[8,0],[4,4],[(i%3),8],[8-(i%3),8]],
+        name,
+        tier,
+        legend: enemiesLegend(enemies),
+        map: MAP_PATTERNS[p],
+        golds: MAP_GOLDS[p],
         player: [4, 0],
         enemies
       });
+    };
+
+    // 1. 튜토리얼 (스테이지 1) — 방해꾼 0마리, 조작 연습
+    push('튜토리얼', '튜토리얼', 0, []);
+
+    // 2. 초급 1~10판 (스테이지 2~11) — 🐱 고양이만: 1~3판 1마리 → 4~6판 2마리 → 7~10판 3마리
+    for (let i = 1; i <= 10; i++) {
+      const catCount = i <= 3 ? 1 : i <= 6 ? 2 : 3;
+      const cats = [['s2', 'cat'], ['s1', 'cat'], ['s3', 'cat']].slice(0, catCount);
+      push(`초급 ${i}`, '초급', i % MAP_PATTERNS.length, cats);
     }
 
-    // 3. 중급 1~10판 (고양이 + 오소리 추가)
+    // 3. 중급 1~10판 (스테이지 12~21) — 🐱 고양이 + 🦡 오소리: 1~3판 3마리 → 4~10판 4마리
+    const midPlans = [
+      [['s1', 'cat'], ['s3', 'cat'], ['s2', 'badger']],
+      [['s1', 'cat'], ['s3', 'cat'], ['s2', 'badger'], ['s4', 'badger']],
+      [['s1', 'cat'], ['s2', 'cat'], ['s3', 'cat'], ['s5', 'badger']]
+    ];
     for (let i = 1; i <= 10; i++) {
-      const enemies = [
-        { x: 1, y: 4, dir: 1, type: 'cat' },
-        { x: 7, y: 8, dir: -1, type: 'badger' }
-      ];
-      if (i >= 6) {
-        enemies.push({ x: 4, y: 6, dir: (i % 2 === 0 ? 1 : -1), type: 'cat' });
-      }
-      list.push({
-        name: `중급 ${i}`,
-        tier: '중급',
-        legend: i >= 6 ? '방해꾼: 🐱 고양이 ×2 · 🦡 오소리 ×1' : '방해꾼: 🐱 고양이 ×1 · 🦡 오소리 ×1',
-        map: MAP_PATTERNS[(i + 1) % MAP_PATTERNS.length],
-        golds: [[0,0],[8,0],[4,2],[1,6],[7,6]],
-        player: [4, 0],
-        enemies
-      });
+      const plan = i <= 3 ? midPlans[0] : i <= 7 ? midPlans[1] : midPlans[2];
+      push(`중급 ${i}`, '중급', (i + 1) % MAP_PATTERNS.length, plan);
     }
 
-    // 4. 상급 1~10판 (고양이 + 오소리 + 여우 추가)
+    // 4. 상급 1~10판 (스테이지 22~31) — 🐱 + 🦡 + 🦊: 1~4판 4마리 → 5~10판 5마리 (최대 5마리)
+    const highPlans = [
+      [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s3', 'fox']],
+      [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s3', 'fox'], ['s5', 'fox']],
+      [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s5', 'badger'], ['s3', 'fox']]
+    ];
     for (let i = 1; i <= 10; i++) {
-      const enemies = [
-        { x: 1, y: 2, dir: 1, type: 'cat' },
-        { x: 7, y: 6, dir: -1, type: 'badger' },
-        { x: 2, y: 8, dir: 1, type: 'fox' }
-      ];
-      if (i >= 8) {
-        enemies.push({ x: 8, y: 4, dir: -1, type: 'fox' });
-      }
-      list.push({
-        name: `상급 ${i}`,
-        tier: '상급',
-        legend: i >= 8 ? '방해꾼: 🐱 고양이 · 🦡 오소리 · 🦊 여우 ×2' : '방해꾼: 🐱 고양이 · 🦡 오소리 · 🦊 여우',
-        map: MAP_PATTERNS[(i + 2) % MAP_PATTERNS.length],
-        golds: [[0,0],[8,0],[4,4],[0,6],[8,8]],
-        player: [4, 0],
-        enemies
-      });
+      const plan = i <= 4 ? highPlans[0] : i <= 7 ? highPlans[1] : highPlans[2];
+      push(`상급 ${i}`, '상급', (i + 2) % MAP_PATTERNS.length, plan);
     }
 
     return list;
@@ -1278,27 +1306,21 @@
   }
 
   // ===== 땅 파기 =====
-  function tryDig() {
+  // 밑 3방향만 판다: dirX = -1 좌하단 (x-1, y+1) · 0 하단 (x, y+1) · +1 우하단 (x+1, y+1)
+  // 같은 층 옆 칸(px±1, py)은 파지 않는다.
+  const DIG_DIRS = { left: -1, down: 0, right: 1 };
+  function tryDig(dirX) {
     if (!running) return;
-    const tx = player.x + player.dir;
+    const tx = player.x + dirX;
     const ty = player.y + 1;
-    if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS && grid[ty][tx] === 1) {
-      grid[ty][tx] = 3;
-      holes.push({ x: tx, y: ty, timer: 5.5 });
-      spawnDirt(tx, ty);
-      spawnParticles(tx, ty, '#c08552', 4);
-      score += 10;
-      updateHUD();
-      return;
-    }
-    if (tx >= 0 && tx < COLS && grid[player.y][tx] === 1) {
-      grid[player.y][tx] = 3;
-      holes.push({ x: tx, y: player.y, timer: 5.5 });
-      spawnDirt(tx, player.y);
-      spawnParticles(tx, player.y, '#c08552', 4);
-      score += 10;
-      updateHUD();
-    }
+    if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return;
+    if (grid[ty][tx] !== 1) return;
+    grid[ty][tx] = 3;
+    holes.push({ x: tx, y: ty, timer: 5.5 });
+    spawnDirt(tx, ty);
+    spawnParticles(tx, ty, '#c08552', 4);
+    score += 10;
+    updateHUD();
   }
 
   // ===== 보너스 아이템 (지렁이 / 달팽이) =====
@@ -2064,6 +2086,7 @@
   titleStageBtn.addEventListener('click', openStageModal);
   titleRankBtn.addEventListener('click', openRankModal);
   titleHeartBtn.addEventListener('click', openHeartModal);
+  titleHeartChargeBtn.addEventListener('click', openHeartModal);
 
   startBtn.addEventListener('click', async () => {
     const mode = startBtn.dataset.next;
@@ -2075,8 +2098,13 @@
   ovStageBtn.addEventListener('click', openStageModal);
   ovTitleBtn.addEventListener('click', goTitle);
 
-  digBtn.addEventListener('click', tryDig);
-  digBtn.addEventListener('touchstart', (e) => { e.preventDefault(); tryDig(); }, { passive: false });
+  function bindDigButton(btn, dirX) {
+    btn.addEventListener('click', () => tryDig(dirX));
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); tryDig(dirX); }, { passive: false });
+  }
+  bindDigButton(digLeftBtn, DIG_DIRS.left);
+  bindDigButton(digDownBtn, DIG_DIRS.down);
+  bindDigButton(digRightBtn, DIG_DIRS.right);
 
   stageCloseBtn.addEventListener('click', () => closeModal(stageModal));
   stageModal.addEventListener('click', (e) => { if (e.target === stageModal) closeModal(stageModal); });
@@ -2108,7 +2136,15 @@
       }
       return;
     }
-    if (e.code === 'Space') { e.preventDefault(); tryDig(); }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) tryDig(DIG_DIRS.down);
+      return;
+    }
+    if (e.repeat) return;
+    if (e.code === 'KeyZ' || e.code === 'KeyQ') tryDig(DIG_DIRS.left);
+    else if (e.code === 'KeyX') tryDig(DIG_DIRS.down);
+    else if (e.code === 'KeyC' || e.code === 'KeyE') tryDig(DIG_DIRS.right);
   });
   window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 

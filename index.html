@@ -1996,7 +1996,10 @@
 
   // ===== 구덩이(함정) 규칙 — 로드 러너식 + 황금 두더지 고유 =====
   const HOLE_LIFE = 5.5;   // 파놓은 구덩이가 흙으로 다시 굳는 시간
-  const TRAP_TIME = 3.6;   // 구덩이에 빠진 방해꾼이 기어 올라오기까지 (구덩이가 굳기 전에 반드시 탈출)
+  // 구덩이에서 기어 올라오기까지 걸리는 시간 — 🐱 고양이 > 🦡 오소리 > 🦊 여우 순으로 빨라진다 (모두 구덩이가 굳기 전에 탈출)
+  const TRAP_TIMES = { cat: 3.8, badger: 2.4, fox: 1.5 };
+  const TRAP_TIME = TRAP_TIMES.cat;   // 기본값(고양이 = 가장 느린 탈출)
+  function trapTimeFor(type) { return TRAP_TIMES[type] || TRAP_TIME; }
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
   // ===== 걷기 · 파기 애니메이션 =====
@@ -2007,7 +2010,7 @@
   const DIG_HIT_AT = 0.40;            // 진행도가 이 값에 이르면 곡괭이 타격 스파크·흙 파편이 터진다
 
   // ===== 🦡 오소리 · 🦊 여우 개성 =====
-  const BADGER_TRAP_TIME = 2.0;   // 🦡 오소리는 구덩이에 빠져도 2.0초 만에 기어 올라온다 (일반 3.6초)
+  // 🦡 오소리: 구덩이에 빠진 뒤 2.4초(고양이 3.8초보다 빠름) 만에 기어 올라오고, 올라온 직후 구덩이를 메운다.
   const FOX_SIGHT_RANGE = 6;      // 🦊 여우: 같은 층 직선 시야 6칸 이내에 두더지가 보이면 30초 전이라도 즉시 추격
 
   // ===== 콤보 · 효과음 =====
@@ -2300,10 +2303,11 @@
   function stageRecord(idx) {
     return profile.stages[idx] || { stars: 0, bestScore: 0, clears: 0, plays: 0 };
   }
+  // 🔓 테스트 버전: 앞 스테이지를 깨야 다음 스테이지가 열리는 잠금을 풀어
+  //    1~31판(튜토리얼·초급·중급·상급 모두)을 처음부터 바로 선택·플레이할 수 있다.
+  //    별(★)·클리어·최고 점수 기록 저장(localStorage)은 그대로 유지된다.
   function isStageUnlocked(idx) {
-    if (idx === 0) return true;
-    const prev = profile.stages[idx - 1];
-    return !!(prev && prev.clears > 0);
+    return idx >= 0 && idx < STAGES.length;
   }
   function totalStars() {
     return Object.keys(profile.stages).reduce((sum, k) => sum + (profile.stages[k].stars || 0), 0);
@@ -2867,8 +2871,8 @@
   // 방해꾼이 파놓은 구덩이에 빠진다 (로드 러너식). 두더지는 그 위를 밟고 지나가며 안전하다.
   function trapEnemy(e) {
     if (e.trapped > 0) return;
-    // 🦡 오소리는 구덩이에 빠져도 2.0초 만에 기어 올라온다 (일반 방해꾼 3.6초)
-    e.trapped = e.type === 'badger' ? BADGER_TRAP_TIME : TRAP_TIME;
+    // 탈출 시간 차등: 🐱 고양이 3.8초(가장 느림) > 🦡 오소리 2.4초 > 🦊 여우 1.5초(가장 빠름)
+    e.trapped = trapTimeFor(e.type);
     e.moveTimer = 0;
     e.squash = 0;
     e.climbFx = 0;
@@ -2892,16 +2896,26 @@
 
   // 일정 시간이 지나면 죽지 않고 구덩이 위 칸으로 기어 올라와 다시 움직인다.
   // 흙층이 1칸 두께이므로, 기어 올라오는 순간 구덩이는 흙으로 메워져 위 칸에 설 수 있게 된다.
+  // 🦡 오소리는 올라온 직후 자신이 빠졌던 구덩이(+바로 옆의 빈 구덩이)를 '구덩이 메움' 연출과 함께 즉시 메운다.
   function climbOutOfPit(e) {
     e.trapped = 0;
     e.moveTimer = 0;
     const up = e.y - 1;
     if (up >= 0 && !isSolid(e.x, up)) {
-      if (isPit(e.x, e.y)) fillPit(e.x, e.y);
-      e.y = up;
-      e.climbFx = 0.5;
-      spawnParticles(e.x, e.y, '#c08552', 5);
-      addFloater(e.x, e.y - 0.45, e.type === 'badger' ? '🦡 쓱 올라옴!' : '기어 올라옴!', '#ffd8a8', 0.9, 11);
+      const fromX = e.x, fromY = e.y;
+      if (e.type === 'badger') {
+        e.y = up;
+        e.climbFx = 0.5;
+        spawnParticles(e.x, e.y, '#c08552', 5);
+        addFloater(e.x, e.y - 0.85, '🦡 쓱 올라옴!', '#ffd8a8', 0.9, 11);
+        badgerSealAfterEscape(fromX, fromY);
+      } else {
+        if (isPit(fromX, fromY)) fillPit(fromX, fromY);
+        e.y = up;
+        e.climbFx = 0.5;
+        spawnParticles(e.x, e.y, '#c08552', 5);
+        addFloater(e.x, e.y - 0.45, '기어 올라옴!', '#ffd8a8', 0.9, 11);
+      }
     } else if (isPit(e.x, e.y)) {
       e.trapped = 0.15;   // 위가 막혀 있으면 구덩이가 굳기 전에 다시 시도한다
     }
@@ -2921,8 +2935,9 @@
     vibrate(25);
   }
 
-  // ===== 🦡 오소리: 빈 구덩이 즉시 메우기 =====
-  // 아무도 안 빠진 빈 구덩이를 지나가려 하거나(바로 아래) 옆에 인접해 밟으면 그 자리에서 흙으로 메워 버린다.
+  // ===== 🦡 오소리: 구덩이 탈출 직후 구덩이 메우기 =====
+  // 오소리도 고양이·여우와 똑같이 구덩이에 빠진다(함정에 먼저 걸린다 · 머리 밟고 지나가기 가능).
+  // 다만 구덩이에서 기어 올라온 직후, 자신이 빠졌던 구덩이와 바로 옆의 빈 구덩이를 이 연출과 함께 즉시 흙으로 메워 버린다.
   function sealPitByBadger(gx, gy) {
     fillPit(gx, gy);
     const cx = gx * TILE + TILE / 2;
@@ -2944,12 +2959,13 @@
     addFloater(gx, gy - 0.45, '🦡 구덩이 메움!', '#f1f3f5', 1.0, 11);
     SoundFX.play('fill');
   }
-  function badgerSealNearbyPits(e) {
-    const around = [[e.x, e.y + 1], [e.x - 1, e.y], [e.x + 1, e.y]];
+  // 탈출 직후(fromX, fromY = 빠졌던 구덩이) 그 구덩이와 바로 옆(좌·우)의 빈 구덩이를 메운다.
+  function badgerSealAfterEscape(fromX, fromY) {
+    const around = [[fromX, fromY], [fromX - 1, fromY], [fromX + 1, fromY]];
     for (const [x, y] of around) {
       if (!isPit(x, y)) continue;
-      if (trappedHeadAt(x, y)) continue;              // 빠진 방해꾼이 있는 구덩이는 그대로 둔다
-      if (player.x === x && player.y === y) continue; // 두더지가 지금 그 칸을 빠져 내려가는 중이면 건너뛴다
+      if (trappedHeadAt(x, y)) continue;              // 다른 방해꾼이 빠져 있는 구덩이는 그대로 둔다
+      if (player.x === x && player.y === y) continue; // 두더지가 그 칸에 있으면 건너뛴다
       sealPitByBadger(x, y);
     }
   }
@@ -3307,7 +3323,7 @@
           e.moveTimer = 0;
           e.climbFx = 0.5;
           spawnParticles(e.x, e.y, '#c08552', 5);
-          addFloater(e.x, e.y - 0.45, '기어 올라옴!', '#ffd8a8', 0.9, 11);
+          addFloater(e.x, e.y - 0.45, e.type === 'badger' ? '🦡 쓱 올라옴!' : '기어 올라옴!', '#ffd8a8', 0.9, 11);
         }
       }
       // 두더지가 구덩이 안에 들어와 있으면 굳기 전에 위 칸으로 올려보낸다
@@ -3451,9 +3467,6 @@
 
       const spec = ENEMY_TYPES[e.type];
 
-      // 🦡 오소리: 빈 구덩이 위로 지나가거나 옆에 인접하면 즉시 흙으로 메워 버린다
-      if (e.type === 'badger') badgerSealNearbyPits(e);
-
       // 🦊 여우: 30초 전이라도 같은 층 직선 시야(6칸 이내)에 두더지가 들어오면 즉시 추격 모드
       //   두더지가 사다리·낙하로 다른 층으로 벗어나면 다시 순찰로 돌아오고, 30초가 지나면 전원 상시 추격.
       if (chaseActive) {
@@ -3492,7 +3505,6 @@
             e.y = step.y;
             if (step.dir) e.dir = step.dir;
             if (isPit(e.x, e.y)) trapEnemy(e);
-            if (e.type === 'badger') badgerSealNearbyPits(e);   // 이동 직후에도 주변 구덩이 확인
           }
         }
       }

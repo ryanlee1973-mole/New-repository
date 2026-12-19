@@ -1,0 +1,9 @@
+{
+  "appId": "com.ryanlee1973.goldenmole",
+  "appName": "황금 두더지",
+  "webDir": "www",
+  "backgroundColor": "#1a1410",
+  "android": {
+    "allowMixedContent": false
+  }
+}

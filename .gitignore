@@ -1,0 +1,10 @@
+# Capacitor / Android 빌드 산출물 (npx cap add android 로 다시 생성)
+node_modules/
+www/
+android/
+ios/
+
+# 서명 키·환경 파일 — 절대 저장소에 올리지 마세요
+*.keystore
+*.jks
+.env

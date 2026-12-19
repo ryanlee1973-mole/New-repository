@@ -1248,6 +1248,44 @@
   .vs-actions .btn { flex: 1; padding: 12px 10px; }
   .vs-actions .btn-ghost { flex: 0 0 auto; padding: 12px 16px; }
 
+  /* ===== 상용화: 광고 시뮬레이터 모달 · 보상 버튼 · 테스트 모드 · 닉네임 UI ===== */
+  .ad-panel { max-width: 340px; text-align: center; }
+  .ad-panel .modal-head { justify-content: center; }
+  .ad-body { padding: 4px 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .ad-badge { font-size: 10px; font-weight: 900; letter-spacing: .5px; color: #24180c; background: linear-gradient(180deg, #ffe08a, #f5a623); padding: 3px 9px; border-radius: 999px; }
+  .ad-art { width: 96px; height: 96px; display: grid; place-items: center; font-size: 52px; border-radius: 18px; background: radial-gradient(circle at 50% 35%, #4a3625, #1d140d); border: 2px solid #5b432c; box-shadow: inset 0 2px 8px rgba(0,0,0,.5); }
+  .ad-text { margin: 0; font-size: 13px; font-weight: 700; color: #f1e3cf; line-height: 1.5; min-height: 1.5em; }
+  .ad-progress { width: 100%; height: 10px; border-radius: 999px; background: #17100b; border: 1px solid #4a372a; overflow: hidden; }
+  .ad-progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ffb703, #ffd43b 60%, #fff3b0); }
+  .ad-count { font-size: 12px; font-weight: 800; color: #cbbba8; font-variant-numeric: tabular-nums; }
+  .ad-actions { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+  .ad-actions .btn-ghost { width: 100%; }
+  .btn-ad { width: 100%; border: 1.5px solid #7a5a10; border-radius: 10px; padding: 11px 14px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; color: #2a1804; background: linear-gradient(180deg, #ffe98a 0%, #ffc233 55%, #f08c00 100%); box-shadow: 0 3px 0 #9c5700; }
+  .btn-ad:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c5700; }
+  .btn-ad:disabled { opacity: .55; }
+  .ov-ad-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 300px; }
+  .ov-ad-actions .btn-ad { font-size: 13.5px; padding: 10px 12px; }
+  .ov-ad-done { font-size: 11.5px; font-weight: 800; color: #a8e6a1; }
+  .privacy-link { color: #cbbba8; font-size: 11px; text-decoration: underline; margin-top: 2px; }
+  .privacy-link:active { color: #ffe8a3; }
+  .stage-foot { padding: 8px 16px 12px; border-top: 1px solid #3a2b21; flex: 0 0 auto; }
+  .test-toggle { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #cbbba8; cursor: pointer; }
+  .test-toggle input { width: 15px; height: 15px; accent-color: #f08c00; }
+  .test-badge { display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: .3px; color: #24180c; background: linear-gradient(180deg, #6ee7ff, #22b8cf); border-radius: 6px; padding: 2px 5px; vertical-align: middle; }
+  .test-badge.hidden { display: none; }
+  .lb-nick { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 1px solid #6b5238; background: #33261d; color: #ffe8a3; font-size: 13px; cursor: pointer; display: grid; place-items: center; padding: 0; -webkit-tap-highlight-color: transparent; }
+  .lb-nick:active { transform: translateY(1px); }
+  .lb-live { flex: none; font-size: 9.5px; font-weight: 800; color: #74c0fc; border: 1px solid rgba(116,192,252,.4); border-radius: 7px; padding: 3px 6px; }
+  .rank-nick-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 8px; font-size: 11.5px; color: #cbbba8; }
+  .rank-nick-row b { color: #ffe8a3; }
+  .rank-nick-btn { border: 1px solid rgba(255,212,59,.4); background: rgba(255,212,59,.1); color: #ffe8a3; font-family: inherit; font-size: 11px; font-weight: 800; border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+  .nick-body { padding: 4px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .nick-desc { margin: 0; font-size: 12px; color: #cbbba8; line-height: 1.5; }
+  .nick-input { width: 100%; border: 1.5px solid #5b432c; border-radius: 10px; background: #1c140e; color: #fff; font-family: inherit; font-size: 16px; font-weight: 800; padding: 11px 12px; outline: none; -webkit-user-select: text; user-select: text; }
+  .nick-input:focus { border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.22); }
+  .nick-body .btn { width: 100%; }
+  .heart-copy .btn-ad { max-width: 320px; }
+
   @media (max-height: 700px) {
     .lobby-inner { gap: 7px; }
     .lobby-start-btn { height: 56px; font-size: 22px; }
@@ -1297,13 +1335,13 @@
       </div>
       <div class="lh-side">
         <span class="lh-timer" id="lobbyHeartTimer">♥ 가득 참</span>
-        <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="하트 회복 안내">+</button>
+        <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
       </div>
     </div>
 
     <section class="rank-card" aria-label="주간순위">
       <div class="rank-banner">
-        <span class="rank-title">🏆 주간순위</span>
+        <span class="rank-title">🏆 주간순위 <span class="test-badge hidden" id="lobbyTestBadge" title="개발자 테스트 모드: 31판 전체 해금">TEST</span></span>
         <span class="rank-deadline" id="lobbyDeadline">⏰ 2일 후 마감</span>
       </div>
       <div class="rank-list" id="lobbyRankList"></div>
@@ -1369,6 +1407,7 @@
         • 고급 7판: 🐱 + 🦡 + 🦊 여우<br>
         • 🏆 마스터 3판: 3→2→1 계단식 흙 금고 (흙 속에 묻힌 황금)
       </p>
+      <div class="ov-ad-actions" id="ovAdActions"></div>
       <button class="btn" id="startBtn">게임 시작</button>
       <div class="ov-secondary">
         <button class="btn-ghost" id="ovLobbyBtn" type="button">로비</button>
@@ -1413,6 +1452,9 @@
     </div>
     <p class="modal-sub" id="stageSummary">★ 0/93 · ♥ 5/5</p>
     <div class="modal-body" id="stageList"></div>
+    <div class="stage-foot">
+      <label class="test-toggle"><input type="checkbox" id="testModeToggle" /><span>🔧 개발자 테스트 모드 (31판 전체 해금)</span></label>
+    </div>
   </div>
 </div>
 
@@ -1445,9 +1487,11 @@
     <div class="heart-copy">
       <p>하트는 <b>10분마다 1개</b>씩 자동 회복됩니다.<br>다음 하트까지 <b id="heartNext">10:00</b></p>
       <p>스테이지 도전에 하트 1개를 사용하고,<br><b>클리어하면 하트를 돌려받아요.</b></p>
+      <button class="btn btn-ad" id="adHeartBtn" type="button">📺 광고 보고 ♥ +1 충전</button>
       <button class="btn" id="shareHeartBtn" type="button">💌 친구에게 하트 요청/공유</button>
       <p class="small" id="shareResult">링크를 복사하거나 공유하면 하트 5개가 충전됩니다.<br>(프로토타입 보상 · 서버 연동 시 친구 초대 보상으로 교체)</p>
       <button class="btn-ghost" id="devHeartBtn" type="button">프로토타입: 하트 즉시 충전 (테스트용)</button>
+      <a class="privacy-link" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
     </div>
   </div>
 </div>
@@ -1463,7 +1507,7 @@
       <div class="vs-avatars">
         <div class="vs-side me">
           <div class="vs-avatar"><img src="sprite-mole.png" alt="나" draggable="false"></div>
-          <span class="vs-who">나</span>
+          <span class="vs-who" id="vsMeName">나</span>
           <b id="vsMyScore">0점</b>
         </div>
         <div class="vs-badge">VS</div>
@@ -1484,7 +1528,56 @@
 
 <div class="lobby-gift" id="lobbyGift" aria-live="polite"><div class="gift-ico">🎁</div><div class="gift-txt" id="lobbyGiftTxt"></div></div>
 
+<!-- 광고 시뮬레이터(웹) / 네이티브 광고는 별도 전체 화면으로 표시 -->
+<div class="modal hidden" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adTitle">
+  <div class="modal-panel ad-panel">
+    <div class="modal-head"><h2 id="adTitle">광고</h2></div>
+    <div class="ad-body">
+      <span class="ad-badge" id="adBadge">AD · 테스트 시뮬레이션</span>
+      <div class="ad-art" id="adArt" aria-hidden="true">📺</div>
+      <p class="ad-text" id="adText">광고를 불러오는 중…</p>
+      <div class="ad-progress"><div class="ad-progress-fill" id="adProgressFill"></div></div>
+      <div class="ad-count" id="adCount"></div>
+      <div class="ad-actions">
+        <button class="btn-ad" id="adRewardBtn" type="button">보상 받기 ✓</button>
+        <button class="btn-ghost" id="adSkipBtn" type="button">닫기 (보상 없음)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 닉네임 변경 -->
+<div class="modal hidden" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="nickTitle">✏️ 닉네임 변경</h2>
+      <button class="modal-close" id="nickCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="nick-body">
+      <p class="nick-desc">랭킹에 표시되는 닉네임이에요. 1~12자로 입력해 주세요. (기본값: 나)</p>
+      <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="닉네임" autocomplete="off" />
+      <button class="btn" id="nickSaveBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast hidden" id="toast"></div>
+
+<script>
+  /* ===== 상용화 설정 — 출시 전 여기만 수정하면 됩니다 ===== */
+  window.ADMOB_CONFIG = {
+    // Google 공식 테스트 광고 단위 ID (개발·검증용). 출시 전 실제 AdMob 단위 ID로 교체하세요.
+    rewarded: 'ca-app-pub-3940256099942544/5224354917',     // 보상형 광고
+    interstitial: 'ca-app-pub-3940256099942544/1033173712',  // 전면 광고
+    testMode: true                                           // true = 네이티브에서도 테스트 광고 요청 (출시 시 false)
+  };
+  window.RANKING_CONFIG = {
+    provider: 'supabase',   // 'supabase' | 'firebase'
+    url: '',                // 예) https://<project>.supabase.co  /  https://<project>.firebaseio.com
+    anonKey: '',            // Supabase anon key (firebase 는 비워도 됨)
+    table: 'weekly_rankings'
+  };
+</script>
 
 <script>
 (() => {
@@ -1505,8 +1598,18 @@
   const SNAIL_BONUS_SEC = 10;            // 달팽이: 제한시간 +10초
   const STORAGE_KEY = 'goldenMole.profile.v4';
   const SOUND_KEY = 'goldenMole.sound.v1';   // 효과음 음소거 상태 저장 키
+  const TEST_KEY = 'goldenMole.testmode.v1'; // 개발자 테스트 모드(31판 전체 해금) 저장 키
   const SHARE_URL = 'https://ryanlee1973-mole.github.io/New-repository/';
   const WD = ['월', '화', '수', '목', '금', '토', '일'];
+
+  // ===== 스테이지 해금 모드 =====
+  //  · 상용화 기본값: 순차 해금(튜토리얼부터 앞 판을 클리어하면 다음 판 해금)
+  //  · URL `?test=1` 또는 스테이지 선택 모달 하단의 '개발자 테스트 모드' 토글 → 31판 전체 해금
+  const QUERY = (() => { try { return new URLSearchParams(location.search || ''); } catch (err) { return new URLSearchParams(''); } })();
+  let testMode = false;
+  if (QUERY.get('test') === '1') testMode = true;
+  else if (QUERY.get('test') === '0') testMode = false;
+  else { try { testMode = localStorage.getItem(TEST_KEY) === '1'; } catch (err) { testMode = false; } }
 
   // ===== DOM =====
   const stageLabel = document.getElementById('stageLabel');
@@ -1600,6 +1703,26 @@
   const devHeartBtn = document.getElementById('devHeartBtn');
   const toastEl = document.getElementById('toast');
   const muteBtn = document.getElementById('muteBtn');
+
+  // ===== 상용화 UI 요소 =====
+  const adModal = document.getElementById('adModal');
+  const adTitle = document.getElementById('adTitle');
+  const adBadge = document.getElementById('adBadge');
+  const adArt = document.getElementById('adArt');
+  const adText = document.getElementById('adText');
+  const adProgressFill = document.getElementById('adProgressFill');
+  const adCount = document.getElementById('adCount');
+  const adRewardBtn = document.getElementById('adRewardBtn');
+  const adSkipBtn = document.getElementById('adSkipBtn');
+  const ovAdActions = document.getElementById('ovAdActions');
+  const adHeartBtn = document.getElementById('adHeartBtn');
+  const testModeToggle = document.getElementById('testModeToggle');
+  const lobbyTestBadge = document.getElementById('lobbyTestBadge');
+  const nickModal = document.getElementById('nickModal');
+  const nickInput = document.getElementById('nickInput');
+  const nickSaveBtn = document.getElementById('nickSaveBtn');
+  const nickCloseBtn = document.getElementById('nickCloseBtn');
+  const vsMeName = document.getElementById('vsMeName');
 
   // ===== 효과음 합성 (Web Audio API · 외부 파일 없음) + 진동 =====
   // ① 땅 파기 ② 황금 획득(콤보 시 피치 상승) ③ 적 함정 빠짐 ④ 보너스 ⑤ 30초 추격 경고 ⑥ 클리어 팡파르 ⑦ 피격/실패
@@ -1803,6 +1926,11 @@
       // BGM 그래프(MediaElementSource·BiquadFilter·Gain)와 같은 AudioContext 를 공유하기 위한 통로
       audioCtx: () => ensureCtx(),
       resume() { if (!muted) resumeCtx(ac); },
+      suspend() {
+        if (ac && ac.state === 'running' && ac.suspend) {
+          try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (err) { /* 무시 */ }
+        }
+      },
       ctxState: () => (ac ? ac.state : 'none')
     };
   })();
@@ -1926,6 +2054,11 @@
       }
       const el = getEl(key);
       if (restart) { try { el.currentTime = 0; } catch (err) { /* 로드 전이면 무시 */ } }
+      if (backgroundPaused || (typeof document !== 'undefined' && document.hidden)) {
+        // 백그라운드 상태에서 트랙이 바뀌면 기억만 해 두고, 복귀할 때 이어서 재생한다
+        active = key;
+        return;
+      }
       const node = getNode(key);
       if (node) {
         resetGain(key);
@@ -2028,7 +2161,203 @@
       return out;
     }
 
-    return { setTrack, stop, unlock, setMuted, state };
+    // ===== 앱 백그라운드 전환 — BGM·AudioContext 자동 일시정지 / 복귀 재개 =====
+    let backgroundPaused = false;
+    function pauseForBackground() {
+      if (backgroundPaused) return;
+      backgroundPaused = true;
+      // 재생 중이던 트랙만 조용히 멈춘다 — wanted/active 는 그대로 두어 복귀 시 이어서 재생
+      for (const k of Object.keys(els)) pauseKey(k);
+      SoundFX.suspend();
+    }
+    function resumeFromBackground() {
+      if (!backgroundPaused) return;
+      backgroundPaused = false;
+      if (muted || !unlocked || !wanted) return;   // 음소거·잠금·정지 상태면 재개하지 않는다
+      const el = getEl(wanted);
+      if (active === wanted && el) {
+        SoundFX.resume();
+        if (el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+        if (nodes[wanted]) resetGain(wanted);
+      } else {
+        playKey(wanted, false);
+      }
+    }
+
+    return { setTrack, stop, unlock, setMuted, state, pauseForBackground, resumeFromBackground };
+  })();
+
+  // ===== 광고 어댑터 (AdBridge) — 네이티브 AdMob / 웹 테스트 시뮬레이터 =====
+  //  · 앱(Capacitor·Android)에서는 window.AdMobBridge 또는 @capacitor-community/admob 플러그인을 호출한다.
+  //  · 일반 웹 브라우저(또는 네이티브 호출 실패)에서는 2.5초 카운트다운 광고 모달을 띄운 뒤 보상을 지급한다.
+  //  · 광고 단위 ID 는 index.html 상단 window.ADMOB_CONFIG 에서 바꾼다.
+  const AdBridge = (() => {
+    const cfg = Object.assign({
+      rewarded: 'ca-app-pub-3940256099942544/5224354917',
+      interstitial: 'ca-app-pub-3940256099942544/1033173712',
+      testMode: false
+    }, window.ADMOB_CONFIG || {});
+    const REWARDED_SEC = 2.5;      // 웹 시뮬레이터 보상형 카운트다운(초)
+    const INTERSTITIAL_SEC = 1.6;  // 웹 시뮬레이터 전면 프리뷰(초)
+    let webAd = null;              // 진행 중인 웹 광고 모달 상태
+    let initialized = false;
+
+    function nativeKind() {
+      if (window.AdMobBridge && typeof window.AdMobBridge.showRewarded === 'function') return 'bridge';
+      const cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.AdMob) return 'capacitor';
+      if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return 'capacitor-missing';
+      return 'web';
+    }
+    function isNative() { const k = nativeKind(); return k === 'bridge' || k === 'capacitor'; }
+    function envLabel() { return nativeKind(); }
+
+    async function initNative() {
+      if (initialized) return;
+      initialized = true;
+      try {
+        const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+        if (AdMob && typeof AdMob.initialize === 'function') await AdMob.initialize({});
+      } catch (err) { console.warn('[AdBridge] AdMob initialize 실패:', err); }
+    }
+
+    // ---- 웹 테스트용 카운트다운 광고 모달 ----
+    function closeWebAd(result) {
+      if (!webAd) return;
+      const cur = webAd;
+      webAd = null;
+      clearInterval(cur.timer);
+      adModal.classList.add('hidden');
+      BGM.resumeFromBackground();   // 광고 동안 멈춰 둔 BGM 복귀 (음소거·정지 상태면 알아서 건너뜀)
+      cur.resolve(!!result);
+    }
+    function openWebAd(mode, placement) {
+      return new Promise(resolve => {
+        if (webAd) { resolve(false); return; }
+        const rewarded = mode === 'rewarded';
+        const dur = rewarded ? REWARDED_SEC : INTERSTITIAL_SEC;
+        adTitle.textContent = rewarded ? '📺 보상형 광고' : '📺 전면 광고';
+        adBadge.textContent = 'AD · 테스트 시뮬레이션';
+        adArt.textContent = rewarded ? '🎬' : '🪧';
+        adText.textContent = rewarded
+          ? '광고를 끝까지 보면 보상이 지급돼요!'
+          : '다음 스테이지로 넘어가기 전 잠깐 표시되는 광고예요.';
+        adProgressFill.style.width = '0%';
+        adCount.textContent = `${dur.toFixed(1)}초`;
+        adRewardBtn.classList.add('hidden');
+        adSkipBtn.classList.remove('hidden');
+        adSkipBtn.textContent = rewarded ? '닫기 (보상 없음)' : '건너뛰기 ✕';
+        adSkipBtn.disabled = false;
+        BGM.pauseForBackground();     // 광고 중에는 BGM 을 잠시 멈춘다
+        adModal.classList.remove('hidden');
+        const started = performance.now();
+        webAd = {
+          mode, placement, resolve,
+          timer: setInterval(() => {
+            if (!webAd) return;
+            const elapsed = (performance.now() - started) / 1000;
+            const k = Math.min(1, elapsed / dur);
+            adProgressFill.style.width = `${(k * 100).toFixed(1)}%`;
+            const left = Math.max(0, dur - elapsed);
+            adCount.textContent = left > 0 ? `${left.toFixed(1)}초 후 ${rewarded ? '보상 지급' : '닫힘'}` : (rewarded ? '보상 지급 완료!' : '닫힘');
+            if (elapsed >= dur) {
+              if (rewarded) {
+                adText.textContent = '✓ 광고 시청 완료! 보상을 지급합니다.';
+                adProgressFill.style.width = '100%';
+                adCount.textContent = '보상 지급 완료!';
+                setTimeout(() => { if (webAd) closeWebAd(true); }, 420);
+              } else {
+                closeWebAd(true);
+              }
+            }
+          }, 50)
+        };
+      });
+    }
+    adSkipBtn.addEventListener('click', () => { if (webAd) closeWebAd(false); });
+    adRewardBtn.addEventListener('click', () => { if (webAd) closeWebAd(true); });
+
+    // ---- Capacitor @capacitor-community/admob ----
+    async function capacitorRewarded(adId) {
+      const AdMob = window.Capacitor.Plugins.AdMob;
+      await initNative();
+      let rewarded = false;
+      let settled = false;
+      let doneResolve;
+      const done = new Promise(r => { doneResolve = r; });
+      const subs = [];
+      const finish = () => { if (!settled) { settled = true; doneResolve(); } };
+      try {
+        const add = async (ev, fn) => { try { const h = await AdMob.addListener(ev, fn); if (h) subs.push(h); } catch (e) { /* 무시 */ } };
+        await add('onRewardedVideoAdReward', () => { rewarded = true; });
+        await add('onRewardedVideoAdDismissed', finish);
+        await add('onRewardedVideoAdFailedToShow', finish);
+        await add('onRewardedVideoAdFailedToLoad', finish);
+        await AdMob.prepareRewardVideoAd({ adId, isTesting: !!cfg.testMode });
+        await AdMob.showRewardVideoAd();
+        await Promise.race([done, new Promise(r => setTimeout(r, 1200))]);
+      } finally {
+        subs.forEach(h => { try { h.remove(); } catch (e) { /* 무시 */ } });
+      }
+      return rewarded;
+    }
+    async function capacitorInterstitial(adId) {
+      const AdMob = window.Capacitor.Plugins.AdMob;
+      await initNative();
+      const subs = [];
+      try {
+        const add = async (ev, fn) => { try { const h = await AdMob.addListener(ev, fn); if (h) subs.push(h); } catch (e) { /* 무시 */ } };
+        await add('onInterstitialShowed', () => {});
+        await AdMob.prepareInterstitial({ adId, isTesting: !!cfg.testMode });
+        await AdMob.showInterstitial();
+        return true;
+      } catch (err) {
+        console.warn('[AdBridge] 전면광고 실패:', err);
+        return false;
+      } finally {
+        subs.forEach(h => { try { h.remove(); } catch (e) { /* 무시 */ } });
+      }
+    }
+
+    // 보상형 광고 — 지급 성공 여부(boolean)를 돌려준다
+    async function showRewarded(placement = 'reward') {
+      const kind = nativeKind();
+      try {
+        if (kind === 'bridge') {
+          const res = await window.AdMobBridge.showRewarded({ placement, adUnitId: cfg.rewarded });
+          return res === true || !!(res && (res.rewarded === true || res.status === 'rewarded' || res.status === 'completed'));
+        }
+        if (kind === 'capacitor') {
+          const ok = await capacitorRewarded(cfg.rewarded);
+          if (!ok) showToast('광고를 끝까지 보지 않아 보상이 지급되지 않았어요');
+          return ok;
+        }
+        if (kind === 'capacitor-missing') console.warn('[AdBridge] Capacitor 네이티브 환경이지만 AdMob 플러그인이 없어 웹 시뮬레이터로 대체합니다.');
+      } catch (err) {
+        console.warn('[AdBridge] 네이티브 보상형 광고 실패 → 웹 시뮬레이터로 대체:', err);
+      }
+      return openWebAd('rewarded', placement);
+    }
+
+    // 전면 광고 — 결과 화면을 막지 않는 논블로킹(웹에서는 스킵 가능 프리뷰)
+    async function showInterstitial(placement = 'result') {
+      const kind = nativeKind();
+      try {
+        if (kind === 'bridge' && typeof window.AdMobBridge.showInterstitial === 'function') {
+          await window.AdMobBridge.showInterstitial({ placement, adUnitId: cfg.interstitial });
+          return true;
+        }
+        if (kind === 'capacitor') return await capacitorInterstitial(cfg.interstitial);
+      } catch (err) {
+        console.warn('[AdBridge] 네이티브 전면광고 실패 → 웹 프리뷰로 대체:', err);
+      }
+      return openWebAd('interstitial', placement);
+    }
+
+    function state() {
+      return { kind: nativeKind(), native: isNative(), showing: !!webAd, config: { rewarded: !!cfg.rewarded, interstitial: !!cfg.interstitial } };
+    }
+    return { showRewarded, showInterstitial, isNative, envLabel, state, isShowing: () => !!webAd };
   })();
 
   // ===== 방해꾼 타입별 특징 =====
@@ -2397,6 +2726,9 @@
       totalGold: 0,                  // 누적 황금 수
       bestScore: 0,                  // 역대 최고 점수
       selectedStage: null,           // 로비에서 고른 도전 스테이지 (null = 다음 도전 자동)
+      nickname: '나',                // 랭킹 표시 닉네임
+      unlockedStage: 0,              // 순차 해금: 열린 가장 높은 스테이지 인덱스 (0 = 튜토리얼)
+      totalClears: 0,                // 누적 클리어 횟수 (3회마다 전면 광고 호출)
       friendship: { gauge: 0, dayKey: '', sent: [] }   // 우정점수 게이지 · 하루 1회 보낸 라이벌 기록
     };
   }
@@ -2423,6 +2755,24 @@
     p.selectedStage = (raw.selectedStage === null || raw.selectedStage === undefined)
       ? null
       : clampInt(raw.selectedStage, 0, STAGES.length - 1, 0);
+    // 닉네임: 1~12자, 비어 있으면 기본값 '나'
+    p.nickname = (typeof raw.nickname === 'string' && raw.nickname.trim())
+      ? raw.nickname.trim().replace(/\s+/g, ' ').slice(0, 12)
+      : '나';
+    // 순차 해금 복원: 저장된 unlockedStage 와 기존 클리어 기록(최고 클리어+1) 중 더 큰 값
+    let maxCleared = -1, sumClears = 0;
+    for (const k of Object.keys(p.stages)) {
+      const s = p.stages[k];
+      if (!s || typeof s !== 'object') continue;
+      sumClears += clampInt(s.clears, 0, 99999, 0);
+      const i = Number(k);
+      if (Number.isInteger(i) && i >= 0 && i < STAGES.length && s.clears > 0) maxCleared = Math.max(maxCleared, i);
+    }
+    p.unlockedStage = Math.max(
+      clampInt(raw.unlockedStage, 0, STAGES.length - 1, 0),
+      Math.min(STAGES.length - 1, maxCleared + 1)
+    );
+    p.totalClears = Math.max(clampInt(raw.totalClears, 0, 999999, 0), sumClears);
     const f = (raw.friendship && typeof raw.friendship === 'object') ? raw.friendship : {};
     p.friendship = {
       gauge: clampInt(f.gauge, 0, 100, 0),
@@ -2457,11 +2807,31 @@
   function stageRecord(idx) {
     return profile.stages[idx] || { stars: 0, bestScore: 0, clears: 0, plays: 0 };
   }
-  // 🔓 테스트 버전: 앞 스테이지를 깨야 다음 스테이지가 열리는 잠금을 풀어
-  //    1~31판(튜토리얼·초급·중급·고급·마스터 모두)을 처음부터 바로 선택·플레이할 수 있다.
-  //    별(★)·클리어·최고 점수 기록 저장(localStorage)은 그대로 유지된다.
+  // 🔓 스테이지 해금
+  //  · 상용화 기본값: 순차 해금 — tutorial(0)부터, 앞 판을 클리어하면 다음 판이 열린다.
+  //  · 개발자 테스트 모드(?test=1 또는 스테이지 모달의 토글)에서는 31판 전체가 열린다.
   function isStageUnlocked(idx) {
-    return idx >= 0 && idx < STAGES.length;
+    if (idx < 0 || idx >= STAGES.length) return false;
+    if (testMode) return true;
+    return idx <= Math.max(0, profile.unlockedStage || 0);
+  }
+  // 개발자 테스트 모드 토글(?test=1 대용) — 켜면 31판 전체 해금, 끄면 순차 해금 복원
+  function syncTestUI() {
+    if (testModeToggle) testModeToggle.checked = testMode;
+    if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
+    if (devHeartBtn) devHeartBtn.style.display = testMode ? '' : 'none';   // '하트 즉시 충전(테스트용)' 버튼은 테스트 모드에서만
+  }
+  function setTestMode(on) {
+    testMode = !!on;
+    try { localStorage.setItem(TEST_KEY, testMode ? '1' : '0'); } catch (err) { /* 무시 */ }
+    if (!testMode && profile.selectedStage !== null && profile.selectedStage > (profile.unlockedStage || 0)) {
+      profile.selectedStage = null;
+      persist();
+    }
+    syncTestUI();
+    if (!stageModal.classList.contains('hidden')) renderStageList();
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    showToast(testMode ? '🔧 테스트 모드 ON — 31판 전체 해금' : '🔒 테스트 모드 OFF — 순차 해금 복원');
   }
   function totalStars() {
     return Object.keys(profile.stages).reduce((sum, k) => sum + (profile.stages[k].stars || 0), 0);
@@ -2483,9 +2853,13 @@
     rec.stars = Math.max(rec.stars || 0, stars || 0);
     rec.bestScore = Math.max(rec.bestScore || 0, finalScore || 0);
     rec.plays = (rec.plays || 0) + 1;
-    if (cleared) rec.clears = (rec.clears || 0) + 1;
+    if (cleared) {
+      rec.clears = (rec.clears || 0) + 1;
+      profile.totalClears = (profile.totalClears || 0) + 1;   // 누적 클리어 3회마다 전면 광고
+      profile.unlockedStage = Math.max(profile.unlockedStage || 0, Math.min(STAGES.length - 1, stage + 1));
+      profile.lastStage = stage;
+    }
     profile.stages[stage] = rec;
-    if (cleared) profile.lastStage = stage;
     profile.bestScore = Math.max(profile.bestScore || 0, finalScore || 0);
     // 고른 스테이지를 클리어했으면 도전 배지를 "다음 스테이지"로 자동 진행
     if (cleared && profile.selectedStage === stage) profile.selectedStage = null;
@@ -2493,6 +2867,7 @@
     wk.score += Math.max(0, finalScore || 0);
     wk.best = Math.max(wk.best || 0, finalScore || 0);
     await persist();
+    pushRankingScore();   // RANKING_CONFIG 설정 시에만 주간 랭킹 서버로 동기화
   }
 
   // ===== 랭킹용 더미 라이벌 =====
@@ -2509,6 +2884,103 @@
   function rivalStageBest(idx) {
     const base = 900 + (idx % 10) * 120 + Math.floor(idx / 10) * 250;
     return { name: STAGE_RIVAL_NAMES[idx % STAGE_RIVAL_NAMES.length], score: base + ((idx * 137) % 240) };
+  }
+
+  // ===== 실유저 주간순위 백엔드 어댑터 (RankingBackend) =====
+  //  window.RANKING_CONFIG 가 비어 있으면 아무 네트워크 요청도 하지 않고 기존 로컬+더미 라이벌로 동작한다.
+  //  · Supabase: table(weekly_rankings) 컬럼 예 — nickname(text), week_key(text), score(int), stage(int), best_score(int)
+  //              primary key (nickname, week_key), RLS select/insert/update 정책 필요 (상세: PLAY_STORE_GUIDE.md)
+  //  · Firebase: {url}/weekly/{weekKey}/{nickname}.json 에 { name, score, stage, bestScore } 저장
+  let remoteWeekly = null;          // 백엔드에서 받아온 이번 주 순위 (null → 로컬/더미 사용)
+  let remoteRankingBusy = false;
+  const RankingBackend = (() => {
+    const cfg = window.RANKING_CONFIG || {};
+    const provider = cfg.provider === 'firebase' ? 'firebase' : 'supabase';
+    const baseUrl = String(cfg.url || '').replace(/\/+$/, '');
+    const apiKey = cfg.anonKey || cfg.key || '';
+    const table = cfg.table || 'weekly_rankings';
+    const enabled = !!(baseUrl && (provider === 'firebase' || apiKey));
+    async function loadWeekly(weekKey) {
+      if (!enabled) return null;
+      try {
+        if (provider === 'firebase') {
+          const res = await fetch(`${baseUrl}/weekly/${encodeURIComponent(weekKey)}.json`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data || typeof data !== 'object') return [];
+          return Object.keys(data).map(k => {
+            const v = data[k] || {};
+            return { name: String(v.name || v.nickname || k), score: Number(v.score) || 0, stage: Number(v.stage) || 0 };
+          }).sort((a, b) => b.score - a.score).slice(0, 50);
+        }
+        const url = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?select=nickname,score,stage,best_score&week_key=eq.${encodeURIComponent(weekKey)}&order=score.desc&limit=50`;
+        const res = await fetch(url, { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, Accept: 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return [];
+        return rows.map(v => ({ name: String(v.nickname || '?'), score: Number(v.score) || 0, stage: Number(v.stage) || 0 }))
+          .sort((a, b) => b.score - a.score).slice(0, 50);
+      } catch (err) {
+        console.warn('[RankingBackend] 주간 랭킹 불러오기 실패 → 로컬/더미로 대체:', err);
+        return null;
+      }
+    }
+    async function submitWeekly(payload) {
+      if (!enabled) return false;
+      try {
+        if (provider === 'firebase') {
+          const url = `${baseUrl}/weekly/${encodeURIComponent(payload.weekKey)}/${encodeURIComponent(payload.nickname)}.json`;
+          const res = await fetch(url, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: payload.nickname, score: payload.score, stage: payload.stage, bestScore: payload.bestScore, updatedAt: Date.now() })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return true;
+        }
+        const url = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=nickname,week_key`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify([{ nickname: payload.nickname, week_key: payload.weekKey, score: payload.score, stage: payload.stage, best_score: payload.bestScore, updated_at: new Date().toISOString() }])
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return true;
+      } catch (err) {
+        console.warn('[RankingBackend] 주간 점수 제출 실패:', err);
+        return false;
+      }
+    }
+    return { enabled, provider, loadWeekly, submitWeekly };
+  })();
+
+  function maxClearedStageNo() {
+    let max = -1;
+    for (const k of Object.keys(profile.stages)) {
+      const n = Number(k);
+      if (Number.isFinite(n) && profile.stages[k] && profile.stages[k].clears > 0) max = Math.max(max, n);
+    }
+    return max + 1;
+  }
+  function pushRankingScore() {
+    if (!RankingBackend.enabled) return;
+    const wk = ensureWeekly();
+    RankingBackend.submitWeekly({
+      weekKey: wk.key, nickname: profile.nickname || '나', score: wk.score,
+      stage: maxClearedStageNo(), bestScore: profile.bestScore || 0
+    }).then(ok => { if (ok) refreshRemoteRanking(); });
+  }
+  async function refreshRemoteRanking() {
+    if (!RankingBackend.enabled || remoteRankingBusy) return;
+    remoteRankingBusy = true;
+    try {
+      const rows = await RankingBackend.loadWeekly(ensureWeekly().key);
+      remoteWeekly = Array.isArray(rows) ? rows : null;   // 실패(null) 시 기존 로컬/더미 유지
+    } finally { remoteRankingBusy = false; }
+    if (!lobbyScreen.classList.contains('hidden')) renderLobbyRankList();
+    if (!rankModal.classList.contains('hidden')) renderRankWeek();
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
   // ===== 주간순위 로비 (2단계 화면) =====
@@ -2559,27 +3031,39 @@
   }
   function lobbyRankEntries() {
     const wk = ensureWeekly();
+    const myName = profile.nickname || '나';
+    if (RankingBackend.enabled && Array.isArray(remoteWeekly)) {
+      const rows = remoteWeekly.map((r, i) => ({ id: 'r' + i, name: r.name, title: '', score: r.score, sprite: 'sprite-mole.png', remote: true, me: r.name === myName }));
+      const mine = rows.find(r => r.me);
+      if (mine) mine.score = Math.max(mine.score, wk.score);
+      else rows.push({ id: 'me', name: myName, title: '', score: wk.score, sprite: 'sprite-mole.png', me: true });
+      rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+      return rows.map((r, i) => Object.assign(r, { pos: i + 1 }));
+    }
     const rows = RIVALS.map((r, i) => ({ id: i, name: r.name, title: r.title || '', score: r.score, sprite: r.sprite || 'sprite-mole.png', dummy: true }));
-    rows.push({ id: 'me', name: '나', title: '', score: wk.score, sprite: 'sprite-mole.png', me: true });
+    rows.push({ id: 'me', name: myName, title: '', score: wk.score, sprite: 'sprite-mole.png', me: true });
     rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
     return rows.map((r, i) => Object.assign(r, { pos: i + 1 }));
   }
   function lobbyRowHtml(r, sentSet) {
     const posCls = r.pos <= 3 ? ` top${r.pos}` : '';
-    const title = r.title ? `<span class="lb-title">[${r.title}]</span> ` : '';
+    const title = r.title ? `<span class="lb-title">[${escHtml(r.title)}]</span> ` : '';
     let action;
     if (r.me) {
-      action = `<span class="lb-mybadge">내 기록</span>`;
+      action = `<span class="lb-mybadge">내 기록</span>` +
+        `<button class="lb-nick" type="button" data-edit-nick="1" aria-label="닉네임 변경" title="닉네임 변경">✏️</button>`;
+    } else if (r.remote) {
+      action = `<span class="lb-live">실시간</span>`;
     } else {
       const sent = sentSet.has(r.id);
       action =
-        `<button class="lb-vs" type="button" data-rival="${r.id}" aria-label="${r.name} VS 도전">VS</button>` +
-        `<button class="lb-heart${sent ? ' sent' : ''}" type="button" data-rival="${r.id}" aria-label="${r.name}에게 하트 보내기"${sent ? ' disabled' : ''}>${sent ? '✓<span>완료</span>' : '♥<span>+25</span>'}</button>`;
+        `<button class="lb-vs" type="button" data-rival="${r.id}" aria-label="${escHtml(r.name)} VS 도전">VS</button>` +
+        `<button class="lb-heart${sent ? ' sent' : ''}" type="button" data-rival="${r.id}" aria-label="${escHtml(r.name)}에게 하트 보내기"${sent ? ' disabled' : ''}>${sent ? '✓<span>완료</span>' : '♥<span>+25</span>'}</button>`;
     }
     return `<div class="lb-row${r.me ? ' me' : ''}" data-rival-row="${r.id}" data-pos="${r.pos}">` +
       `<div class="lb-rank${posCls}${r.me ? ' me' : ''}">${r.pos}</div>` +
       `<div class="lb-avatar"><img src="${r.sprite}" alt="" draggable="false"></div>` +
-      `<div class="lb-info"><div class="lb-name">${title}${r.name}</div>` +
+      `<div class="lb-info"><div class="lb-name">${title}${escHtml(r.name)}</div>` +
       `<div class="lb-score">${fmt(r.score)}<span class="unit">점</span></div></div>` +
       action + `</div>`;
   }
@@ -2626,6 +3110,7 @@
     lobbyProgFill.style.width = `${pct}%`;
     const ci = challengeStageIdx();
     lobbyStageBadgeTxt.textContent = `도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
+    if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
     renderLobbyRankList();
     renderLobbyFriendBar();
     applyMuteUI();
@@ -2689,6 +3174,7 @@
     const wk = ensureWeekly();
     const diff = Math.max(0, rival.score - wk.score);
     const ci = challengeStageIdx();
+    if (vsMeName) vsMeName.textContent = profile.nickname || '나';
     vsMyScore.textContent = `${fmt(wk.score)}점`;
     vsRivalScore.textContent = `${fmt(rival.score)}점`;
     vsRivalName.textContent = `${rival.title ? `[${rival.title}] ` : ''}${rival.name}`;
@@ -2749,6 +3235,11 @@
   let finishing = false;
   let starting = false;
   let pendingStartIdx = null;
+  let continuedThisStage = false;   // 보상형 '+15초 이어하기' 사용 여부 (스테이지당 1회)
+  let reviveGrace = 0;              // 이어하기 직후 방해꾼에게 잡히지 않는 유예(초)
+  let preResultProfile = null;      // 실패 기록 직전 프로필 스냅샷 (이어하기 시 되돌리기)
+  let lastResult = null;            // 결과 화면 정보 (점수 2배·이어하기 보상용)
+  let adBusy = false;               // 광고 모달 중복 호출 방지
   let lastTs = 0;
   let particles = [];
   let floaters = [];
@@ -3046,6 +3537,10 @@
     combo = 0;
     comboTimer = 0;
     chaseActive = false;
+    continuedThisStage = false;   // 새 스테이지 도전 → '+15초 이어하기' 다시 사용 가능
+    reviveGrace = 0;
+    preResultProfile = null;
+    lastResult = null;
     particles = [];
     floaters = [];
     dragDir = { x: 0, y: 0 };
@@ -3510,6 +4005,40 @@
     updateHeartUI();
   }
 
+  // 결과 화면 문구(HTML) — '점수 2배' 보상 후에도 다시 그릴 수 있도록 분리
+  function resultDescHtml(r) {
+    const rec = stageRecord(r.stage);
+    if (r.cleared) {
+      const isLast = r.stage >= STAGES.length - 1;
+      let html = `점수 <strong>${fmt(r.finalScore)}</strong>점 (남은 시간 보너스 +${fmt(r.timeBonus)})` +
+        (r.doubled ? ` <span class="ov-ad-done">✓ 2배 적용</span>` : '') +
+        `<br>별 <strong class="star-line">${starsHtml(r.stars)}</strong> · 최고 기록 ${fmt(rec.bestScore)}점<br>` +
+        `하트는 클리어 보상으로 돌려받았어요 (♥ ${profile.hearts}/${MAX_HEARTS})`;
+      if (!isLast) {
+        const next = STAGES[r.stage + 1];
+        html += `<br>다음: ${next.name} · ${next.legend}`;
+      } else {
+        html += `<br>🏆 전 31판 클리어! 축하합니다!`;
+      }
+      return html;
+    }
+    return `${r.failReasonHtml || ''}<br>점수 <strong>${fmt(r.finalScore)}</strong>점 · 하트 1개 소모 (♥ ${profile.hearts}/${MAX_HEARTS})<br>하트는 10분마다 1개씩 회복됩니다`;
+  }
+
+  // 결과 화면의 보상형 광고 버튼 (실패: +15초 이어하기 · 클리어: 점수 2배)
+  function renderResultAdActions() {
+    if (!lastResult) { ovAdActions.innerHTML = ''; return; }
+    let html = '';
+    if (lastResult.cleared) {
+      html = lastResult.doubled
+        ? `<span class="ov-ad-done">✓ 이번 판 점수 2배 적용 완료</span>`
+        : `<button class="btn-ad" type="button" data-result-ad="double">📺 광고 보고 점수 2배</button>`;
+    } else if (!continuedThisStage) {
+      html = `<button class="btn-ad" type="button" data-result-ad="continue">📺 광고 보고 +15초 이어하기</button>`;
+    }
+    ovAdActions.innerHTML = html;
+  }
+
   async function finishStage(cleared, failTitle, failReasonHtml) {
     if (!running || finishing) return;
     finishing = true;
@@ -3522,6 +4051,7 @@
       vibrate(60);
     }
 
+    const snapshotBefore = JSON.stringify(profile);   // '광고 보고 이어하기' 시 기록을 되돌리기 위한 스냅샷
     let finalScore = score;
     let stars = 0;
     const timeAtEnd = Math.max(0, timeLeft);
@@ -3536,42 +4066,166 @@
     await recordResult({ stage: stageIdx, cleared, stars, finalScore });
     finishing = false;
 
-    const rec = stageRecord(stageIdx);
     const isLast = stageIdx >= STAGES.length - 1;
+    lastResult = {
+      cleared, stage: stageIdx, finalScore, timeBonus, timeAtEnd, stars,
+      failTitle: failTitle || '', failReasonHtml: failReasonHtml || '',
+      doubled: false
+    };
+    preResultProfile = cleared ? null : snapshotBefore;
 
     ovStars.style.display = cleared ? '' : 'none';
     ovStars.innerHTML = starsHtml(stars);
-    let descHtml = '';
     let btnText = '다시 도전';
     let nextAttr = '0';
-
     if (cleared) {
-      descHtml = `점수 <strong>${fmt(finalScore)}</strong>점 (남은 시간 보너스 +${fmt(timeBonus)})<br>` +
-        `별 <strong class="star-line">${starsHtml(stars)}</strong> · 최고 기록 ${fmt(rec.bestScore)}점<br>` +
-        `하트는 클리어 보상으로 돌려받았어요 (♥ ${profile.hearts}/${MAX_HEARTS})`;
-      if (!isLast) {
-        const next = STAGES[stageIdx + 1];
-        descHtml += `<br>다음: ${next.name} · ${next.legend}`;
-        btnText = '다음 단계';
-        nextAttr = '1';
-      } else {
-        descHtml += `<br>🏆 전 31판 클리어! 축하합니다!`;
-        btnText = '처음부터 다시';
-        nextAttr = 'restart';
-      }
-    } else {
-      descHtml = `${failReasonHtml || ''}<br>점수 <strong>${fmt(finalScore)}</strong>점 · 하트 1개 소모 (♥ ${profile.hearts}/${MAX_HEARTS})<br>하트는 10분마다 1개씩 회복됩니다`;
-      btnText = '다시 도전';
-      nextAttr = '0';
+      if (!isLast) { btnText = '다음 단계'; nextAttr = '1'; }
+      else { btnText = '처음부터 다시'; nextAttr = 'restart'; }
     }
 
     ovTitle.textContent = cleared ? (isLast ? '전 31판 클리어!' : '스테이지 클리어!') : failTitle;
-    ovDesc.innerHTML = descHtml;
+    ovDesc.innerHTML = resultDescHtml(lastResult);
     startBtn.textContent = btnText;
     startBtn.dataset.next = nextAttr;
     overlay.classList.remove('hidden');
+    renderResultAdActions();
     updateHUD();
     updateHeartUI();
+
+    // 누적 클리어 3회마다 결과 화면 진입 시 전면 광고 호출 (웹에서는 스킵 가능 프리뷰)
+    if (cleared && profile.totalClears % 3 === 0) {
+      setTimeout(() => {
+        if (!overlay.classList.contains('hidden')) AdBridge.showInterstitial('clear-' + profile.totalClears);
+      }, 450);
+    }
+  }
+
+  // 📺 보상형: 실패(게임오버·시간종료) 후 +15초 이어하기 — 스테이지당 1회
+  async function continueAfterFail() {
+    if (adBusy || !lastResult || lastResult.cleared || continuedThisStage) return;
+    adBusy = true;
+    ovAdActions.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    const ok = await AdBridge.showRewarded('continue');
+    adBusy = false;
+    if (!ok) {
+      renderResultAdActions();
+      showToast('광고를 끝까지 보지 않아 보상이 지급되지 않았어요');
+      return;
+    }
+    // 실패로 기록된 결과(플레이 수·주간 점수 등)를 되돌리고 같은 판을 이어서 진행한다
+    if (preResultProfile) {
+      try { profile = normalizeProfile(JSON.parse(preResultProfile)); } catch (err) { /* 무시 */ }
+      preResultProfile = null;
+    }
+    continuedThisStage = true;
+    lastResult = null;
+    finishing = false;
+    // 시간종료면 15초(0→15), 잡혀서 실패했으면 남은 시간에 +15초
+    timeLeft = Math.max(0, timeLeft) + 15;
+    // 방해꾼을 스테이지 시작 위치로 되돌리고 잠시 유예를 준다 (잡힌 직후 바로 다시 잡히지 않게)
+    const spawns = STAGES[stageIdx].enemies;
+    enemies.forEach((e, i) => {
+      const sp = spawns[i];
+      if (!sp) return;
+      e.x = sp.x; e.y = sp.y; e.dir = sp.dir; e.type = sp.type;
+      e.trapped = 0; e.alive = true; e.alert = false; e.climbFx = 0; e.moveTimer = 0; e.squash = 0; e.fallT = 0; e.trapFx = 0;
+    });
+    reviveGrace = 1.2;
+    overlay.classList.add('hidden');
+    ovAdActions.innerHTML = '';
+    running = true;
+    SoundFX.unlock();
+    SoundFX.play('bonus');
+    vibrate(25);
+    addFloater(player.x, player.y - 0.9, '+15초!', '#ffe066', 1.4, 20);
+    showToast('📺 광고 보상! +15초 이어하기', 2200);
+    if (chaseActive) BGM.setTrack('phase2', { restart: false });
+    else BGM.setTrack('phase1', { restart: false });
+    await persist();
+    updateHUD();
+    updateHeartUI();
+  }
+
+  // 📺 보상형: 스테이지 클리어 후 점수 2배 — 클리어당 1회, 최고점수·주간점수·별 재계산
+  async function doubleClearScore() {
+    if (adBusy || !lastResult || !lastResult.cleared || lastResult.doubled) return;
+    adBusy = true;
+    ovAdActions.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    const ok = await AdBridge.showRewarded('double');
+    adBusy = false;
+    if (!ok) {
+      renderResultAdActions();
+      showToast('광고를 끝까지 보지 않아 보상이 지급되지 않았어요');
+      return;
+    }
+    const r = lastResult;
+    const base = r.finalScore;
+    const doubled = base * 2;
+    r.doubled = true;
+    r.finalScore = doubled;
+    const newStars = calcStars(true, r.timeAtEnd, doubled);
+    r.stars = Math.max(r.stars, newStars);
+    score = doubled;
+
+    // 최고 점수 · 주간 점수 · 별 재계산
+    const rec = Object.assign({ stars: 0, bestScore: 0, clears: 0, plays: 0 }, profile.stages[r.stage] || {});
+    rec.bestScore = Math.max(rec.bestScore || 0, doubled);
+    rec.stars = Math.max(rec.stars || 0, r.stars);
+    profile.stages[r.stage] = rec;
+    profile.bestScore = Math.max(profile.bestScore || 0, doubled);
+    const wk = ensureWeekly();
+    wk.score += base;                       // 원래 점수는 이미 반영됨 → 2배가 되도록 원래 점수만큼 더한다
+    wk.best = Math.max(wk.best || 0, doubled);
+
+    await persist();
+    pushRankingScore();
+    ovStars.innerHTML = starsHtml(r.stars);
+    ovDesc.innerHTML = resultDescHtml(r);
+    renderResultAdActions();
+    SoundFX.play('buriedGold', 2);
+    vibrate(30);
+    showToast(`📺 광고 보상! 점수 2배 ${fmt(doubled)}점 반영!`, 2600);
+    updateHUD();
+    updateHeartUI();
+  }
+
+  // 📺 보상형: 하트 +1 충전 (로비 ♥ + 버튼 · 하트 모달) — 최대 5개
+  async function watchAdForHeart() {
+    if (adBusy) return;
+    refreshHearts();
+    if (profile.hearts >= MAX_HEARTS) { showToast('♥ 하트가 가득 차 있어요 (최대 5개)'); return; }
+    adBusy = true;
+    const ok = await AdBridge.showRewarded('heart');
+    adBusy = false;
+    if (!ok) { showToast('광고를 끝까지 보지 않아 보상이 지급되지 않았어요'); return; }
+    profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+    if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+    await persist();
+    SoundFX.unlock();
+    SoundFX.play('bonus');
+    vibrate(20);
+    showToast(`📺 광고 보상! ♥ 하트 +1 충전 (♥ ${profile.hearts}/${MAX_HEARTS})`, 2200);
+    updateHeartUI();
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    await resumePendingStart();   // 하트 0개로 시작하려던 참이었다면 바로 이어서 시작
+  }
+
+  // ✏️ 닉네임 변경 모달
+  function openNickModal() {
+    nickInput.value = profile.nickname || '나';
+    openModal(nickModal);
+    setTimeout(() => { try { nickInput.focus(); } catch (err) { /* 무시 */ } }, 30);
+  }
+  async function saveNickname() {
+    const v = String(nickInput.value || '').trim().replace(/\s+/g, ' ').slice(0, 12);
+    if (!v) { showToast('닉네임을 1자 이상 입력해 주세요'); return; }
+    profile.nickname = v;
+    await persist();
+    closeModal(nickModal);
+    showToast(`✏️ 닉네임을 '${v}'(으)로 변경했어요`);
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    if (!rankModal.classList.contains('hidden')) { renderRankWeek(); renderRankStages(); }
+    pushRankingScore();
   }
 
   // ===== 황금 획득 공통 처리 =====
@@ -3624,6 +4278,7 @@
     }
 
     timeLeft -= dt;
+    if (reviveGrace > 0) reviveGrace = Math.max(0, reviveGrace - dt);
     if (timeLeft <= 0) {
       timeLeft = 0;
       finishStage(false, '시간 종료!', '제한 시간 60초가 모두 지났습니다.');
@@ -3841,7 +4496,7 @@
       }
 
       if (e.climbFx > 0) continue;   // 막 기어 올라온 순간은 잠깐 봐준다
-      if (e.x === player.x && e.y === player.y) {
+      if (reviveGrace <= 0 && e.x === player.x && e.y === player.y) {
         if (feastTimer > 0) {
           eatEnemy(e);
         } else {
@@ -4666,7 +5321,11 @@
   function renderStageList() {
     const h = profile.hearts;
     const left = h < MAX_HEARTS ? fmtMs(nextHeartInMs()) : '';
-    stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '');
+    const unlockInfo = testMode
+      ? ' · 🔓 테스트 모드 전체 해금'
+      : ` · 🔓 해금 ${Math.min((profile.unlockedStage || 0) + 1, STAGES.length)}/${STAGES.length}`;
+    stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '') + unlockInfo;
+    if (testModeToggle) testModeToggle.checked = testMode;
     const curMark = !lobbyScreen.classList.contains('hidden') ? challengeStageIdx() : stageIdx;
     stageList.innerHTML = '';
     for (const tier of TIERS) {
@@ -4724,24 +5383,39 @@
     const badges = (r.me ? '<span class="you">내 기록</span>' : '') + (r.dummy ? '<span class="dummy">더미</span>' : '');
     return `<div class="rank-row ${r.me ? 'me' : ''}">` +
       `<span class="rank-pos">${posLabel}</span>` +
-      `<span class="rank-name">${r.name}${badges}</span>` +
+      `<span class="rank-name">${escHtml(r.name)}${badges}</span>` +
       `<span class="rank-score">${fmt(r.score)}점</span></div>`;
   }
   function renderRankWeek() {
     const wk = ensureWeekly();
     const info = weekInfo(new Date());
-    const rows = RIVALS.map(r => ({ name: r.name, score: r.score, dummy: true }));
-    rows.push({ name: '나', score: wk.score, me: true });
-    rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    const myName = profile.nickname || '나';
+    let rows;
+    let live = false;
+    if (RankingBackend.enabled && Array.isArray(remoteWeekly)) {
+      live = true;
+      rows = remoteWeekly.map(r => ({ name: r.name, score: r.score, me: r.name === myName }));
+      const mine = rows.find(r => r.me);
+      if (mine) mine.score = Math.max(mine.score, wk.score);
+      else rows.push({ name: myName, score: wk.score, me: true });
+      rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    } else {
+      rows = RIVALS.map(r => ({ name: r.name, score: r.score, dummy: true }));
+      rows.push({ name: myName, score: wk.score, me: true });
+      rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    }
     const myPos = rows.findIndex(r => r.me) + 1;
     let html = `<div class="rank-section-title">이번 주 경쟁 순위</div>`;
+    html += `<div class="rank-nick-row"><span>내 닉네임: <b>${escHtml(myName)}</b></span><button class="rank-nick-btn" id="rankNickBtn" type="button">✏️ 변경</button></div>`;
     html += `<div class="rank-meta">이번 주 기간: <b>${info.rangeLabel}</b> · 리셋: <b>매주 월요일 00:00</b><br>` +
       `집계: 이번 주 플레이한 모든 판의 점수 합 · 내 순위 <b>${myPos}위</b> (${fmt(wk.score)}점)</div>`;
     rows.forEach((r, i) => {
       const posLabel = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
       html += rankRowHtml(posLabel, r);
     });
-    html += `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 기본 라이벌은 화면 구성용 더미 데이터이며, 주간 기록은 매주 월요일 00:00에 초기화됩니다.</p>`;
+    html += live
+      ? `<p class="rank-note">실시간 랭킹 서버(RankingBackend)와 동기화된 주간 순위입니다. 주간 기록은 매주 월요일 00:00에 초기화됩니다.</p>`
+      : `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 기본 라이벌은 화면 구성용 더미 데이터이며, 주간 기록은 매주 월요일 00:00에 초기화됩니다.</p>`;
     rankWeekPane.innerHTML = html;
   }
   function renderRankStages() {
@@ -4749,7 +5423,7 @@
     const recCur = stageRecord(cur);
     const rival = rivalStageBest(cur);
     const rows = [
-      { name: '나', score: recCur.bestScore || 0, me: true },
+      { name: profile.nickname || '나', score: recCur.bestScore || 0, me: true },
       { name: rival.name, score: rival.score, dummy: true }
     ].sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
 
@@ -4781,6 +5455,7 @@
     renderRankWeek();
     renderRankStages();
     openModal(rankModal);
+    if (RankingBackend.enabled) refreshRemoteRanking();
   }
   function setRankTab(which) {
     const isWeek = which === 'week';
@@ -4917,9 +5592,11 @@
     refreshHearts();
     updateLobbyLive();
     if (profile.hearts >= MAX_HEARTS) showToast('♥ 하트가 가득 차 있어요 (최대 5개)');
-    else showToast(`♥ 하트는 10분마다 1개씩 회복돼요 · 다음 ♥까지 ${fmtMs(nextHeartInMs())}`);
+    else watchAdForHeart();   // 📺 광고 보고 ♥ +1 충전
   });
   lobbyRankList.addEventListener('click', (e) => {
+    const nickBtn = e.target.closest('.lb-nick');
+    if (nickBtn) { openNickModal(); return; }
     const vsBtn = e.target.closest('.lb-vs');
     if (vsBtn) { openVsModal(Number(vsBtn.dataset.rival)); return; }
     const heartBtn = e.target.closest('.lb-heart');
@@ -4976,11 +5653,47 @@
     await resumePendingStart();
   });
 
+  // ===== 상용화: 광고 보상·테스트 모드·닉네임 이벤트 =====
+  adHeartBtn.addEventListener('click', watchAdForHeart);
+  ovAdActions.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-result-ad]');
+    if (!btn || btn.disabled) return;
+    if (btn.dataset.resultAd === 'double') doubleClearScore();
+    else if (btn.dataset.resultAd === 'continue') continueAfterFail();
+  });
+  testModeToggle.addEventListener('change', () => setTestMode(testModeToggle.checked));
+  nickCloseBtn.addEventListener('click', () => closeModal(nickModal));
+  nickSaveBtn.addEventListener('click', saveNickname);
+  nickInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNickname(); } });
+  nickModal.addEventListener('click', (e) => { if (e.target === nickModal) closeModal(nickModal); });
+  rankWeekPane.addEventListener('click', (e) => { if (e.target.closest('#rankNickBtn')) openNickModal(); });
+
+  // ===== 백그라운드 전환 시 BGM·AudioContext 자동 일시정지 / 복귀 =====
+  function pauseAudioForBackground() { BGM.pauseForBackground(); }
+  function resumeAudioFromBackground() {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (AdBridge.isShowing()) return;   // 웹 광고 모달이 떠 있는 동안은 광고가 닫힐 때 복귀
+    BGM.resumeFromBackground();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseAudioForBackground(); else resumeAudioFromBackground();
+  });
+  window.addEventListener('pagehide', pauseAudioForBackground);
+  window.addEventListener('pageshow', resumeAudioFromBackground);
+  window.addEventListener('blur', pauseAudioForBackground);
+  window.addEventListener('focus', resumeAudioFromBackground);
+
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
-    const anyModalOpen = !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden');
+    const adOpen = !adModal.classList.contains('hidden');
+    const nickOpen = !nickModal.classList.contains('hidden');
+    const anyModalOpen = adOpen || nickOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden');
     if (anyModalOpen) {
-      if (e.code === 'Escape') closeAllModals();
+      if (e.code === 'Escape') {
+        if (adOpen) { /* 광고는 아래 버튼으로만 닫힌다 */ }
+        else if (nickOpen) closeModal(nickModal);
+        else closeAllModals();
+      }
       return;
     }
     if (!titleScreen.classList.contains('hidden')) {
@@ -5084,6 +5797,7 @@
   // ===== 초기화 =====
   async function init() {
     applyMuteUI();
+    syncTestUI();
     BGM.setTrack('lobby');   // 타이틀·로비 BGM — 모바일 자동재생 정책상 실제 재생은 첫 터치·클릭·키 입력(unlock)부터
     const raw = await GameStorage.load();
     profile = normalizeProfile(raw);
@@ -5093,6 +5807,7 @@
     updateHeartUI();
     loadStage(0);
     await persist();
+    if (RankingBackend.enabled) refreshRemoteRanking();   // RANKING_CONFIG 설정 시에만 실서버 동기화
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);
   }

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#1a1410" />
+<title>개인정보처리방침 · 황금 두더지 (Golden Mole)</title>
+<style>
+  :root {
+    --bg: #1a1410;
+    --panel: #241a13;
+    --panel2: #2c2119;
+    --line: #4a372a;
+    --gold: #ffd43b;
+    --gold-soft: #ffe8a3;
+    --text: #f1e3cf;
+    --muted: #cbbba8;
+    --dim: #a8957f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(110% 50% at 50% -6%, rgba(255, 176, 66, 0.22) 0%, rgba(255, 176, 66, 0) 62%),
+      linear-gradient(180deg, #271c14 0%, #1b130d 55%, #120d09 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.75;
+    -webkit-text-size-adjust: 100%;
+  }
+  .page { max-width: 820px; margin: 0 auto; padding: 28px 18px 60px; }
+  header.doc-head {
+    background: linear-gradient(180deg, #34261d, #2a1f17);
+    border: 1.5px solid #5b432c;
+    border-radius: 18px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 226, 170, 0.14);
+  }
+  .doc-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #24180c;
+    background: linear-gradient(180deg, #ffe08a, #f5a623);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 8px;
+  }
+  h1 { margin: 0 0 6px; font-size: 25px; line-height: 1.3; color: var(--gold); letter-spacing: -0.4px; }
+  .doc-sub { margin: 0; font-size: 13px; color: var(--muted); }
+  .doc-meta { margin-top: 10px; font-size: 12.5px; color: var(--dim); }
+  .doc-meta b { color: var(--gold-soft); }
+  nav.toc {
+    margin: 16px 0 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  nav.toc b { display: block; color: var(--gold-soft); margin-bottom: 4px; font-size: 12.5px; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--gold); text-decoration: underline; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 26px; }
+  nav.toc li { margin: 1px 0; break-inside: avoid; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px 14px;
+    margin: 12px 0;
+  }
+  h2 { margin: 0 0 8px; font-size: 17px; color: var(--gold); letter-spacing: -0.2px; }
+  h3 { margin: 12px 0 4px; font-size: 14px; color: var(--gold-soft); }
+  p { margin: 6px 0; font-size: 13.5px; }
+  ul, ol { margin: 6px 0; padding-left: 20px; font-size: 13.5px; }
+  li { margin: 3px 0; }
+  li b, p b { color: var(--gold-soft); }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 12.5px; }
+  th, td { border: 1px solid #4a372a; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #33261d; color: var(--gold-soft); font-weight: 800; white-space: nowrap; }
+  td { background: #2b2018; }
+  a { color: #ffd43b; }
+  a:hover { color: #fff3b0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    background: #17100b;
+    border: 1px solid #4a372a;
+    border-radius: 6px;
+    padding: 1px 5px;
+    color: #ffe8a3;
+  }
+  .note {
+    background: rgba(255, 212, 59, 0.08);
+    border: 1px dashed rgba(255, 212, 59, 0.42);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: var(--gold-soft);
+    margin: 8px 0 2px;
+  }
+  footer.doc-foot {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  footer.doc-foot a { color: var(--gold-soft); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .btn-link {
+    display: inline-block;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    color: #24180c;
+    background: linear-gradient(180deg, #ffd43b, #f08c00);
+    box-shadow: 0 3px 0 #9c5700;
+  }
+  .btn-link.ghost {
+    color: #ffe8a3;
+    background: rgba(255, 212, 59, 0.08);
+    border: 1px solid rgba(255, 212, 59, 0.45);
+    box-shadow: none;
+  }
+  .btn-link:active { transform: translateY(1px); }
+  @media (max-width: 560px) {
+    .page { padding: 18px 12px 48px; }
+    header.doc-head { padding: 18px 16px 14px; }
+    h1 { font-size: 22px; }
+    nav.toc ol { columns: 1; }
+    section { padding: 14px 14px 12px; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="doc-head">
+    <span class="doc-badge">황금 두더지 · Golden Mole</span>
+    <h1>개인정보처리방침</h1>
+    <p class="doc-sub">황금 두더지(Golden Mole) 웹 게임 및 안드로이드 앱(구글플레이)의 개인정보 처리 방침입니다.</p>
+    <div class="doc-meta">
+      <b>시행일</b> 2026년 12월 19일 &nbsp;·&nbsp; <b>운영</b> 황금 두더지 개발팀 (GitHub <a href="https://github.com/ryanlee1973-mole" target="_blank" rel="noopener">@ryanlee1973-mole</a>) &nbsp;·&nbsp; <b>문의</b> <a href="https://github.com/ryanlee1973-mole/New-repository/issues" target="_blank" rel="noopener">GitHub 저장소 이슈</a>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <b>목차</b>
+    <ol>
+      <li><a href="#sec1">총칙</a></li>
+      <li><a href="#sec2">수집하는 정보와 수집 방법</a></li>
+      <li><a href="#sec3">개인정보의 이용 목적</a></li>
+      <li><a href="#sec4">보유 기간 및 파기</a></li>
+      <li><a href="#sec5">제3자 제공 · 광고 서비스</a></li>
+      <li><a href="#sec6">이용자의 권리와 선택</a></li>
+      <li><a href="#sec7">아동의 개인정보</a></li>
+      <li><a href="#sec8">안전성 확보 조치</a></li>
+      <li><a href="#sec9">방침의 변경</a></li>
+      <li><a href="#sec10">문의처</a></li>
+    </ol>
+  </nav>
+
+  <section id="sec1">
+    <h2>1. 총칙</h2>
+    <p>황금 두더지(이하 “게임”)는 이용자의 개인정보를 소중하게 생각하며, 「개인정보 보호법」 등 관련 법령과 구글플레이 정책을 준수합니다. 본 방침은 게임이 어떤 정보를 수집·이용·보관하는지, 이용자가 자신의 정보를 어떻게 확인하고 관리할 수 있는지 안내합니다.</p>
+    <p>게임은 <b>로그인·회원가입 없이</b> 바로 플레이할 수 있으며, 이름·전화번호·이메일 주소·주소·연락처·정확한 위치 등 이용자를 직접 식별하는 정보를 수집하지 않습니다.</p>
+  </section>
+
+  <section id="sec2">
+    <h2>2. 수집하는 정보와 수집 방법</h2>
+    <table>
+      <thead>
+        <tr><th>구분</th><th>수집 정보</th><th>수집 방법 / 저장 위치</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>게임 진행 데이터<br>(기기 로컬 저장)</td>
+          <td>하트(행동력) 수와 회복 시각, 스테이지별 별·최고 점수·클리어 횟수, 주간 점수, 누적 황금, 선택한 스테이지, 우정점수, 효과음(음소거) 설정, <b>랭킹 닉네임</b>(이용자가 입력한 표시 이름, 기본값 “나”)</td>
+          <td>이용자의 기기(또는 브라우저)의 <code>localStorage</code>에만 저장됩니다. 개발자 서버로 전송되지 않습니다.</td>
+        </tr>
+        <tr>
+          <td>광고 관련 정보<br>(제3자 광고 서비스)</td>
+          <td>광고 식별자(Android 광고 ID, AAID), 기기 정보(모델·운영체제·언어), IP 주소, 대략적인 지역 정보, 광고 노출·클릭 등 광고 상호작용 정보</td>
+          <td>Google AdMob SDK가 수집합니다. 앱(안드로이드)에서 광고를 표시할 때 Google이 처리하며, 웹 버전은 테스트용 광고 시뮬레이터만 표시하고 외부 광고 정보를 수집하지 않습니다.</td>
+        </tr>
+        <tr>
+          <td>주간 랭킹 정보<br>(서버 랭킹 사용 시에만)</td>
+          <td>이용자가 입력한 <b>닉네임</b>, 주간 점수, 스테이지 최고 기록, 클리어 진행도, 최고 점수, 갱신 시각</td>
+          <td>게임에 랭킹 서버(Supabase 또는 Firebase)가 연결된 경우에만 해당 서버에 저장됩니다. 연결되지 않은 경우 기기 안에서만 계산됩니다.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>게임은 위 항목 외의 민감정보(주민등록번호, 금융정보, 건강정보 등)를 수집하지 않습니다.</p>
+  </section>
+
+  <section id="sec3">
+    <h2>3. 개인정보의 이용 목적</h2>
+    <ul>
+      <li><b>게임 기능 제공</b>: 하트 회복, 스테이지 진행·별·최고 점수 저장, 사운드 설정 유지</li>
+      <li><b>광고 게재 및 보상 제공</b>: 보상형 광고(하트 +1, +15초 이어하기, 점수 2배)와 전면 광고(클리어 3회마다)를 통한 무료 게임 운영 및 수익 창출</li>
+      <li><b>주간 랭킹</b>: 닉네임과 주간 점수를 이용해 다른 이용자와의 순위표 표시</li>
+      <li><b>부정 이용 방지 및 서비스 개선</b>: 광고 어뷰징 방지, 오류 확인 및 게임 밸런스 개선(익명 통계 수준)</li>
+    </ul>
+  </section>
+
+  <section id="sec4">
+    <h2>4. 보유 기간 및 파기</h2>
+    <ul>
+      <li><b>기기 로컬 데이터</b>: 이용자의 기기에 보관되며, 게임(앱) 삭제 또는 브라우저의 사이트 데이터 삭제 시 즉시 파기됩니다. 아무 때나 브라우저 설정에서 지울 수 있습니다.</li>
+      <li><b>주간 랭킹 정보</b>: 주간 랭킹은 매주 월요일 00:00(한국 시간)에 초기화되며, 이전 주 순위는 삭제됩니다. 이용자가 닉네임 변경 또는 삭제를 요청하면 지체 없이 처리합니다.</li>
+      <li><b>광고 정보</b>: Google AdMob의 개인정보 처리 방침과 보유 기간에 따릅니다. 자세한 내용은 아래 제3자 광고 서비스 안내를 참고해 주세요.</li>
+    </ul>
+  </section>
+
+  <section id="sec5">
+    <h2>5. 제3자 제공 · 광고 서비스</h2>
+    <p>게임은 이용자의 개인정보를 제3자에게 판매하지 않습니다. 다만 무료 서비스 운영을 위해 아래 제3자 서비스를 사용합니다.</p>
+    <h3>Google AdMob (광고)</h3>
+    <ul>
+      <li><b>제공받는 자</b>: Google LLC 및 그 계열사</li>
+      <li><b>목적</b>: 맞춤형·비맞춤형 광고 게재, 광고 성과 측정, 부정 광고 노출 방지</li>
+      <li><b>수집 항목</b>: 광고 식별자(AAID), 기기 정보, IP 주소, 대략적 지역, 광고 상호작용 정보</li>
+      <li><b>국외 이전</b>: Google의 서버(미국 등)에서 처리될 수 있습니다.</li>
+      <li><b>이용자의 선택</b>: 기기 설정에서 광고 ID를 재설정하거나 맞춤 광고를 끌 수 있습니다. (아래 6항 참고)</li>
+      <li><b>관련 방침</b>: <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a> · <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 기술</a></li>
+    </ul>
+    <h3>주간 랭킹 서버 (선택)</h3>
+    <p>게임에 랭킹 서버(Supabase 또는 Firebase)가 연결되어 운영되는 경우, 닉네임·주간 점수·스테이지 기록이 해당 서비스의 서버에 저장되어 다른 이용자에게 순위표로 표시됩니다. 랭킹 서버가 연결되지 않은 경우 이 정보는 기기에만 저장됩니다.</p>
+    <div class="note">웹 버전(GitHub Pages)에서는 광고 SDK를 불러오지 않으며, 보상형·전면 광고는 모두 <b>테스트용 시뮬레이터</b>(2.5초 카운트다운)로 동작합니다. 실제 광고 식별자 수집은 안드로이드 앱에 AdMob SDK가 포함될 때 발생합니다.</div>
+  </section>
+
+  <section id="sec6">
+    <h2>6. 이용자의 권리와 선택</h2>
+    <ul>
+      <li><b>맞춤 광고 해제 · 광고 ID 재설정</b>: Android 설정 → 개인정보 보호(또는 Google) → 광고 → “광고 ID 삭제/재설정” 또는 “맞춤 광고 사용 안 함”을 선택할 수 있습니다.</li>
+      <li><b>닉네임 변경</b>: 게임 로비의 내 순위 행 ✏️ 버튼 또는 랭킹 화면의 “닉네임 변경”에서 언제든 바꿀 수 있습니다.</li>
+      <li><b>로컬 데이터 삭제</b>: 브라우저의 사이트 데이터 삭제 또는 앱 데이터 삭제(Android 설정 → 앱 → 황금 두더지 → 저장공간 → 데이터 삭제)로 모든 로컬 기록을 지울 수 있습니다. 삭제한 기록은 복구되지 않습니다.</li>
+      <li><b>열람 · 정정 · 삭제 요청</b>: 랭킹 서버에 저장된 본인 닉네임·기록의 열람·삭제를 원하시면 아래 문의처로 요청해 주세요. 본인 확인 후 지체 없이 처리합니다.</li>
+      <li><b>광고 시청 선택</b>: 보상형 광고는 이용자가 버튼을 눌렀을 때만 재생되며, 보지 않아도 게임의 기본 플레이는 가능합니다.</li>
+    </ul>
+  </section>
+
+  <section id="sec7">
+    <h2>7. 아동의 개인정보</h2>
+    <p>게임은 만 14세 미만 아동을 주 대상으로 하지 않으며, 아동의 개인정보를 의도적으로 수집하지 않습니다. 보호자 등이 아동의 개인정보가 수집된 사실을 알게 된 경우 문의처로 연락해 주시면 즉시 확인 후 삭제 등 필요한 조치를 하겠습니다.</p>
+  </section>
+
+  <section id="sec8">
+    <h2>8. 안전성 확보 조치</h2>
+    <ul>
+      <li>게임은 회원가입·로그인이 없어 비밀번호 등 인증 정보를 보관하지 않습니다.</li>
+      <li>랭킹 서버가 연결된 경우 통신 구간 암호화(HTTPS)를 사용하고, 랭킹 표시에 필요한 최소 항목(닉네임·점수·진행도)만 저장합니다.</li>
+      <li>랭킹에 표시되는 닉네임 등은 화면에 표시할 때 HTML 이스케이프 처리를 하여 악성 코드 삽입을 방지합니다.</li>
+      <li>광고는 Google AdMob의 안전한 SDK를 통해 제공됩니다.</li>
+    </ul>
+  </section>
+
+  <section id="sec9">
+    <h2>9. 방침의 변경</h2>
+    <p>법령·정책 변경이나 게임 기능 추가(예: 인앱 결제, 새 광고 형식, 랭킹 서버 도입)로 본 방침이 바뀔 수 있습니다. 변경 시 이 페이지에 시행일과 함께 게시하며, 중요한 변경은 앱 내 공지 등으로 알려 드립니다.</p>
+  </section>
+
+  <section id="sec10">
+    <h2>10. 문의처</h2>
+    <p>개인정보 처리에 관한 문의·요청은 아래로 연락해 주세요.</p>
+    <ul>
+      <li><b>운영</b>: 황금 두더지(Golden Mole) 개발팀 — GitHub <a href="https://github.com/ryanlee1973-mole" target="_blank" rel="noopener">@ryanlee1973-mole</a></li>
+      <li><b>문의</b>: <a href="https://github.com/ryanlee1973-mole/New-repository/issues" target="_blank" rel="noopener">https://github.com/ryanlee1973-mole/New-repository/issues</a></li>
+      <li><b>게임 주소</b>: <a href="https://ryanlee1973-mole.github.io/New-repository/" target="_blank" rel="noopener">https://ryanlee1973-mole.github.io/New-repository/</a></li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn-link" href="./index.html">▶ 게임으로 돌아가기</a>
+      <a class="btn-link ghost" href="https://github.com/ryanlee1973-mole/New-repository/issues" target="_blank" rel="noopener">문의하기</a>
+    </div>
+  </section>
+
+  <footer class="doc-foot">
+    본 방침은 2026년 12월 19일부터 적용됩니다. · © 황금 두더지 (Golden Mole)
+  </footer>
+</main>
+</body>
+</html>

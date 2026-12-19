@@ -1159,8 +1159,9 @@
     outline: 3px solid #ffe08a;
     outline-offset: 2px;
   }
-  .lobby-icon-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .lobby-icon-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
   .lobby-icon-btn {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1180,8 +1181,127 @@
   }
   .lobby-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1a130e, 0 3px 5px rgba(0, 0, 0, 0.3); }
   .lobby-icon-btn .lib-ico { font-size: 20px; line-height: 1.1; }
-  .lobby-icon-btn .lib-label { font-size: 10px; font-weight: 800; letter-spacing: -0.2px; color: #e2cfb6; }
+  .lobby-icon-btn .lib-label { font-size: 9.5px; font-weight: 800; letter-spacing: -0.35px; color: #e2cfb6; white-space: nowrap; }
   .lobby-icon-btn.muted .lib-ico { filter: grayscale(0.8); opacity: .7; }
+  .lobby-mission-btn .lib-ico { font-size: 19px; }
+  .mission-dot {
+    position: absolute; top: 5px; right: 5px; width: 11px; height: 11px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ff922b 45%, #e03131 100%);
+    box-shadow: 0 0 0 2px #2b2018, 0 0 8px rgba(255, 170, 60, 0.9);
+    display: none; pointer-events: none;
+  }
+  .mission-dot.show { display: block; animation: missionDotPulse 1.1s ease-in-out infinite; }
+  @keyframes missionDotPulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.22); filter: brightness(1.25); }
+  }
+  .help-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; padding: 0; border: none; border-radius: 999px;
+    background: #3d2e24; color: #ffe8a3; font-size: 13px; font-weight: 900;
+    line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit;
+  }
+  .help-btn:active { transform: translateY(1px); }
+
+  /* ===== 📖 첫 유저 온보딩 튜토리얼 (플레이를 막지 않는 가벼운 가이드) ===== */
+  .tutorial-overlay {
+    position: absolute; inset: 0; z-index: 7; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .tutorial-overlay.hidden { display: none; }
+  .tut-bubble {
+    position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    width: max-content; max-width: calc(100% - 18px);
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 12px 8px 9px; border-radius: 14px;
+    background: rgba(22, 14, 8, 0.93); color: #fff7e0;
+    border: 1.5px solid rgba(255, 212, 59, 0.85);
+    box-shadow: 0 0 0 4px rgba(255, 212, 59, 0.16), 0 10px 24px rgba(0, 0, 0, 0.5);
+    font-size: 12.5px; font-weight: 800; letter-spacing: -0.25px; line-height: 1.35;
+    white-space: normal; text-align: left;
+    animation: tutBubbleIn .28s ease both;
+  }
+  .tut-bubble .tut-step-num {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(180deg, #ffe08a, #f5a623); color: #2a1504;
+    font-size: 11px; font-weight: 900; box-shadow: 0 1px 0 rgba(0,0,0,.4);
+  }
+  .tut-bubble .tut-dots { display: inline-flex; gap: 3px; margin-left: 2px; flex: none; }
+  .tut-bubble .tut-dots i { width: 5px; height: 5px; border-radius: 50%; background: #6b5745; display: block; }
+  .tut-bubble .tut-dots i.on { background: #ffd43b; box-shadow: 0 0 6px rgba(255,212,59,.8); }
+  @keyframes tutBubbleIn {
+    from { opacity: 0; transform: translate(-50%, -8px) scale(.94); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  .tut-pointer {
+    position: absolute; font-size: 30px; line-height: 1;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,.5));
+  }
+  .tut-pointer.step1 { left: 50%; bottom: 12px; margin-left: -15px; animation: tutSway 1.1s ease-in-out infinite; }
+  .tut-pointer.step2 { left: 50%; bottom: 8px; margin-left: -15px; animation: tutDown 0.9s ease-in-out infinite; }
+  .tut-pointer.step3 { left: 50%; top: 58%; margin-left: -15px; animation: tutPulse 0.8s ease-in-out infinite; }
+  @keyframes tutSway {
+    0%, 100% { transform: translateX(-26px) rotate(-10deg); }
+    50% { transform: translateX(26px) rotate(10deg); }
+  }
+  @keyframes tutDown {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(9px) scale(1.12); }
+  }
+  @keyframes tutPulse {
+    0%, 100% { transform: scale(1); opacity: .95; }
+    50% { transform: scale(1.18); opacity: .65; }
+  }
+
+  /* ===== 🎯 일일 미션 · 업적 모달 ===== */
+  .mission-panel { max-width: 430px; }
+  .ms-section-title {
+    display: flex; align-items: baseline; gap: 6px;
+    font-size: 13px; font-weight: 900; color: #ffe8a3; margin: 4px 2px 7px;
+  }
+  .ms-section-title small { font-size: 10px; font-weight: 700; color: #a8957f; }
+  .ms-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 9px; margin-bottom: 6px; border-radius: 12px;
+    background: #2c2119; border: 1px solid #3d2c20;
+  }
+  .ms-row.done { border-color: rgba(255, 212, 59, 0.55); background: linear-gradient(180deg, #3a2b1d, #2b2018); }
+  .ms-row.claimed { opacity: .68; }
+  .ms-ico {
+    flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+    font-size: 17px; background: radial-gradient(circle at 35% 25%, #4a3727, #201710);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.5);
+  }
+  .ms-main { flex: 1; min-width: 0; }
+  .ms-title { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; color: #fff7e0; }
+  .ms-reward {
+    font-size: 10px; font-weight: 900; color: #2a1504; padding: 1px 6px; border-radius: 6px;
+    background: linear-gradient(180deg, #ffe08a, #f5a623); white-space: nowrap;
+  }
+  .ms-desc { font-size: 10.5px; color: #b8a593; margin-top: 1px; line-height: 1.35; }
+  .ms-progress {
+    position: relative; height: 13px; margin-top: 4px; border-radius: 999px;
+    background: #17100b; border: 1px solid #4a372a; overflow: hidden;
+  }
+  .ms-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f08c00, #ffd43b 70%, #fff3b0); transition: width .35s ease; }
+  .ms-count {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 9px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.85);
+  }
+  .ms-btn {
+    flex: none; min-width: 62px; padding: 8px 6px; border-radius: 9px; border: none;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; line-height: 1.2;
+    background: #3d2e24; color: #8a7a6e; cursor: default;
+  }
+  .ms-row.done .ms-btn {
+    background: linear-gradient(180deg, #ffe08a, #f5a623); color: #2a1504; cursor: pointer;
+    box-shadow: 0 3px 0 #9c5700;
+  }
+  .ms-row.done .ms-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c5700; }
+  .ms-row.done.claimed .ms-btn { background: #3d2e24; color: #a8e6a1; box-shadow: none; }
+  .hint b.t-hard { color: #c9b8a2; }
+  .hint b.t-one { color: #8ecae6; }
 
   /* 우정 선물 연출 */
   .lobby-gift {
@@ -1361,6 +1481,7 @@
       </button>
       <button class="lobby-start-btn" id="lobbyStartBtn" type="button">게임시작</button>
       <div class="lobby-icon-row">
+        <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적"><span class="lib-ico" aria-hidden="true">🎯</span><span class="lib-label">미션·업적</span><span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span></button>
         <button class="lobby-icon-btn" id="lobbyStageBtn" type="button"><span class="lib-ico" aria-hidden="true">🗺️</span><span class="lib-label">스테이지</span></button>
         <button class="lobby-icon-btn" id="lobbyRankBtn" type="button"><span class="lib-ico" aria-hidden="true">🏆</span><span class="lib-label">상세 랭킹</span></button>
         <button class="lobby-icon-btn" id="lobbySoundBtn" type="button" aria-pressed="false"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span><span class="lib-label" id="lobbySoundLabel">사운드</span></button>
@@ -1375,6 +1496,7 @@
     <div class="top-row">
       <h1>황금 두더지 v4</h1>
       <div class="top-right">
+        <button class="help-btn" id="helpBtn" type="button" aria-label="튜토리얼 다시 보기" title="조작 안내 다시 보기">?</button>
         <button class="mute-btn" id="muteBtn" type="button" aria-label="효과음 음소거" aria-pressed="false" title="효과음 켜기/끄기">🔊</button>
         <div class="heart-chip" id="heartChip" title="하트 (10분마다 1개 회복)">♥ <b id="heartMini">5/5</b></div>
         <button class="stage-badge" id="stageLabel" type="button" title="로비로 돌아가기" aria-label="로비로 돌아가기">🏠 튜토리얼 (1/31)</button>
@@ -1396,6 +1518,14 @@
     <canvas id="game" width="360" height="440"></canvas>
     <div class="chase-frame" id="chaseFrame"></div>
     <div class="chase-banner" id="chaseBanner">⚠️ 30초! 추격 시작!</div>
+    <div class="tutorial-overlay hidden" id="tutorialOverlay" aria-live="polite">
+      <div class="tut-bubble" id="tutorialBubble">
+        <span class="tut-step-num" id="tutorialStepNum">1</span>
+        <span id="tutorialText">👆 화면을 좌우로 드래그해서 이동하세요</span>
+        <span class="tut-dots" id="tutorialDots"><i class="on"></i><i></i><i></i></span>
+      </div>
+      <div class="tut-pointer step1" id="tutorialPointer" aria-hidden="true">👆</div>
+    </div>
     <div class="overlay hidden" id="overlay">
       <div class="ov-stars" id="ovStars"></div>
       <h2 id="ovTitle">황금 두더지 v4</h2>
@@ -1421,7 +1551,7 @@
     <div class="hint">
       <div class="hint-line"><span class="hint-tag">이동</span><span>화면 어디나 드래그·A/D · 사다리에서만 ↑↓</span></div>
       <div class="hint-line"><span class="hint-tag">파기</span><span>아래 3버튼 / Z X C · ↓ 파면 아래층으로 낙하</span></div>
-      <div class="hint-line hint-extra"><span class="hint-tag tag-rule">규칙</span><span><b class="t-dirt">갈색 흙</b>=팔 수 있음 · <b class="t-rock">회색 암반</b>=못 팜 · 빠진 적 밟고 통과 · 탈출 <span style="white-space:nowrap">🐱3.8</span>·<span style="white-space:nowrap">🦡2.4</span>·<span style="white-space:nowrap">🦊1.5</span>초 · 여우 6칸 시야 · 30초 추격 · 3개→🐛/🐌</span></div>
+      <div class="hint-line hint-extra"><span class="hint-tag tag-rule">규칙</span><span><b class="t-dirt">갈색 흙</b>=파기 · <b class="t-rock">회색 암반</b>=못 팜 · <b class="t-hard">금 간 돌흙</b>=2번 파기 · <b class="t-one">→← 발판</b>=한 방향 · 빠진 적 밟고 통과 · 여우 6칸 시야 · 30초 추격 · 3개→🐛/🐌</span></div>
     </div>
     <div class="dig-row" id="digRow">
       <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)">
@@ -1561,6 +1691,17 @@
   </div>
 </div>
 
+<div class="modal hidden" id="missionModal" role="dialog" aria-modal="true" aria-labelledby="missionTitle">
+  <div class="modal-panel mission-panel">
+    <div class="modal-head">
+      <h2 id="missionTitle">🎯 미션 · 업적</h2>
+      <button class="modal-close" id="missionCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub" id="missionSub">🎁 보상은 여기서 수령 · 하트가 가득 차면 +200점으로 대체</p>
+    <div class="modal-body" id="missionBody"></div>
+  </div>
+</div>
+
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -1599,6 +1740,11 @@
   const STORAGE_KEY = 'goldenMole.profile.v4';
   const SOUND_KEY = 'goldenMole.sound.v1';   // 효과음 음소거 상태 저장 키
   const TEST_KEY = 'goldenMole.testmode.v1'; // 개발자 테스트 모드(31판 전체 해금) 저장 키
+  const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
+  // ===== 🧩 신규 타일 =====
+  const TILE_HARD = 7;    // 단단한 흙(금 간 돌흙) — 1번 파면 금이 가고 2번째에 구덩이로 뚫린다
+  const TILE_ONE_L = 8;   // ← 일방통행 발판 — 왼쪽으로만 들어가고 나갈 수 있다
+  const TILE_ONE_R = 9;   // → 일방통행 발판 — 오른쪽으로만 들어가고 나갈 수 있다
   const SHARE_URL = 'https://ryanlee1973-mole.github.io/New-repository/';
   const WD = ['월', '화', '수', '목', '금', '토', '일'];
 
@@ -1668,6 +1814,8 @@
   const lobbySoundIco = document.getElementById('lobbySoundIco');
   const lobbySoundLabel = document.getElementById('lobbySoundLabel');
   const lobbyTitleBtn = document.getElementById('lobbyTitleBtn');
+  const lobbyMissionBtn = document.getElementById('lobbyMissionBtn');
+  const lobbyMissionDot = document.getElementById('lobbyMissionDot');
   const lobbyGift = document.getElementById('lobbyGift');
   const lobbyGiftTxt = document.getElementById('lobbyGiftTxt');
   const vsModal = document.getElementById('vsModal');
@@ -1703,6 +1851,13 @@
   const devHeartBtn = document.getElementById('devHeartBtn');
   const toastEl = document.getElementById('toast');
   const muteBtn = document.getElementById('muteBtn');
+  const helpBtn = document.getElementById('helpBtn');
+  const tutorialOverlay = document.getElementById('tutorialOverlay');
+  const tutorialBubble = document.getElementById('tutorialBubble');
+  const tutorialStepNum = document.getElementById('tutorialStepNum');
+  const tutorialText = document.getElementById('tutorialText');
+  const tutorialDots = document.getElementById('tutorialDots');
+  const tutorialPointer = document.getElementById('tutorialPointer');
 
   // ===== 상용화 UI 요소 =====
   const adModal = document.getElementById('adModal');
@@ -1723,6 +1878,10 @@
   const nickSaveBtn = document.getElementById('nickSaveBtn');
   const nickCloseBtn = document.getElementById('nickCloseBtn');
   const vsMeName = document.getElementById('vsMeName');
+  const missionModal = document.getElementById('missionModal');
+  const missionCloseBtn = document.getElementById('missionCloseBtn');
+  const missionSub = document.getElementById('missionSub');
+  const missionBody = document.getElementById('missionBody');
 
   // ===== 효과음 합성 (Web Audio API · 외부 파일 없음) + 진동 =====
   // ① 땅 파기 ② 황금 획득(콤보 시 피치 상승) ③ 적 함정 빠짐 ④ 보너스 ⑤ 30초 추격 경고 ⑥ 클리어 팡파르 ⑦ 피격/실패
@@ -1826,6 +1985,13 @@
             noise(0.075, { freq: 1150 * k, to: 420, vol: 0.20 });
             noise(0.055, { freq: 2300 * k, to: 900, vol: 0.10, delay: 0.012 });
             tone(210 * k, 0.05, { type: 'square', to: 120 * k, vol: 0.045, delay: 0.005 });
+            break;
+          }
+          case 'crack': {      // 🪨 단단한 흙에 금이 갈 때: 돌이 '까딱' 갈라지는 마른 크랙음
+            noise(0.05, { freq: 3200, to: 1400, vol: 0.16 });
+            noise(0.08, { freq: 900, to: 300, vol: 0.14, delay: 0.015 });
+            tone(260, 0.055, { type: 'triangle', to: 150, vol: 0.10 });
+            tone(520, 0.04, { type: 'square', to: 330, vol: 0.045, delay: 0.01 });
             break;
           }
           case 'fill':         // 🦡 오소리가 구덩이 메움(기존 이름 호환) → seal 과 같은 묵직한 흙 덮기
@@ -2537,6 +2703,25 @@
     [[2, 0], [1, 2], [7, 4], [2, 6]]
   ];
 
+  // ===== 🧩 스테이지별 지형 개성 (신규 타일 7·8·9) =====
+  // 기본 패턴 위에 특정 칸만 덮어쓴다: [x, y, 타일]
+  //   7 = 단단한 흙(금 간 돌흙) — 1번 파면 금이 가고, 2번째에 구덩이로 뚫린다
+  //   8 = ← 일방통행 발판 · 9 = → 일방통행 발판 — 지정 방향으로만 들어가고 나갈 수 있다
+  const STAGE_MAP_OVERRIDES = {
+    '중급 5':  [[7, 1, 7], [4, 3, 7], [2, 5, 7]],
+    '중급 10': [[7, 1, 7], [1, 3, 7], [1, 5, 7]],
+    '고급 3':  [[2, 1, 7], [6, 3, 7], [3, 5, 7]],
+    '고급 5':  [[4, 1, 7], [7, 3, 7], [2, 5, 7]],
+    '고급 6':  [[2, 1, 7], [1, 5, 7], [7, 5, 7]],
+    '마스터 2': [[1, 1, 7], [6, 3, 7], [6, 5, 7]],
+    '중급 6':  [[6, 0, 9], [5, 4, 9]],
+    '중급 8':  [[3, 0, 8], [5, 4, 8]],
+    '고급 1':  [[5, 0, 8], [3, 4, 9]],
+    '고급 4':  [[5, 0, 9], [6, 2, 8]],
+    '마스터 1': [[5, 0, 9], [5, 2, 8]],
+    '마스터 3': [[2, 0, 8], [7, 2, 9]]
+  };
+
   // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층(y6) 두 곳 — 황금이 없는 열
   // (1층도 위층처럼 1칸 높이 통로 y6을 y7 암반 바닥 위에서 걸어 다닌다)
   const ENEMY_SLOTS = {
@@ -2648,6 +2833,18 @@
       };
     });
 
+    // 6. 🧩 스테이지별 지형 개성 — 단단한 흙(7) · 일방통행 발판(8·9)을 전략적 위치에 덮어쓴다
+    for (const st of list) {
+      const ov = STAGE_MAP_OVERRIDES[st.name];
+      if (!ov || !ov.length) continue;
+      const rows = st.map.map(r => r.split(''));
+      for (const [x, y, v] of ov) {
+        if (y >= 0 && y < ROWS && x >= 0 && x < COLS) rows[y][x] = String(v);
+      }
+      st.map = rows.map(r => r.join(''));
+      st.gimmick = true;
+    }
+
     return list;
   }
 
@@ -2729,7 +2926,11 @@
       nickname: '나',                // 랭킹 표시 닉네임
       unlockedStage: 0,              // 순차 해금: 열린 가장 높은 스테이지 인덱스 (0 = 튜토리얼)
       totalClears: 0,                // 누적 클리어 횟수 (3회마다 전면 광고 호출)
-      friendship: { gauge: 0, dayKey: '', sent: [] }   // 우정점수 게이지 · 하루 1회 보낸 라이벌 기록
+      friendship: { gauge: 0, dayKey: '', sent: [] },  // 우정점수 게이지 · 하루 1회 보낸 라이벌 기록
+      // ===== 🎯 일일 미션 · 🏆 누적 업적 =====
+      stats: { digs: 0, traps: 0, buriedGold: 0 },    // 누적 파기·함정·매장 황금 발굴 횟수 (업적용)
+      daily: { dayKey: '', progress: { play: 0, dig: 0, trap: 0 }, claimed: { play: false, dig: false, trap: false } },
+      achievements: {}               // { [id]: { unlocked: true, claimed: false, at: ts } }
     };
   }
   function normalizeProfile(raw) {
@@ -2779,6 +2980,27 @@
       dayKey: typeof f.dayKey === 'string' ? f.dayKey : '',
       sent: Array.isArray(f.sent) ? f.sent.filter(n => Number.isInteger(n) && n >= 0 && n < RIVALS.length) : []
     };
+    // 일일 미션·누적 업적 (기존 v4 저장 데이터에도 기본값을 채워 호환)
+    const rs = (raw.stats && typeof raw.stats === 'object') ? raw.stats : {};
+    p.stats = {
+      digs: clampInt(rs.digs, 0, 999999, 0),
+      traps: clampInt(rs.traps, 0, 999999, 0),
+      buriedGold: clampInt(rs.buriedGold, 0, 999999, 0)
+    };
+    const rd = (raw.daily && typeof raw.daily === 'object') ? raw.daily : {};
+    p.daily = {
+      dayKey: typeof rd.dayKey === 'string' ? rd.dayKey : '',
+      progress: Object.assign({ play: 0, dig: 0, trap: 0 }, (rd.progress && typeof rd.progress === 'object') ? rd.progress : {}),
+      claimed: Object.assign({ play: false, dig: false, trap: false }, (rd.claimed && typeof rd.claimed === 'object') ? rd.claimed : {})
+    };
+    const ra = (raw.achievements && typeof raw.achievements === 'object') ? raw.achievements : {};
+    p.achievements = {};
+    for (const k of Object.keys(ra)) {
+      const a = ra[k];
+      if (a && typeof a === 'object' && a.unlocked) {
+        p.achievements[k] = { unlocked: true, claimed: !!a.claimed, at: Number(a.at) || 0 };
+      }
+    }
     p.version = 4;
     return p;
   }
@@ -2866,6 +3088,7 @@
     const wk = ensureWeekly();
     wk.score += Math.max(0, finalScore || 0);
     wk.best = Math.max(wk.best || 0, finalScore || 0);
+    checkAchievements();   // 🏆 첫 3별 클리어 등 (별·기록 갱신 직후 판정)
     await persist();
     pushRankingScore();   // RANKING_CONFIG 설정 시에만 주간 랭킹 서버로 동기화
   }
@@ -2999,6 +3222,193 @@
     f.gauge = clampInt(f.gauge, 0, 100, 0);
     return f;
   }
+
+  // ===== 🎯 일일 미션 (매일 자정 날짜 키 기준 초기화) · 🏆 누적 업적 (영구 저장) =====
+  const DAILY_MISSIONS = [
+    { id: 'play', icon: '🎮', title: '오늘 1판 플레이하기', desc: '스테이지에 도전하면 완료!', goal: 1, reward: { type: 'score', amount: 200 }, rewardText: '+200점' },
+    { id: 'dig',  icon: '⛏️', title: '땅 10칸 파기', desc: '오늘 흙을 10칸 파면 완료!', goal: 10, reward: { type: 'score', amount: 300 }, rewardText: '+300점' },
+    { id: 'trap', icon: '🕳️', title: '방해꾼 함정에 3번 빠뜨리기', desc: '구덩이에 방해꾼을 3번 빠뜨리면 완료!', goal: 3, reward: { type: 'heart', amount: 1 }, rewardText: '♥ +1' }
+  ];
+  const ACHIEVEMENTS = [
+    { id: 'firstGold',  icon: '🪙', title: '첫 황금 캐기', desc: '황금 1개 캐기', goal: 1, stat: p => p.totalGold || 0, reward: { type: 'score', amount: 300 }, rewardText: '+300점' },
+    { id: 'trapMaster', icon: '🕳️', title: '함정 설계자', desc: '적을 구덩이에 10회 빠뜨리기', goal: 10, stat: p => (p.stats && p.stats.traps) || 0, reward: { type: 'heart', amount: 1 }, rewardText: '♥ +1' },
+    { id: 'digMaster',  icon: '⛏️', title: '곡괭이 장인', desc: '땅 50칸 파기', goal: 50, stat: p => (p.stats && p.stats.digs) || 0, reward: { type: 'score', amount: 500 }, rewardText: '+500점' },
+    { id: 'buriedGold', icon: '💎', title: '매장 황금 발굴자', desc: '흙 속에 묻힌 황금 1개 발굴', goal: 1, stat: p => (p.stats && p.stats.buriedGold) || 0, reward: { type: 'heart', amount: 1 }, rewardText: '♥ +1' },
+    { id: 'threeStar',  icon: '⭐', title: '첫 3별 클리어', desc: '별 3개로 스테이지 클리어', goal: 1, stat: p => {
+      const st = p.stages || {};
+      for (const k of Object.keys(st)) { if (st[k] && st[k].stars >= 3) return 1; }
+      return 0;
+    }, reward: { type: 'score', amount: 500 }, rewardText: '+500점' }
+  ];
+  function ensureDaily(now = new Date()) {
+    if (!profile.daily || typeof profile.daily !== 'object') profile.daily = {};
+    const d = profile.daily;
+    const key = dayKeyOf(now);
+    if (d.dayKey !== key) {
+      d.dayKey = key;
+      d.progress = { play: 0, dig: 0, trap: 0 };
+      d.claimed = { play: false, dig: false, trap: false };
+    }
+    if (!d.progress || typeof d.progress !== 'object') d.progress = { play: 0, dig: 0, trap: 0 };
+    if (!d.claimed || typeof d.claimed !== 'object') d.claimed = { play: false, dig: false, trap: false };
+    for (const m of DAILY_MISSIONS) {
+      d.progress[m.id] = clampInt(d.progress[m.id], 0, m.goal, 0);
+      d.claimed[m.id] = !!d.claimed[m.id];
+    }
+    return d;
+  }
+  function ensureAchievements() {
+    if (!profile.achievements || typeof profile.achievements !== 'object') profile.achievements = {};
+    if (!profile.stats || typeof profile.stats !== 'object') profile.stats = { digs: 0, traps: 0, buriedGold: 0 };
+    profile.stats.digs = clampInt(profile.stats.digs, 0, 999999, 0);
+    profile.stats.traps = clampInt(profile.stats.traps, 0, 999999, 0);
+    profile.stats.buriedGold = clampInt(profile.stats.buriedGold, 0, 999999, 0);
+    return profile.achievements;
+  }
+  function missionClaimableCount() {
+    const d = ensureDaily();
+    let n = 0;
+    for (const m of DAILY_MISSIONS) if ((d.progress[m.id] || 0) >= m.goal && !d.claimed[m.id]) n += 1;
+    ensureAchievements();
+    for (const a of ACHIEVEMENTS) {
+      const rec = profile.achievements[a.id];
+      if (rec && rec.unlocked && !rec.claimed) n += 1;
+    }
+    return n;
+  }
+  function updateMissionBadge() {
+    if (!lobbyMissionDot) return;
+    const n = missionClaimableCount();
+    lobbyMissionDot.classList.toggle('show', n > 0);
+    if (lobbyMissionBtn) lobbyMissionBtn.setAttribute('aria-label', n > 0 ? `미션·업적 (받을 보상 ${n}개)` : '미션·업적');
+  }
+  function checkAchievements(opts = {}) {
+    ensureAchievements();
+    const silent = !!opts.silent;
+    let changed = false;
+    for (const a of ACHIEVEMENTS) {
+      const rec = profile.achievements[a.id];
+      if (rec && rec.unlocked) continue;
+      const cur = a.stat(profile) || 0;
+      if (cur >= a.goal) {
+        profile.achievements[a.id] = { unlocked: true, claimed: false, at: Date.now() };
+        changed = true;
+        if (!silent) {
+          queueToast(`🏆 업적 달성! ${a.title}`, 2400);
+          SoundFX.play('bonus');
+          vibrate(30);
+        }
+      }
+    }
+    if (changed) {
+      persist();
+      updateMissionBadge();
+      if (!missionModal.classList.contains('hidden')) renderMissionModal();
+    }
+    return changed;
+  }
+  function bumpDaily(id, n = 1) {
+    const d = ensureDaily();
+    const m = DAILY_MISSIONS.find(x => x.id === id);
+    if (!m) return;
+    const before = d.progress[id] || 0;
+    if (before >= m.goal) { updateMissionBadge(); return; }
+    d.progress[id] = Math.min(m.goal, before + n);
+    if (d.progress[id] >= m.goal) {
+      queueToast(`🎯 일일 미션 완료! ${m.title}`, 2300);
+      SoundFX.play('bonus');
+    }
+    persist();
+    updateMissionBadge();
+    if (!missionModal.classList.contains('hidden')) renderMissionModal();
+  }
+  function bumpStat(name, n = 1) {
+    ensureAchievements();
+    profile.stats[name] = clampInt((profile.stats[name] || 0) + n, 0, 999999, 0);
+    checkAchievements();
+  }
+  function grantMissionReward(reward) {
+    refreshHearts();
+    if (reward.type === 'heart') {
+      if (profile.hearts >= MAX_HEARTS) {
+        ensureWeekly().score += 200;
+        return { text: '하트가 가득 차 +200점으로 대체!' };
+      }
+      profile.hearts = Math.min(MAX_HEARTS, profile.hearts + reward.amount);
+      if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+      return { text: `♥ 하트 +${reward.amount}` };
+    }
+    const wk = ensureWeekly();
+    wk.score += reward.amount;
+    wk.best = Math.max(wk.best || 0, wk.score);
+    return { text: `+${reward.amount}점 (주간 점수 반영)` };
+  }
+  function msRowHtml(o, cur, done, claimed, kind) {
+    const pct = Math.min(100, Math.round((cur / o.goal) * 100));
+    const btnLabel = claimed ? '받음 ✓' : done ? '보상 받기' : '진행 중';
+    return `<div class="ms-row${done ? ' done' : ''}${claimed ? ' claimed' : ''}">` +
+      `<span class="ms-ico" aria-hidden="true">${o.icon}</span>` +
+      `<div class="ms-main">` +
+      `<div class="ms-title">${escHtml(o.title)}<span class="ms-reward">${o.rewardText}</span></div>` +
+      `<div class="ms-desc">${escHtml(o.desc)}</div>` +
+      `<div class="ms-progress"><div class="ms-fill" style="width:${pct}%"></div><span class="ms-count">${cur} / ${o.goal}</span></div>` +
+      `</div>` +
+      `<button class="ms-btn" type="button" data-claim="${kind}:${o.id}"${done && !claimed ? '' : ' disabled'}>${btnLabel}</button>` +
+      `</div>`;
+  }
+  function renderMissionModal() {
+    const d = ensureDaily();
+    ensureAchievements();
+    const ach = profile.achievements;
+    let html = `<div class="ms-section-title">📅 오늘의 일일 미션 <small>매일 자정 초기화</small></div>`;
+    for (const m of DAILY_MISSIONS) {
+      const cur = Math.min(m.goal, d.progress[m.id] || 0);
+      html += msRowHtml(m, cur, cur >= m.goal, !!d.claimed[m.id], 'daily');
+    }
+    html += `<div class="ms-section-title" style="margin-top:14px">🏆 누적 업적 <small>영구 저장 · 달성 시 🏆 알림</small></div>`;
+    for (const a of ACHIEVEMENTS) {
+      const rec = ach[a.id];
+      const curRaw = a.stat(profile) || 0;
+      const cur = Math.min(a.goal, curRaw);
+      const unlocked = !!(rec && rec.unlocked) || curRaw >= a.goal;
+      html += msRowHtml(a, cur, unlocked, !!(rec && rec.claimed), 'ach');
+    }
+    missionBody.innerHTML = html;
+  }
+  function claimMissionReward(kind, id) {
+    if (kind === 'daily') {
+      const d = ensureDaily();
+      const m = DAILY_MISSIONS.find(x => x.id === id);
+      if (!m || d.claimed[id] || (d.progress[id] || 0) < m.goal) return;
+      d.claimed[id] = true;
+      const res = grantMissionReward(m.reward);
+      persist();
+      SoundFX.play('bonus'); vibrate(20);
+      queueToast(`🎯 미션 보상 수령! ${m.rewardText} → ${res.text}`, 2400);
+    } else {
+      ensureAchievements();
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      const rec = a && profile.achievements[a.id];
+      if (!a || !rec || !rec.unlocked || rec.claimed) return;
+      rec.claimed = true;
+      const res = grantMissionReward(a.reward);
+      persist();
+      SoundFX.play('bonus'); vibrate(20);
+      queueToast(`🏆 업적 보상 수령! ${a.title} → ${res.text}`, 2400);
+    }
+    renderMissionModal();
+    updateMissionBadge();
+    updateHeartUI();
+    if (running) updateHUD();
+    pushRankingScore();
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+  }
+  function openMissionModal() {
+    ensureDaily();
+    ensureAchievements();
+    renderMissionModal();
+    openModal(missionModal);
+  }
   function clearedStageCount() {
     let n = 0;
     for (let i = 0; i < STAGES.length; i++) {
@@ -3086,6 +3496,8 @@
   function updateLobbyLive() {
     if (lobbyScreen.classList.contains('hidden')) return;
     refreshHearts();
+    ensureDaily();
+    updateMissionBadge();
     const h = profile.hearts;
     const spans = lobbyHeartRow.children;
     for (let i = 0; i < spans.length; i++) {
@@ -3102,6 +3514,8 @@
     refreshHearts();
     ensureWeekly();
     ensureFriendship();
+    ensureDaily();
+    ensureAchievements();
     const cleared = clearedStageCount();
     const pct = Math.round((cleared / STAGES.length) * 100);
     lobbyGold.textContent = fmt(profile.totalGold || 0);
@@ -3115,6 +3529,7 @@
     renderLobbyFriendBar();
     applyMuteUI();
     updateLobbyLive();
+    updateMissionBadge();
   }
 
   // ♥ 하트 보내기 — 라이벌당 하루 1회, 우정점수 +25. 100을 채우면 선물!
@@ -3190,6 +3605,7 @@
   function goLobby() {
     running = false;
     finishing = false;
+    endTutorial(false);
     touchStart = null;
     pointerStart = null;
     dragDir = { x: 0, y: 0 };
@@ -3204,6 +3620,61 @@
   }
   async function startGameFromLobby() {
     return attemptStart(challengeStageIdx());
+  }
+
+  // ===== 📖 첫 유저 10초 온보딩 튜토리얼 (3단계 · 플레이를 막지 않는 가벼운 말풍선 가이드) =====
+  //   1단계: 좌우 드래그로 이동하면 자동으로 다음 단계
+  //   2단계: 아래 버튼으로 한 번 파면 자동으로 다음 단계
+  //   3단계: 잠시 보여 주고 자동으로 사라지며 "본 적 있음"을 localStorage 에 저장
+  const TUTORIAL_STEPS = [
+    { ico: '👆', text: '화면을 좌우로 드래그해서 이동하세요', pointer: '👆', cls: 'step1' },
+    { ico: '⛏️', text: '아래 버튼으로 땅을 파서 내려가세요', pointer: '👇', cls: 'step2' },
+    { ico: '🪙', text: '황금 5개를 모두 모으면 클리어!', pointer: '🪙', cls: 'step3' }
+  ];
+  let tutorial = { active: false, step: 0, timer: 0 };
+  function tutorialSeen() { try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (err) { return false; } }
+  function markTutorialSeen() { try { localStorage.setItem(TUTORIAL_KEY, '1'); } catch (err) { /* 무시 */ } }
+  function renderTutorialStep() {
+    if (!tutorial.active) { tutorialOverlay.classList.add('hidden'); return; }
+    const s = TUTORIAL_STEPS[tutorial.step];
+    if (!s) { endTutorial(true); return; }
+    tutorialStepNum.textContent = String(tutorial.step + 1);
+    tutorialText.textContent = `${s.ico} ${s.text}`;
+    tutorialPointer.textContent = s.pointer;
+    tutorialPointer.className = `tut-pointer ${s.cls}`;
+    tutorialDots.innerHTML = TUTORIAL_STEPS.map((_, i) => `<i${i <= tutorial.step ? ' class="on"' : ''}></i>`).join('');
+    tutorialOverlay.classList.remove('hidden');
+    tutorialBubble.style.animation = 'none';
+    void tutorialBubble.offsetWidth;
+    tutorialBubble.style.animation = '';
+  }
+  function startTutorial(force) {
+    if (!running) return;
+    if (stageIdx !== 0 && !force) return;
+    if (!force && tutorialSeen()) return;
+    tutorial.active = true;
+    tutorial.step = 0;
+    tutorial.timer = 0;
+    renderTutorialStep();
+  }
+  function endTutorial(seen) {
+    tutorial.active = false;
+    tutorial.step = 0;
+    tutorial.timer = 0;
+    if (tutorialOverlay) tutorialOverlay.classList.add('hidden');
+    if (seen) markTutorialSeen();
+  }
+  function advanceTutorial(step) {
+    if (!tutorial.active || tutorial.step !== step) return;
+    if (step === 0) {
+      tutorial.step = 1;
+      tutorial.timer = 0;
+      renderTutorialStep();
+    } else if (step === 1) {
+      tutorial.step = 2;
+      tutorial.timer = 2.6;   // 3단계는 잠시 보여 주고 자동으로 사라진다
+      renderTutorialStep();
+    }
   }
 
   // ===== 게임 상태 =====
@@ -3223,6 +3694,9 @@
   let digAnimOx = 0;      // 파기 시작 시 두더지 중심 x(px) — 궤적의 시작점
   let digAnimOy = 0;      // 파기 시작 시 두더지 중심 y(px)
   let digAnimHit = false; // 이번 스윙의 타격 연출이 이미 터졌는지
+  let digImpactKind = 'normal'; // 이번 스윙 타격 연출 종류: normal · buried · hardCrack · hardBreak
+  let hardCracked = new Set();  // 금이 간 단단한 흙(7) 칸 "x,y" 집합 (한 번 더 파면 뚫린다)
+  let oneWayMsgCd = 0;          // 일방통행 발판 역방향 차단 안내 문구 스로틀(초)
   let score = 0;
   let collected = 0;
   let timeLeft = TOTAL_TIME;
@@ -3323,6 +3797,20 @@
     toastEl.classList.remove('hidden');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.add('hidden'), ms);
+  }
+  // 순서대로 보여 주는 토스트 큐 (업적 달성·미션 완료 알림이 서로 덮어쓰지 않게)
+  const toastQueue = [];
+  let toastQueueBusy = false;
+  function queueToast(text, ms = 1900) {
+    toastQueue.push({ text, ms });
+    if (!toastQueueBusy) drainToastQueue();
+  }
+  function drainToastQueue() {
+    const item = toastQueue.shift();
+    if (!item) { toastQueueBusy = false; return; }
+    toastQueueBusy = true;
+    showToast(item.text, item.ms);
+    setTimeout(drainToastQueue, item.ms + 150);
   }
 
   // ===== 타격감(Game Feel) 헬퍼 =====
@@ -3432,18 +3920,54 @@
     }
     pushParticle({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -8, g: 0, life: 0.42, maxLife: 0.42, r: TILE * 0.36, color: opts.dustColor || 'rgba(214,170,120,1)' });
   }
+  // 🪨 단단한 흙(7)을 칠 때 튀는 돌 파편 — 무겁고 모난 회색 돌조각
+  function spawnStoneChips(gx, gy, opts = {}) {
+    const cx = gx * TILE + TILE / 2;
+    const cy = gy * TILE + TILE / 2;
+    const colors = ['#b7afa3', '#9a9288', '#7d766d', '#d0c4b3', '#6b655c'];
+    const n = opts.count == null ? 14 : opts.count;
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 50 + Math.random() * 150;
+      pushParticle({
+        kind: 'dirt',
+        x: cx + (Math.random() - 0.5) * 18, y: cy + (Math.random() - 0.5) * 12,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 95, g: 520,
+        life: 0.36 + Math.random() * 0.34, maxLife: 0.7,
+        size: 3 + Math.random() * 4, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 16,
+        color: colors[i % colors.length]
+      });
+    }
+  }
   // 곡괭이가 내려치는 순간의 타격 연출: 흙 파편 + 노란 스파크 + 스윙 궤적 호 (+ 가벼운 화면 흔들림)
   function spawnDigImpact(tx, ty) {
     const goldHit = buriedImpactTile && buriedImpactTile.x === tx && buriedImpactTile.y === ty;
+    const kind = digImpactKind;
     if (goldHit) {
       buriedImpactTile = null;
+      digImpactKind = 'normal';
       // 매장 황금을 캐낸 직후의 곡괭이 타격 — 흙 파편에 금가루가 섞이고 금빛 스파크가 터진다 (묵직한 흔들림은 발굴 순간에 이미 터뜨림)
       spawnDirt(tx, ty, { rockColor: 'rgba(255, 224, 120, 0.95)' });
       spawnSparks(tx, ty, '#ffe066', 10);
       spawnSparks(tx, ty, '#ffd43b', 6);
       spawnParticles(tx, ty, '#fff3bf', 6);
       addRing(tx * TILE + TILE / 2, ty * TILE + TILE / 2, { dur: 0.34, r0: 6, r1: 40, color: 'rgba(255, 224, 102, 0.9)', width: 3, rays: 8 });
+    } else if (kind === 'hardCrack') {
+      // 🪨 단단한 흙 1번째 타격 — 돌 파편이 튀고 돌가루가 흩날린다 (구멍은 아직 안 열림)
+      digImpactKind = 'normal';
+      spawnStoneChips(tx, ty, { count: 16 });
+      spawnParticles(tx, ty, '#d9cfc0', 8);
+      addRing(tx * TILE + TILE / 2, ty * TILE + TILE / 2, { dur: 0.26, r0: 4, r1: 28, color: 'rgba(226, 214, 196, 0.85)', width: 2.5 });
+      addShake(2.8, 0.08);
+    } else if (kind === 'hardBreak') {
+      // 🪨 단단한 흙 2번째 타격 — 돌이 쩍 갈라져 구덩이가 열리는 순간
+      digImpactKind = 'normal';
+      spawnStoneChips(tx, ty, { count: 20 });
+      spawnDirt(tx, ty, { count: 12, rockColor: 'rgba(210, 200, 186, 0.95)' });
+      spawnSparks(tx, ty, '#ffe066', 5);
+      addShake(3.4, 0.1);
     } else {
+      digImpactKind = 'normal';
       spawnDirt(tx, ty);
       spawnParticles(tx, ty, '#c08552', 4);
       spawnSparks(tx, ty, '#ffe066', 5);
@@ -3525,7 +4049,9 @@
       walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
     }));
     player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '', stompBounce: 0 };
-    digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0;
+    digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0; digImpactKind = 'normal';
+    hardCracked = new Set();
+    oneWayMsgCd = 0;
     digSlashes = [];
     fxRings = [];
     shakeT = 0; shakeDur = 0; shakeMag = 0; hitstopT = 0; flashT = 0; flashDur = 0; flashAlpha = 0; buriedImpactTile = null;
@@ -3550,12 +4076,14 @@
     chaseBanner.classList.remove('show', 'fox');
     chaseBanner.textContent = CHASE_BANNER_TEXT;
     clearTimeout(chaseBannerTimer);
+    endTutorial(false);
     updateHUD();
   }
 
   function isSolid(x, y) {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
-    return grid[y][x] === 1 || grid[y][x] === 2 || grid[y][x] === 6;
+    const t = grid[y][x];
+    return t === 1 || t === 2 || t === 6 || t === TILE_HARD;
   }
 
   // 사다리(4) — 이 칸에서만 위·아래로 오르내릴 수 있다
@@ -3566,6 +4094,39 @@
   // 파놓은 구덩이(3)인가 — 빠진 방해꾼의 머리는 밟고 지나갈 수 있고, 빈 구덩이 위로는 중력으로 떨어진다
   function isPit(x, y) {
     return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] === 3;
+  }
+
+  // 🧩 일방통행 발판(8=← 전용 · 9=→ 전용): (x,y)에서 수평 방향 dx 로 움직이는 것을 막는가
+  //   · 발판 위에 있을 때: 화살표 반대 방향으로 나갈 수 없다
+  //   · 발판으로 들어갈 때: 화살표 반대쪽에서 들어올 수 없다
+  function oneWayBlock(x, y, dx) {
+    if (y < 0 || y >= ROWS) return false;
+    if (x >= 0 && x < COLS) {
+      const from = grid[y][x];
+      if (from === TILE_ONE_L && dx > 0) return true;
+      if (from === TILE_ONE_R && dx < 0) return true;
+    }
+    const nx = x + dx;
+    if (nx >= 0 && nx < COLS) {
+      const to = grid[y][nx];
+      if (to === TILE_ONE_L && dx > 0) return true;
+      if (to === TILE_ONE_R && dx < 0) return true;
+    }
+    return false;
+  }
+  function oneWayBlockedLabel(x, y, dx) {
+    if (y >= 0 && y < ROWS && x >= 0 && x < COLS) {
+      const from = grid[y][x];
+      if (from === TILE_ONE_L && dx > 0) return '← 전용!';
+      if (from === TILE_ONE_R && dx < 0) return '→ 전용!';
+    }
+    const nx = x + dx;
+    if (y >= 0 && y < ROWS && nx >= 0 && nx < COLS) {
+      const to = grid[y][nx];
+      if (to === TILE_ONE_L && dx > 0) return '← 전용!';
+      if (to === TILE_ONE_R && dx < 0) return '→ 전용!';
+    }
+    return '';
   }
 
   // 구덩이에 빠져 있는 방해꾼의 머리가 있는가 — 두더지·방해꾼이 밟고 설 수 있는 발판
@@ -3603,8 +4164,12 @@
       addFloater(tx, ty - 0.35, '단단한 암반!', '#b8a593', 0.8, 11);
       return;
     }
-    if (grid[ty][tx] !== 1 && grid[ty][tx] !== 6) return;
-    const buriedHere = grid[ty][tx] === 6;   // 흙 속에 묻힌 황금 칸인가
+    const tile = grid[ty][tx];
+    if (tile !== 1 && tile !== 6 && tile !== TILE_HARD) return;
+    const buriedHere = tile === 6;          // 흙 속에 묻힌 황금 칸인가
+    const hardHere = tile === TILE_HARD;    // 🪨 단단한 흙(2번 파기) 칸인가
+    const hardKey = `${tx},${ty}`;
+    const hardFirstHit = hardHere && !hardCracked.has(hardKey);
     // 직전 스윙의 타격 연출이 아직 안 터졌으면 먼저 터뜨리고, 새 스윙(들어올림 → 내려치기)을 시작한다
     if (digAnimTimer > 0 && !digAnimHit) spawnDigImpact(digAnimTx, digAnimTy);
     digAnimTimer = DIG_ANIM_TIME;
@@ -3613,11 +4178,27 @@
     digAnimOx = player.x * TILE + TILE / 2;
     digAnimOy = player.y * TILE + TILE / 2;
     digAnimHit = false;
+    digImpactKind = hardFirstHit ? 'hardCrack' : (hardHere ? 'hardBreak' : (buriedHere ? 'buried' : 'normal'));
+    // 🎯 미션·🏆 업적: 삽질 1회 (단단한 흙은 금 감기·뚫기 모두 1회로 센다)
+    bumpDaily('dig', 1);
+    advanceTutorial(1);
+    if (hardFirstHit) {
+      // 🪨 단단한 흙 1번째 파기: 금이 쫙 가고 돌 파편이 튀지만 구멍은 아직 열리지 않는다
+      hardCracked.add(hardKey);
+      score += 5;
+      SoundFX.play('crack');
+      vibrate(12);
+      bumpStat('digs', 1);
+      updateHUD();
+      return;
+    }
     grid[ty][tx] = 3;
     holes.push({ x: tx, y: ty, timer: HOLE_LIFE });
+    if (hardHere) hardCracked.delete(hardKey);
     // 🪙 흙 속에 묻힌 황금(6): 흙이 부서지는 순간 묻혀 있던 황금이 드러나 바로 획득된다
     if (buriedHere) {
       buriedImpactTile = { x: tx, y: ty };   // 곡괭이 타격 순간엔 흙 파편에 금가루가 섞여 터진다
+      bumpStat('digs', 1);
       gainGold(tx, ty, true);
       return;
     }
@@ -3625,6 +4206,7 @@
     score += 10;
     SoundFX.play('dig');
     vibrate(12);
+    bumpStat('digs', 1);
     // 발밑을 파서 구덩이를 만들었을 때 그 위 칸에 서 있던 방해꾼은 그대로 빠진다
     for (const e of enemies) {
       if (e.alive && e.trapped <= 0 && e.x === tx && e.y === ty - 1) {
@@ -3663,6 +4245,9 @@
     addHitstop(0.045);            // 짧은 히트스톱
     addFlash(0.22, 0.12, '255, 170, 80');
     vibrate(25);
+    // 🎯 일일 미션(함정 3번) · 🏆 업적(함정 설계자 10회)
+    bumpDaily('trap', 1);
+    bumpStat('traps', 1);
   }
 
   // 구덩이를 흙으로 메운다 (사다리 없이 서 있을 수 있도록 기어 올라오며 메워진다)
@@ -3823,9 +4408,9 @@
   }
 
   // ===== 방해꾼 길찾기 =====
-  // 지나갈 수 있는 칸: 흙(1)·강철(2)이 아닌 칸 (빈 칸 0 · 구덩이 3 · 사다리 4)
+  // 지나갈 수 있는 칸: 흙(1)·강철(2)·단단한 흙(7)이 아닌 칸 (빈 칸 0 · 구덩이 3 · 사다리 4 · 일방통행 발판 8·9)
   function canWalk(x, y) {
-    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] !== 1 && grid[y][x] !== 2 && grid[y][x] !== 6;
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] !== 1 && grid[y][x] !== 2 && grid[y][x] !== 6 && grid[y][x] !== TILE_HARD;
   }
 
   // 방해꾼이 서 있을 수 있는 칸: 사다리 위이거나, 발밑이 흙·강철·사다리 꼭대기(또는 빠진 동료의 머리)인 칸.
@@ -3838,11 +4423,20 @@
     return false;
   }
 
+  // 방해꾼이 수평으로 dx 칸 걸어갈 수 있는가 — 고체·경계 + 일방통행 발판(8·9) 방향 제한
+  function enemyCanStepX(x, y, dx) {
+    const nx = x + dx;
+    if (nx < 0 || nx >= COLS) return false;
+    if (!canWalk(nx, y)) return false;
+    if (oneWayBlock(x, y, dx)) return false;
+    return true;
+  }
+
   // 전반 30초: 자기 층에서 좌우 왕복 순찰 (구덩이 위로 걸어가면 중력으로 빠진다)
   function patrolStep(e) {
-    if (!canWalk(e.x + e.dir, e.y)) {
+    if (!enemyCanStepX(e.x, e.y, e.dir)) {
       e.dir = -e.dir;
-      if (!canWalk(e.x + e.dir, e.y)) return null;
+      if (!enemyCanStepX(e.x, e.y, e.dir)) return null;
     }
     return { x: e.x + e.dir, y: e.y, dir: e.dir };
   }
@@ -3852,9 +4446,9 @@
     const step = bfsFirstStep(e.x, e.y, player.x, player.y);
     if (step) return step;
     const dx = Math.sign(player.x - e.x);
-    if (dx !== 0 && enemyStandable(e.x + dx, e.y)) return { x: e.x + dx, y: e.y, dir: dx };
+    if (dx !== 0 && enemyStandable(e.x + dx, e.y) && !oneWayBlock(e.x, e.y, dx)) return { x: e.x + dx, y: e.y, dir: dx };
     const flip = -e.dir;
-    if (enemyStandable(e.x + flip, e.y)) return { x: e.x + flip, y: e.y, dir: flip };
+    if (enemyStandable(e.x + flip, e.y) && !oneWayBlock(e.x, e.y, flip)) return { x: e.x + flip, y: e.y, dir: flip };
     return null;
   }
 
@@ -3878,12 +4472,12 @@
       if (cur === goal) { found = true; break; }
       const cx = cur % COLS;
       const cy = (cur - cx) / COLS;
-      // 좌우: 서 있을 수 있는 칸으로만
-      if (cx + 1 < COLS && enemyStandable(cx + 1, cy)) {
+      // 좌우: 서 있을 수 있는 칸으로만 + 일방통행 발판 방향 제한
+      if (cx + 1 < COLS && enemyStandable(cx + 1, cy) && !oneWayBlock(cx, cy, 1)) {
         const ni = cy * COLS + (cx + 1);
         if (!seen[ni]) { seen[ni] = 1; prev[ni] = cur; queue[tail++] = ni; }
       }
-      if (cx - 1 >= 0 && enemyStandable(cx - 1, cy)) {
+      if (cx - 1 >= 0 && enemyStandable(cx - 1, cy) && !oneWayBlock(cx, cy, -1)) {
         const ni = cy * COLS + (cx - 1);
         if (!seen[ni]) { seen[ni] = 1; prev[ni] = cur; queue[tail++] = ni; }
       }
@@ -3987,6 +4581,9 @@
       loadStage(idx);
       running = true;
       BGM.setTrack('phase1', { restart: true });   // 스테이지 시작 → 전반 30초 BGM
+      bumpDaily('play', 1);   // 🎯 일일 미션: 오늘 1판 플레이하기
+      // 📖 첫 유저 온보딩 튜토리얼 — 튜토리얼(1스테이지) 첫 진입에만 (한 번 본 유저에겐 다시 안 뜸)
+      if (idx === 0) startTutorial(false); else endTutorial(false);
       if (vsRivalId !== null) {
         const r = RIVALS[vsRivalId];
         if (r) showToast(`⚔️ ${r.name} 도전! 목표 ${fmt(r.score)}점`, 2400);
@@ -4043,6 +4640,7 @@
     if (!running || finishing) return;
     finishing = true;
     running = false;
+    endTutorial(false);   // 결과 화면이 뜨면 온보딩 가이드는 닫는다
     BGM.stop(0.12);   // 클리어·게임오버 — 0.12초 페이드 아웃 후 정지(팡파르·실패 SFX 가 또렷이 들리게)
     if (cleared) {
       SoundFX.play('clear');
@@ -4258,6 +4856,9 @@
       bonusPlan.type = Math.random() < 0.5 ? 'worm' : 'snail';
       spawnBonus(bonusPlan.type);
     }
+    // 🏆 업적: 첫 황금 캐기 · 매장 황금 발굴자
+    if (buried) bumpStat('buriedGold', 1);
+    checkAchievements();
     updateHUD();
     if (collected >= goldTotal) {
       finishStage(true, '');
@@ -4338,9 +4939,10 @@
       spawnParticles(h.x, h.y, '#8c5a32', 3);
     }
 
-    // 플레이어 이동 — 좌우는 자유롭게, 위·아래는 사다리(4) 칸에서만
+    // 플레이어 이동 — 좌우는 자유롭게(일방통행 발판은 지정 방향만), 위·아래는 사다리(4) 칸에서만
     player.moveCd -= dt;
     player.fallCd = Math.max(0, player.fallCd - dt);
+    if (oneWayMsgCd > 0) oneWayMsgCd = Math.max(0, oneWayMsgCd - dt);
     if (player.stompBounce > 0) player.stompBounce = Math.max(0, player.stompBounce - dt);
     let ix = dragDir.x;
     let iy = dragDir.y;
@@ -4355,10 +4957,17 @@
       if (ix !== 0) {
         player.dir = ix;
         const nx = player.x + ix;
-        // 좌우 이동은 고체(흙·강철)만 막는다. 구덩이 위 칸으로 걸어가면 중력으로 떨어진다.
-        if (!isSolid(nx, player.y)) {
+        // 좌우 이동은 고체(흙·강철·단단한 흙)만 막는다. 구덩이 위 칸으로 걸어가면 중력으로 떨어진다.
+        // 🧩 일방통행 발판(8·9): 화살표 방향으로만 들어가고 나갈 수 있다
+        if (!isSolid(nx, player.y) && !oneWayBlock(player.x, player.y, ix)) {
           player.x = nx;
           moved = true;
+        } else if (!isSolid(nx, player.y) && oneWayBlock(player.x, player.y, ix)) {
+          if (oneWayMsgCd <= 0) {
+            oneWayMsgCd = 0.7;
+            const label = oneWayBlockedLabel(player.x, player.y, ix);
+            addFloater(player.x + ix * 0.7, player.y - 0.55, label || '한 방향 전용!', '#a5d8ff', 0.75, 11);
+          }
         }
       } else if (iy < 0) {
         // 위로는 사다리 칸에서만: 지금 칸이 사다리이거나, 바로 위 칸이 사다리일 때만 오른다
@@ -4396,6 +5005,16 @@
     if (walked) player.walkTimer = 0.18;
     player.walking = player.walkTimer > 0;
     player.walkPhase = player.walking ? player.walkPhase + dt / WALK_FRAME_SEC : 0;
+
+    // 📖 온보딩 튜토리얼: 1단계는 실제로 이동하면 자동으로 다음 단계, 3단계는 잠시 후 자동 종료
+    if (tutorial.active) {
+      if (tutorial.step === 0 && walked) {
+        advanceTutorial(0);
+      } else if (tutorial.step === 2 && tutorial.timer > 0) {
+        tutorial.timer -= dt;
+        if (tutorial.timer <= 0) endTutorial(true);
+      }
+    }
 
     // 황금 획득 (노출된 황금)
     for (const g of golds) {
@@ -4732,6 +5351,156 @@
     }
   }
 
+  // ===== 🎨 광산 배경 디테일 (석재 텍스처 · 횃불 · 먼지/광물 반짝임 · 스파클) =====
+  // 각 층(y=0,2,4,6) 벽면에 은은하게 일렁이는 횃불 — 타일 경계에 작게 박아 시인성을 해치지 않는다
+  const TORCHES = [];
+  (function buildTorches() {
+    const cols = [[40, 320], [80, 240, 320], [40, 160, 320], [80, 240, 320]];
+    for (let fl = 0; fl < 4; fl++) {
+      const gy = fl * 2;
+      for (const tx of cols[fl]) TORCHES.push({ x: tx, y: gy * TILE + 5, phase: fl * 1.7 + tx * 0.013 });
+    }
+  })();
+  let caveBg = null;
+  function buildCaveBg() {
+    if (caveBg || typeof document === 'undefined') return caveBg;
+    caveBg = document.createElement('canvas');
+    caveBg.width = canvas.width;
+    caveBg.height = canvas.height;
+    const b = caveBg.getContext('2d');
+    // 어두운 동굴 그라데이션
+    const bgGrad = b.createLinearGradient(0, 0, 0, canvas.height);
+    bgGrad.addColorStop(0, '#171009');
+    bgGrad.addColorStop(0.45, '#120c08');
+    bgGrad.addColorStop(1, '#0c0806');
+    b.fillStyle = bgGrad;
+    b.fillRect(0, 0, canvas.width, canvas.height);
+    // 결정적 난수(항상 같은 석재 결) — 바위 블록 결 + 미세 균열
+    let seed = 20261219;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const px = x * TILE, py = y * TILE;
+        for (let k = 0; k < 3; k++) {
+          const rx = px + rnd() * TILE, ry = py + rnd() * TILE;
+          const rw = 6 + rnd() * 16, rh = 4 + rnd() * 9;
+          b.fillStyle = rnd() < 0.5 ? 'rgba(255, 220, 170, 0.03)' : 'rgba(0, 0, 0, 0.22)';
+          b.beginPath();
+          b.roundRect(rx - rw / 2, ry - rh / 2, rw, rh, 2.5);
+          b.fill();
+        }
+        if (rnd() < 0.5) {
+          b.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+          b.lineWidth = 1;
+          b.beginPath();
+          const sx = px + rnd() * TILE, sy = py + rnd() * TILE;
+          b.moveTo(sx, sy);
+          b.lineTo(sx + (rnd() - 0.5) * 18, sy + (rnd() - 0.5) * 12);
+          b.lineTo(sx + (rnd() - 0.5) * 26, sy + (rnd() - 0.5) * 20);
+          b.stroke();
+        }
+      }
+      // 바닥 지반 아래(y7~y10)는 더 어둡게 깊이감
+      b.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      b.fillRect(0, 7 * TILE, canvas.width, 4 * TILE);
+    }
+    return caveBg;
+  }
+  function drawTorches(now) {
+    for (const t of TORCHES) {
+      const flick = 0.72 + 0.28 * Math.sin(now * 9.5 + t.phase) * Math.sin(now * 3.1 + t.phase * 1.7)
+        + 0.08 * Math.sin(now * 23 + t.phase);
+      const fk = Math.max(0.45, Math.min(1.15, flick));
+      // 빛 번짐 (은은하게)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const r = 30 + 4 * fk;
+      const glow = ctx.createRadialGradient(t.x, t.y + 7, 1, t.x, t.y + 7, r);
+      glow.addColorStop(0, `rgba(255, 168, 64, ${(0.16 * fk).toFixed(3)})`);
+      glow.addColorStop(0.5, `rgba(255, 130, 40, ${(0.07 * fk).toFixed(3)})`);
+      glow.addColorStop(1, 'rgba(255, 120, 30, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(t.x, t.y + 7, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // 벽걸이 받침 + 일렁이는 불꽃
+      ctx.fillStyle = '#4a3422';
+      ctx.fillRect(t.x - 3.5, t.y + 1, 7, 3.5);
+      ctx.fillStyle = '#2b1d12';
+      ctx.fillRect(t.x - 1.5, t.y + 4, 3, 4);
+      const fh = 7 + 3 * fk;
+      const sway = Math.sin(now * 11 + t.phase) * 1.3;
+      ctx.beginPath();
+      ctx.moveTo(t.x, t.y + 4);
+      ctx.quadraticCurveTo(t.x - 4.2, t.y - 1, t.x + sway * 0.6, t.y + 4 - fh);
+      ctx.quadraticCurveTo(t.x + 4.2, t.y - 1, t.x, t.y + 4);
+      ctx.fillStyle = '#ff922b';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(t.x, t.y + 3.5);
+      ctx.quadraticCurveTo(t.x - 2.2, t.y - 0.5, t.x + sway * 0.4, t.y + 3.5 - fh * 0.62);
+      ctx.quadraticCurveTo(t.x + 2.2, t.y - 0.5, t.x, t.y + 3.5);
+      ctx.fillStyle = '#ffe066';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(t.x + sway * 0.2, t.y + 1.5 - fh * 0.25, 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff7d6';
+      ctx.fill();
+    }
+  }
+  const ambientMotes = [];
+  let ambientSpanT = 0;
+  function updateAmbientMotes(dt, now) {
+    // 잔잔히 떨어지는 먼지·광물 반짝임 (게임 파티클과 별개로 항상 은은하게)
+    ambientSpanT -= dt;
+    if (ambientSpanT <= 0) {
+      ambientSpanT = 0.32 + Math.random() * 0.4;
+      if (ambientMotes.length < 16) {
+        const mineral = Math.random() < 0.28;
+        ambientMotes.push({
+          x: Math.random() * canvas.width, y: -4,
+          vy: 9 + Math.random() * 12, vx: (Math.random() - 0.5) * 6,
+          sway: Math.random() * 6.28, life: 4.5 + Math.random() * 4,
+          size: mineral ? 1.6 + Math.random() * 1.2 : 1 + Math.random() * 1.2,
+          mineral
+        });
+      }
+    }
+    for (let i = ambientMotes.length - 1; i >= 0; i--) {
+      const m = ambientMotes[i];
+      m.life -= dt;
+      m.y += m.vy * dt;
+      m.x += m.vx * dt + Math.sin(now * 1.4 + m.sway) * 4 * dt;
+      if (m.life <= 0 || m.y > canvas.height + 4) ambientMotes.splice(i, 1);
+    }
+  }
+  function drawSparkle(x, y, r, alpha, color = '#fff7d6') {
+    if (alpha <= 0.02 || r <= 0.2) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.fillStyle = color;
+    const q = r * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x + q * 0.5, y - q * 0.5, x + r, y);
+    ctx.quadraticCurveTo(x + q * 0.5, y + q * 0.5, x, y + r);
+    ctx.quadraticCurveTo(x - q * 0.5, y + q * 0.5, x - r, y);
+    ctx.quadraticCurveTo(x - q * 0.5, y - q * 0.5, x, y - r);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawSweatDrop(x, y, r, alpha, lean = 1) {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.fillStyle = '#74c0fc';
+    ctx.beginPath();
+    ctx.moveTo(x + lean * r * 0.5, y - r * 1.6);
+    ctx.quadraticCurveTo(x + r * 1.25, y + r * 0.2, x, y + r);
+    ctx.quadraticCurveTo(x - r * 1.25, y + r * 0.2, x + lean * r * 0.5, y - r * 1.6);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.arc(x - r * 0.25, y + r * 0.1, r * 0.28, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   // ===== 그리기 =====
   function draw() {
     const now = performance.now() / 1000;
@@ -4752,6 +5521,12 @@
       ctx.scale(zoom, zoom);
       ctx.translate(-canvas.width / 2, -canvas.height / 2);
     }
+
+    // 🎨 광산 배경 디테일: 어두운 동굴 석재 텍스처 + 층마다 은은하게 일렁이는 횃불
+    const caveBgImg = buildCaveBg();
+    if (caveBgImg) ctx.drawImage(caveBgImg, 0, 0);
+    else { ctx.fillStyle = '#140e09'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    drawTorches(now);
 
     // 추격 모드 붉은 펄스 틴트 (30초 전 여우 조기 추격 중에는 주황빛)
     const foxAlertNow = running && !chaseActive && enemies.some(e => e.alive && e.alert);
@@ -4819,6 +5594,71 @@
           ctx.fillStyle = '#fff3bf';
           ctx.beginPath(); ctx.arc(px + 24, py + 17, 2.2, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(px + 13, py + 22, 1.6, 0, Math.PI * 2); ctx.fill();
+          // ✨ 매장 황금 금맥 반짝임 (두 지점이 번갈아 반짝)
+          const sp6a = (now * 1.0 + x * 0.61 + y * 0.93) % 2.4;
+          if (sp6a < 0.55) {
+            const k6 = Math.sin((sp6a / 0.55) * Math.PI);
+            drawSparkle(px + 30, py + 14, 3.5 + 4.5 * k6, k6, '#fff7d6');
+          } else if (sp6a > 1.15 && sp6a < 1.6) {
+            const k6 = Math.sin(((sp6a - 1.15) / 0.45) * Math.PI);
+            drawSparkle(px + 13, py + 22, 2.6 + 3.2 * k6, k6, '#ffe066');
+          }
+        } else if (t === TILE_HARD) {
+          // 🪨 단단한 흙(7): 1번 파면 금이 쫙 가고(cracked), 2번째에 구덩이로 뚫린다
+          const crackedNow = hardCracked.has(`${x},${y}`);
+          ctx.fillStyle = '#241c14';
+          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          const hardGrad = ctx.createLinearGradient(px, py, px, py + TILE);
+          if (crackedNow) {
+            hardGrad.addColorStop(0, '#8a7a66');
+            hardGrad.addColorStop(0.5, '#6c5d4c');
+            hardGrad.addColorStop(1, '#544738');
+          } else {
+            hardGrad.addColorStop(0, '#7d6c58');
+            hardGrad.addColorStop(0.45, '#655644');
+            hardGrad.addColorStop(1, '#4d4032');
+          }
+          ctx.fillStyle = hardGrad;
+          ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+          ctx.fillStyle = 'rgba(255, 235, 200, 0.22)';
+          ctx.fillRect(px + 3, py + 3, TILE - 6, 5);
+          ctx.fillStyle = 'rgba(190, 178, 160, 0.55)';
+          ctx.beginPath(); ctx.arc(px + 12, py + 22, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 27, py + 14, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(40, 32, 24, 0.45)';
+          ctx.beginPath(); ctx.arc(px + 27, py + 30, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(28, 20, 14, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(px + 2.5, py + 2.5, TILE - 5, TILE - 5);
+          if (crackedNow) {
+            const pulse = 0.72 + 0.28 * Math.sin(now * 6 + x);
+            ctx.save();
+            ctx.globalAlpha = pulse;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#1f1710';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(px + 6, py + 8); ctx.lineTo(px + 14, py + 15); ctx.lineTo(px + 11, py + 22); ctx.lineTo(px + 20, py + 29); ctx.lineTo(px + 18, py + 36);
+            ctx.moveTo(px + 14, py + 15); ctx.lineTo(px + 24, py + 12); ctx.lineTo(px + 33, py + 18);
+            ctx.moveTo(px + 11, py + 22); ctx.lineTo(px + 4, py + 28);
+            ctx.moveTo(px + 20, py + 29); ctx.lineTo(px + 30, py + 30); ctx.lineTo(px + 36, py + 34);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 244, 214, 0.9)';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.strokeStyle = 'rgba(24, 18, 12, 0.65)';
+            ctx.lineWidth = 1.4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(px + 16, py + 18); ctx.lineTo(px + 21, py + 23); ctx.lineTo(px + 19, py + 28);
+            ctx.stroke();
+            // 돌못 두 개 — '두 번 파야 뚫린다'는 느낌의 작은 표시
+            ctx.fillStyle = 'rgba(255, 226, 160, 0.85)';
+            ctx.beginPath(); ctx.arc(px + TILE - 9, py + 9, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(px + TILE - 15, py + 9, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
         } else if (t === 2) {
           // 단단해서 팔 수 없는 암반/강철(2): 차가운 회색 금속판 — 베벨 테두리 + 모서리 리벳 + 대각선 균열
           ctx.fillStyle = '#20262b';
@@ -4896,6 +5736,42 @@
           ctx.beginPath();
           ctx.arc(px + TILE - 13, py + TILE - 16, 1.8, 0, Math.PI * 2);
           ctx.fill();
+        } else if (t === TILE_ONE_L || t === TILE_ONE_R) {
+          // ↔ 일방통행 발판(8=← · 9=→): 화살표가 지정 방향으로 흘러가며 역방향을 막는다
+          const oneDir = t === TILE_ONE_R ? 1 : -1;
+          const padGrad = ctx.createLinearGradient(px, py, px, py + TILE);
+          padGrad.addColorStop(0, '#2c3a46');
+          padGrad.addColorStop(0.5, '#1f2a33');
+          padGrad.addColorStop(1, '#151d24');
+          ctx.fillStyle = padGrad;
+          ctx.beginPath(); ctx.roundRect(px + 3, py + 4, TILE - 6, TILE - 8, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(142, 202, 230, 0.6)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(px + 3, py + 4, TILE - 6, TILE - 8, 7); ctx.stroke();
+          ctx.fillStyle = 'rgba(142, 202, 230, 0.12)';
+          ctx.beginPath(); ctx.roundRect(px + 5, py + 6, TILE - 10, 5, 4); ctx.fill();
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(px + 4, py + 5, TILE - 8, TILE - 10, 6); ctx.clip();
+          const oneShift = (now * 22) % 10;
+          ctx.strokeStyle = 'rgba(255, 212, 59, 0.95)';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let k = -1; k < 3; k++) {
+            const bx = px + TILE / 2 + oneDir * (k * 10 + (oneShift - 10));
+            if (bx < px - 8 || bx > px + TILE + 8) continue;
+            ctx.beginPath();
+            ctx.moveTo(bx - oneDir * 3, py + 12);
+            ctx.lineTo(bx + oneDir * 3, py + TILE / 2);
+            ctx.lineTo(bx - oneDir * 3, py + TILE - 12);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = 'rgba(142, 202, 230, 0.9)';
+          ctx.font = '900 10px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(oneDir > 0 ? '→' : '←', oneDir > 0 ? px + TILE - 8 : px + 8, py + TILE / 2);
         }
         // 사다리 바로 아래 통로 칸(발밑이 바닥인 칸): 사다리가 바닥까지 이어지는 '사다리 발'을 그린다.
         // 이 칸에 서서 위로 드래그/↑만 해도 바로 위 사다리(y-1)를 타고 올라간다는 걸 눈으로 보여 준다.
@@ -4919,6 +5795,23 @@
       }
     }
 
+    // 🎨 광산 먼지·광물 반짝임 (벽면 앞을 천천히 떨어지며 은은하게)
+    for (const m of ambientMotes) {
+      const tw = m.mineral ? (0.45 + 0.55 * Math.abs(Math.sin(now * 2.2 + m.sway))) : 0.55;
+      const ma = Math.min(1, m.life / 1.4) * tw;
+      ctx.save();
+      ctx.globalAlpha = ma * (m.mineral ? 0.8 : 0.42);
+      ctx.fillStyle = m.mineral ? '#ffe8a3' : '#d8c6a8';
+      if (m.mineral) {
+        const s = m.size * 1.8;
+        ctx.fillRect(m.x - s, m.y - 0.5, s * 2, 1);
+        ctx.fillRect(m.x - 0.5, m.y - s, 1, s * 2);
+      } else {
+        ctx.fillRect(m.x, m.y, m.size, m.size);
+      }
+      ctx.restore();
+    }
+
     // 황금
     for (const g of golds) {
       if (g.taken) continue;
@@ -4930,6 +5823,15 @@
       ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff3bf';
       ctx.beginPath(); ctx.arc(cx - 3, cy - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+      // ✨ 노출 황금 주기적 반짝임 (Sparkle)
+      const spG = (now * 0.9 + g.x * 0.73 + g.y * 1.17) % 2.2;
+      if (spG < 0.55) {
+        const kg = Math.sin((spG / 0.55) * Math.PI);
+        drawSparkle(cx + 8, cy - 8, 4 + 5 * kg, kg, '#fff7d6');
+      } else if (spG > 1.1 && spG < 1.5) {
+        const kg = Math.sin(((spG - 1.1) / 0.4) * Math.PI);
+        drawSparkle(cx - 9, cy + 5, 3 + 3.5 * kg, kg * 0.85, '#ffe066');
+      }
     }
 
     // 보너스 아이템(지렁이 / 달팽이)
@@ -5055,7 +5957,45 @@
         ctx.fillText('↑', cx, cy - 20);
         ctx.restore();
       }
-      if (e.alert && !chaseActive) {
+      if (chaseActive || e.alert) {
+        // 추격/발견 모드: 적 눈빛이 붉게 빛난다 (30초 추격 진입 시 경고 디테일)
+        const eyeX = cx + e.dir * 7;
+        const eyeY = eCy - 3.5;
+        const pulseE = 0.72 + 0.28 * Math.sin(now * 9 + e.x * 1.9);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const off of [-3.4, 3.4]) {
+          const ex = eyeX + off * (e.dir >= 0 ? 1 : -1);
+          const eyeGrad = ctx.createRadialGradient(ex, eyeY, 0.5, ex, eyeY, 6);
+          eyeGrad.addColorStop(0, `rgba(255, 90, 70, ${(0.9 * pulseE).toFixed(3)})`);
+          eyeGrad.addColorStop(0.5, `rgba(255, 60, 40, ${(0.45 * pulseE).toFixed(3)})`);
+          eyeGrad.addColorStop(1, 'rgba(255, 40, 20, 0)');
+          ctx.fillStyle = eyeGrad;
+          ctx.beginPath(); ctx.arc(ex, eyeY, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(255, 236, 220, ${(0.95 * pulseE).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(ex, eyeY, 1.25, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      if (chaseActive) {
+        // 30초 추격 모드: 머리 위 빨간 경고 배지가 깜박인다
+        const pulse = 0.72 + 0.28 * Math.sin(now * 8 + e.x * 1.7);
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#e03131';
+        ctx.beginPath();
+        ctx.roundRect(cx - 7, cy - 27, 14, 14, 4);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(20,12,6,0.8)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '900 12px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', cx, cy - 19.5);
+        ctx.restore();
+      } else if (e.alert && !chaseActive) {
         // 30초 전 여우가 두더지를 발견했을 때 머리 위에 붙는 '!' 경고 배지
         ctx.save();
         ctx.fillStyle = '#ff922b';
@@ -5110,6 +6050,9 @@
       moleKey = stride ? 'moleWalk' : 'mole';
       moleBob = -Math.abs(Math.sin(player.walkPhase * Math.PI)) * 1.7;
       moleRot = Math.sin(player.walkPhase * Math.PI * 2) * 0.04;
+    } else {
+      // 서 있을 때 미세한 숨쉬기 바운스
+      moleBob = Math.sin(now * 2.6) * 0.9;
     }
     // 머리 밟기 직후 통통 튀는 탄성(스쿼시 & 스트레치 + 위로 튀는 반동)
     let moleSx = 1, moleSy = 1, bounceY = 0;
@@ -5120,6 +6063,8 @@
       bounceY = Math.abs(Math.sin(ph)) * 7 * b;
       moleSx = 1 + 0.16 * wob;
       moleSy = 1 - 0.18 * wob;
+    } else if (digAnimTimer <= 0 && !player.walking) {
+      moleSy *= 1 + Math.sin(now * 2.6) * 0.018;   // 숨쉬는 미세한 세로 신축
     }
     const moleCy = py + stompDrop + moleBob - bounceY;
     ctx.save();
@@ -5140,6 +6085,25 @@
       ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+
+    // 30초 추격 모드: 두더지 땀방울 + 긴장 이모티콘 💦
+    if (chaseActive && running) {
+      const sw = (now * 1.9) % 1;
+      for (let i = 0; i < 2; i++) {
+        const ph = (sw + i * 0.5) % 1;
+        const side = i === 0 ? -1 : 1;
+        const sdx = side * (13 + ph * 10);
+        const sdy = -11 - Math.sin(ph * Math.PI) * 7 + ph * 9;
+        drawSweatDrop(px + sdx, moleCy + sdy, 3.1, (1 - ph) * 0.95, side);
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.72 + 0.28 * Math.sin(now * 9);
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💦', px + 17, moleCy - 20);
+      ctx.restore();
+    }
 
     // 곡괭이 타격 궤적(스윙 호) + 타격 지점 섬광 — 곡괭이가 내려치는 순간부터 짧게 빛나고 사라진다
     for (const s of digSlashes) {
@@ -5294,6 +6258,7 @@
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
     lastTs = ts;
     update(dt);
+    updateAmbientMotes(dt, ts / 1000);
     draw();
     requestAnimationFrame(loop);
   }
@@ -5306,6 +6271,7 @@
     closeModal(rankModal);
     closeModal(heartModal);
     closeModal(vsModal);
+    closeModal(missionModal);
     vsRivalId = null;
     pendingStartIdx = null;
   }
@@ -5545,6 +6511,7 @@
   function goTitle() {
     running = false;
     finishing = false;
+    endTutorial(false);
     overlay.classList.add('hidden');
     lobbyScreen.classList.add('hidden');
     gameScreen.classList.add('hidden');
@@ -5582,6 +6549,21 @@
   lobbyStageBtn.addEventListener('click', openStageModal);
   lobbyRankBtn.addEventListener('click', openRankModal);
   lobbyTitleBtn.addEventListener('click', goTitle);
+  lobbyMissionBtn.addEventListener('click', openMissionModal);
+  missionCloseBtn.addEventListener('click', () => closeModal(missionModal));
+  missionModal.addEventListener('click', (e) => { if (e.target === missionModal) closeModal(missionModal); });
+  missionBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-claim]');
+    if (!btn || btn.disabled) return;
+    const parts = String(btn.dataset.claim || '').split(':');
+    if (parts.length === 2) claimMissionReward(parts[0], parts[1]);
+  });
+  // ❓ 조작 안내(온보딩 튜토리얼) 다시 보기
+  helpBtn.addEventListener('click', () => {
+    if (!running) { showToast('게임 중에 ? 를 누르면 조작 안내를 다시 볼 수 있어요'); return; }
+    SoundFX.unlock();
+    startTutorial(true);
+  });
   lobbySoundBtn.addEventListener('click', () => {
     SoundFX.setMuted(!SoundFX.isMuted());
     applyMuteUI();
@@ -5689,7 +6671,7 @@
     keys[e.code] = true;
     const adOpen = !adModal.classList.contains('hidden');
     const nickOpen = !nickModal.classList.contains('hidden');
-    const anyModalOpen = adOpen || nickOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden');
+    const anyModalOpen = adOpen || nickOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
     if (anyModalOpen) {
       if (e.code === 'Escape') {
         if (adOpen) { /* 광고는 아래 버튼으로만 닫힌다 */ }
@@ -5791,6 +6773,13 @@
   function tickHearts() {
     const changed = refreshHearts();
     if (changed) persist();
+    // 날짜가 바뀌면 일일 미션을 새 날짜로 초기화하고, 로비를 열어 둔 채라면 다시 그린다
+    const beforeDay = profile.daily && profile.daily.dayKey;
+    ensureDaily();
+    if (beforeDay !== profile.daily.dayKey) {
+      persist();
+      if (!missionModal.classList.contains('hidden')) renderMissionModal();
+    }
     // 로비를 열어 둔 채 날짜가 바뀌면 '오늘 보낸 하트' 기록을 새로 그린다
     if (!lobbyScreen.classList.contains('hidden') && profile.friendship && profile.friendship.dayKey !== dayKeyOf()) renderLobby();
     updateHeartUI();
@@ -5805,10 +6794,14 @@
     profile = normalizeProfile(raw);
     ensureWeekly();   // 주가 바뀌었으면 주간 기록 초기화
     ensureFriendship();
+    ensureDaily();    // 날짜가 바뀌었으면 일일 미션 초기화
+    ensureAchievements();
+    checkAchievements({ silent: true });   // 기존 기록으로 이미 달성한 업적은 조용히 열어 둔다
     refreshHearts();
     updateHeartUI();
     loadStage(0);
     await persist();
+    updateMissionBadge();
     if (RankingBackend.enabled) refreshRemoteRanking();   // RANKING_CONFIG 설정 시에만 실서버 동기화
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);

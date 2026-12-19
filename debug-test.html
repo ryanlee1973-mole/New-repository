@@ -3213,6 +3213,10 @@
       e.moveTimer = 0;
       return { type: e.type, x: e.x, y: e.y, trapped: e.trapped };
     },
+    setAlert(i, v) { const e = enemies[i]; if (!e) return false; e.alert = !!v; if (v) triggerFoxAlert(e); return true; },
+    setRunning(v) { running = !!v; return running; },
+    setTime(t) { timeLeft = t; return timeLeft; },
+    setFeast(v) { feastTimer = v; return feastTimer; },
     removeSprite(key) { const im = sprites[key]; delete sprites[key]; return !!im; }, // fallback 테스트용(로드 후 재로드 불가하므로 테스트 끝에 새로고침)
     reloadSprites() { Object.keys(SPRITE_SRC).forEach(k => { const img = new Image(); img.onload = () => { sprites[k] = img; }; img.src = SPRITE_SRC[k] + '?r=' + Date.now(); }); return true; },
     pixel(x, y) { const d = ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2], d[3]]; },

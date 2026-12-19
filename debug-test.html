@@ -2236,7 +2236,7 @@
       return new Promise(resolve => {
         if (webAd) { resolve(false); return; }
         const rewarded = mode === 'rewarded';
-        const dur = rewarded ? REWARDED_SEC : INTERSTITIAL_SEC;
+        const dur = (rewarded ? REWARDED_SEC : INTERSTITIAL_SEC) * (window.__gmAdScale || 1);
         adTitle.textContent = rewarded ? '📺 보상형 광고' : '📺 전면 광고';
         adBadge.textContent = 'AD · 테스트 시뮬레이션';
         adArt.textContent = rewarded ? '🎬' : '🪧';
@@ -3308,7 +3308,7 @@
     heartNext.textContent = left || '가득 참';
     heartTitle.textContent = h <= 0 ? '하트가 부족해요' : '하트';
     if (!stageModal.classList.contains('hidden')) {
-      stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '');
+      stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '') + stageUnlockInfo();
     }
     if (running) updateHUDHeartOnly();
     updateLobbyLive();
@@ -5319,13 +5319,15 @@
     { key: '고급', title: '🥇 고급', desc: '🐱 + 🦡 + 🦊 여우 · 7판' },
     { key: '마스터', title: '🏆 마스터', desc: '🪙 계단식 흙 금고 · 3판' }
   ];
+  function stageUnlockInfo() {
+    return testMode
+      ? ' · 🔓 테스트 모드 전체 해금'
+      : ` · 🔓 해금 ${Math.min((profile.unlockedStage || 0) + 1, STAGES.length)}/${STAGES.length}`;
+  }
   function renderStageList() {
     const h = profile.hearts;
     const left = h < MAX_HEARTS ? fmtMs(nextHeartInMs()) : '';
-    const unlockInfo = testMode
-      ? ' · 🔓 테스트 모드 전체 해금'
-      : ` · 🔓 해금 ${Math.min((profile.unlockedStage || 0) + 1, STAGES.length)}/${STAGES.length}`;
-    stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '') + unlockInfo;
+    stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '') + stageUnlockInfo();
     if (testModeToggle) testModeToggle.checked = testMode;
     const curMark = !lobbyScreen.classList.contains('hidden') ? challengeStageIdx() : stageIdx;
     stageList.innerHTML = '';
@@ -5821,6 +5823,30 @@
   };
   window.__gm = {
     sleep(ms) { return new Promise(r => setTimeout(r, ms)); },
+    wait(ms) { return new Promise(r => setTimeout(r, ms)); },
+    clickId(id) { const el = document.getElementById(id); if (!el) return false; el.click(); return true; },
+    setAdScale(v) { window.__gmAdScale = Number(v) || 1; return window.__gmAdScale; },
+    adMidProbe() { return { adShown: !adModal.classList.contains('hidden'), adTitle: adTitle.textContent, adCount: adCount.textContent, adProgress: adProgressFill.style.width, bgm: BGM.state(), ctx: SoundFX.ctxState(), ad: AdBridge.state() }; },
+    async measureAd(triggerId) {
+      const t0 = performance.now();
+      const el = document.getElementById(triggerId);
+      if (!el) return { error: 'no trigger' };
+      el.click();
+      await new Promise(r => {
+        const iv = setInterval(() => { if (adModal.classList.contains('hidden')) { clearInterval(iv); r(); } }, 25);
+        setTimeout(() => { clearInterval(iv); r(); }, 15000);
+      });
+      return { elapsedMs: Math.round(performance.now() - t0), hearts: profile.hearts, toast: toastEl.textContent, adShown: !adModal.classList.contains('hidden') };
+    },
+    simVisibility(hidden) {
+      try { Object.defineProperty(document, 'hidden', { configurable: true, get: () => !!hidden }); } catch (e) {}
+      document.dispatchEvent(new Event('visibilitychange'));
+      return { hidden: document.hidden, bgm: BGM.state(), ctx: SoundFX.ctxState() };
+    },
+    simBlur() { window.dispatchEvent(new Event('blur')); return { bgm: BGM.state(), ctx: SoundFX.ctxState() }; },
+    simFocus() { window.dispatchEvent(new Event('focus')); return { bgm: BGM.state(), ctx: SoundFX.ctxState() }; },
+    simPageHide() { window.dispatchEvent(new Event('pagehide')); return { bgm: BGM.state(), ctx: SoundFX.ctxState() }; },
+    simPageShow() { window.dispatchEvent(new Event('pageshow')); return { bgm: BGM.state(), ctx: SoundFX.ctxState() }; },
     snapshot() {
       return {
         screen: titleScreen.classList.contains('hidden') ? (lobbyScreen.classList.contains('hidden') ? (gameScreen.classList.contains('hidden') ? 'none' : 'game') : 'lobby') : 'title',

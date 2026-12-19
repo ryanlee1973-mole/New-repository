@@ -2963,7 +2963,7 @@
     if (!RankingBackend.enabled) return;
     const wk = ensureWeekly();
     RankingBackend.submitWeekly({
-      weekKey: wk.key, nickname: profile.nickname || '나', score: wk.score,
+      weekKey: wk.weekKey, nickname: profile.nickname || '나', score: wk.score,
       stage: maxClearedStageNo(), bestScore: profile.bestScore || 0
     }).then(ok => { if (ok) refreshRemoteRanking(); });
   }
@@ -2971,7 +2971,7 @@
     if (!RankingBackend.enabled || remoteRankingBusy) return;
     remoteRankingBusy = true;
     try {
-      const rows = await RankingBackend.loadWeekly(ensureWeekly().key);
+      const rows = await RankingBackend.loadWeekly(ensureWeekly().weekKey);
       remoteWeekly = Array.isArray(rows) ? rows : null;   // 실패(null) 시 기존 로컬/더미 유지
     } finally { remoteRankingBusy = false; }
     if (!lobbyScreen.classList.contains('hidden')) renderLobbyRankList();

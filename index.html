@@ -1350,7 +1350,7 @@
   let enemies = [];
   let bonuses = [];
   let bonusPlan = null;
-  let player = { x: 4, y: 0, dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0 };
+  let player = { x: 4, y: 0, dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0 };
   let digSlashes = [];    // 곡괭이 타격 궤적(스윙 호) 연출
   let digAnimTimer = 0;   // 두더지 땅 파기 모션 남은 시간(초)
   let digAnimDirX = 0;    // 파는 방향 (-1 좌하단 · 0 하단 · +1 우하단)
@@ -1543,7 +1543,7 @@
       trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false,
       walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
     }));
-    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, overTrap: null, stompKey: '' };
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '' };
     digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0;
     digSlashes = [];
     bonuses = [];
@@ -2138,9 +2138,12 @@
       walked = true;
     }
 
-    // 걷기 모션: 움직이는 동안에만 프레임을 굴리고, 멈추면 서기 자세로 되돌아간다
-    player.walking = walked;
-    player.walkPhase = walked ? player.walkPhase + dt / WALK_FRAME_SEC : 0;
+    // 걷기 모션: 한 칸 내디딘 뒤 잠시(0.18초) 걷기 자세를 유지하고, 멈추면 서기 자세로 되돌아간다.
+    // (이동은 0.14초 쿨다운으로 한 칸씩이라, 계속 움직이면 타이머가 계속 채워져 걷기가 끊기지 않는다)
+    player.walkTimer = Math.max(0, (player.walkTimer || 0) - dt);
+    if (walked) player.walkTimer = 0.18;
+    player.walking = player.walkTimer > 0;
+    player.walkPhase = player.walking ? player.walkPhase + dt / WALK_FRAME_SEC : 0;
 
     // 황금 획득
     for (const g of golds) {

@@ -756,7 +756,7 @@
     margin: auto 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   @keyframes lobbyCardIn {
     from { opacity: 0; transform: translateY(10px); }
@@ -825,7 +825,7 @@
   }
   .lh-list { display: flex; align-items: center; gap: 3px; }
   .lh-heart {
-    font-size: 24px;
+    font-size: 26px;
     line-height: 1;
     transition: color .2s, text-shadow .2s, transform .2s;
   }
@@ -934,8 +934,8 @@
   .lb-row {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 5px 7px;
+    gap: 8px;
+    padding: 6px 8px;
     border-radius: 12px;
     background: linear-gradient(180deg, #3b2c20, #30241b);
     border: 1px solid #4e3a2a;
@@ -1116,12 +1116,12 @@
   .lobby-stage-badge .lsb-caret { font-size: 10px; color: #cbbba8; }
   .lobby-start-btn {
     position: relative;
-    width: min(100%, 250px);
-    height: 68px;
+    width: min(100%, 260px);
+    height: 72px;
     border-radius: 20px;
     border: 2px solid #7a3305;
     font-family: inherit;
-    font-size: 26px;
+    font-size: 27px;
     font-weight: 900;
     letter-spacing: 1.5px;
     color: #fff;
@@ -1167,7 +1167,7 @@
     align-items: center;
     justify-content: center;
     gap: 1px;
-    height: 54px;
+    height: 56px;
     padding: 4px 2px;
     border-radius: 14px;
     background: linear-gradient(180deg, #3b2c21 0%, #2b2018 100%);
@@ -1206,9 +1206,10 @@
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
+    visibility: hidden;
   }
   .lobby-gift .gift-ico { font-size: 40px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
-  .lobby-gift.show { animation: giftPop 2.1s ease forwards; }
+  .lobby-gift.show { visibility: visible; animation: giftPop 2.1s ease forwards; }
   @keyframes giftPop {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-6deg); }
     12% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(3deg); }
@@ -2179,7 +2180,7 @@
     const mon = new Date(d); mon.setDate(d.getDate() - dow);
     const end = new Date(mon); end.setDate(mon.getDate() + 7);   // 일요일 자정 = 다음 주 월요일 00:00
     const remMs = Math.max(0, end.getTime() - now.getTime());
-    const days = Math.max(1, Math.ceil(remMs / 86400000));
+    const days = Math.max(1, Math.floor(remMs / 86400000));   // 하루 미만 남으면 1일 후로 표기
     return { days, remMs, end };
   }
   function lobbyRankEntries() {
@@ -4414,16 +4415,15 @@
     requestAnimationFrame(loop);
   }
   // TEMP verification hook (debug-test.html only)
+  if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
   window.__gmTest = {
     errors: () => window.__testErrors.slice(),
     screens: () => ({ title: !titleScreen.classList.contains('hidden'), lobby: !lobbyScreen.classList.contains('hidden'), game: !gameScreen.classList.contains('hidden') }),
     state: () => ({
       running, finishing, starting, stageIdx, score, collected, timeLeft,
-      hearts: profile.hearts, heartUpdatedAt: profile.heartUpdatedAt,
-      gauge: profile.friendship.gauge, sent: profile.friendship.sent.slice(), dayKey: profile.friendship.dayKey,
+      hearts: profile.hearts, gauge: profile.friendship.gauge, sent: profile.friendship.sent.slice(),
       selectedStage: profile.selectedStage, totalGold: profile.totalGold, bestScore: profile.bestScore,
-      weekly: profile.weekly.score, cleared: clearedStageCount(),
-      player: { x: player.x, y: player.y }, holes: holes.length, golds: golds.filter(g => g.taken).length
+      weekly: profile.weekly.score, cleared: clearedStageCount(), player: { x: player.x, y: player.y }, holes: holes.length
     }),
     dragStart: (dx, dy) => {
       const c = document.getElementById('game');
@@ -4432,11 +4432,7 @@
       c.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', button: 0, clientX: cx, clientY: cy, bubbles: true }));
       window.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: cx + dx, clientY: cy + dy }));
     },
-    dragEnd: () => {
-      window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse', clientX: 0, clientY: 0 }));
-    },
-    dig: (d) => tryDig(d),
-    toggleSound: () => SoundFX.isMuted()
+    dragEnd: () => { window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse', clientX: 0, clientY: 0 })); }
   };
   init();
 })();

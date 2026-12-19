@@ -1686,18 +1686,34 @@
       } catch (err) { /* 무시 */ }
     }
 
+    // 연속 파기 시 살짝씩 피치가 오르내리는 변주표 (같은 소리가 기계적으로 반복되지 않게)
+    const DIG_PITCH_K = [1, 1.07, 0.94, 1.12, 0.88, 1.04, 0.97];
+    let digPitchStep = 0;
+
     function play(name, param) {
       if (muted) return;
       try {
         switch (name) {
-          case 'dig':          // ① 땅 파기: 경쾌한 흙 크런치 + 낮은 '툭'
-            noise(0.09, { freq: 750, to: 280, vol: 0.22 });
-            tone(180, 0.07, { type: 'square', to: 90, vol: 0.09 });
+          case 'dig': {        // ① 땅 파기: 곡괭이 어택(저역 펀치) + 바삭한 흙 파편 노이즈 2단 레이어
+            const k = DIG_PITCH_K[(digPitchStep++) % DIG_PITCH_K.length];   // 연속 파기 피치 변주
+            // 1단 — 곡괭이 어택: 짧은 저역 펀치 사인/트라이앵글 140→55Hz
+            tone(140 * k, 0.085, { type: 'triangle', to: 55 * k, vol: 0.17 });
+            tone(118 * k, 0.060, { type: 'sine', to: 48 * k, vol: 0.13 });
+            // 2단 — 바삭한 흙 파편: 밴드패스 노이즈 2겹(거친 크런치 → 잘게 튀는 흙가루)
+            noise(0.075, { freq: 1150 * k, to: 420, vol: 0.20 });
+            noise(0.055, { freq: 2300 * k, to: 900, vol: 0.10, delay: 0.012 });
+            tone(210 * k, 0.05, { type: 'square', to: 120 * k, vol: 0.045, delay: 0.005 });
             break;
-          case 'fill':         // 🦡 오소리가 구덩이 메움: 낮은 '쿵'
-            noise(0.10, { freq: 340, to: 170, vol: 0.18 });
-            tone(115, 0.09, { type: 'triangle', to: 70, vol: 0.11 });
+          }
+          case 'fill':         // 🦡 오소리가 구덩이 메움(기존 이름 호환) → seal 과 같은 묵직한 흙 덮기
+          case 'seal': {       // 🦡 오소리 구덩이 메움: 묵직한 흙 덮기 사운드
+            noise(0.22, { freq: 420, to: 130, vol: 0.22, filter: 'lowpass' });
+            noise(0.14, { freq: 1100, to: 320, vol: 0.13, delay: 0.02 });
+            tone(120, 0.24, { type: 'triangle', to: 46, vol: 0.20, delay: 0.05 });
+            tone(70, 0.20, { type: 'sine', to: 38, vol: 0.16, delay: 0.07 });
+            noise(0.10, { freq: 260, to: 90, vol: 0.12, filter: 'lowpass', delay: 0.18 });
             break;
+          }
           case 'gold': {       // ② 황금 획득: 상승 코인음 · 콤보가 오를수록 피치 상승
             const c = Math.max(1, param || 1);
             const k = Math.pow(2, Math.min(c - 1, 8) * 2 / 12);   // 콤보 1당 반음 2개씩 상승
@@ -1705,9 +1721,43 @@
             tone(1319 * k, 0.16, { type: 'square', vol: 0.10, delay: 0.065 });
             break;
           }
-          case 'trap':         // ③ 적 함정 빠짐: 하강음
-            tone(560, 0.32, { type: 'sawtooth', to: 110, vol: 0.11 });
-            tone(280, 0.20, { type: 'square', to: 80, vol: 0.06, delay: 0.05 });
+          case 'buriedGold': { // 🪙 매장 황금 발굴: 흙 깨짐 → 맑은 3화음 아르페지오 차임
+            const c = Math.max(1, param || 1);
+            const k = Math.pow(2, Math.min(c - 1, 8) * 2 / 12);   // 콤보가 오를수록 차임도 올라간다
+            // 흙이 부서지는 크런치 + 저역 펀치
+            noise(0.085, { freq: 1300, to: 400, vol: 0.21 });
+            tone(150, 0.090, { type: 'triangle', to: 52, vol: 0.19 });
+            tone(120, 0.060, { type: 'sine', to: 46, vol: 0.12 });
+            // 차임 — C6–E6–G6 → C7 상승 아르페지오(트라이앵글 + 한 옥타브 위 사인 반짝임)
+            const arp = [1046.5, 1318.5, 1568.0, 2093.0];
+            arp.forEach((f, i) => {
+              const t = 0.055 + i * 0.052;
+              tone(f * k, 0.30, { type: 'triangle', vol: 0.13, delay: t });
+              tone(f * k * 2, 0.18, { type: 'sine', vol: 0.055, delay: t });
+            });
+            // 맑은 꼬리 — 높은 화음을 길게 남겨 여운을 준다
+            tone(1568, 0.55, { type: 'sine', vol: 0.070, delay: 0.22 });
+            tone(2637, 0.45, { type: 'sine', vol: 0.050, delay: 0.22 });
+            tone(3136, 0.45, { type: 'triangle', vol: 0.045, delay: 0.30 });
+            break;
+          }
+          case 'trap':         // ③ 적 함정 빠짐: "쏙-쿵!" 피치 드롭 + 저역 덤프
+            // 쏙 — 빠르게 떨어지는 피치 드롭
+            tone(620, 0.16, { type: 'triangle', to: 150, vol: 0.14 });
+            tone(380, 0.14, { type: 'sawtooth', to: 90, vol: 0.09, delay: 0.03 });
+            // 바닥에 떨어지며 흙먼지 '쓱'
+            noise(0.12, { freq: 900, to: 250, vol: 0.12, delay: 0.08 });
+            // 쿵 — 저역 덤프
+            tone(150, 0.22, { type: 'sine', to: 44, vol: 0.24, delay: 0.085 });
+            tone(92, 0.16, { type: 'triangle', to: 40, vol: 0.16, delay: 0.09 });
+            noise(0.16, { freq: 220, to: 70, vol: 0.16, filter: 'lowpass', delay: 0.085 });
+            break;
+          case 'stepEnemy':    // 🐱 머리 밟기: 통통 튀는 아케이드 바운스음
+            noise(0.05, { freq: 500, to: 200, vol: 0.10, filter: 'lowpass' });
+            tone(250, 0.075, { type: 'square', to: 620, vol: 0.10 });
+            tone(660, 0.11, { type: 'triangle', to: 990, vol: 0.12, delay: 0.055 });
+            tone(420, 0.10, { type: 'square', to: 760, vol: 0.075, delay: 0.115 });
+            tone(880, 0.13, { type: 'triangle', to: 1180, vol: 0.10, delay: 0.16 });
             break;
           case 'bonus':        // ④ 보너스(지렁이·달팽이): 반짝이는 아르페지오
             [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.12, { type: 'triangle', vol: 0.10, delay: i * 0.06 }));
@@ -2009,6 +2059,11 @@
   const DIG_ANIM_TIME = 0.26;         // 두더지 땅 파기 모션 길이(초) — 들어올림 → 내려치기
   const DIG_STRIKE_AT = 0.42;         // 진행도(0~1)가 이 값을 넘으면 내려치는(strike) 프레임으로 교체
   const DIG_HIT_AT = 0.40;            // 진행도가 이 값에 이르면 곡괭이 타격 스파크·흙 파편이 터진다
+
+  // ===== 타격감(Game Feel) — 화면 흔들림 · 히트스톱 · 플래시 =====
+  const MAX_PARTICLES = 220;          // 모바일 성능을 위한 파티클 상한(가장 오래된 것부터 버린다)
+  const TRAP_SQUASH_T = 0.28;         // 적이 구덩이에 떨어질 때 찌그러졌다 풀리는 시간(초)
+  const STOMP_BOUNCE_T = 0.28;        // 머리 밟기 후 두더지가 통통 튀는 시간(초)
 
   // ===== 🦡 오소리 · 🦊 여우 개성 =====
   // 🦡 오소리: 구덩이에 빠진 뒤 2.4초(고양이 3.8초보다 빠름) 만에 기어 올라오고, 올라온 직후 구덩이를 메운다.
@@ -2697,6 +2752,12 @@
   let lastTs = 0;
   let particles = [];
   let floaters = [];
+  // ===== 타격감(Game Feel) 상태 =====
+  let fxRings = [];                                   // 충격파·금빛 버스트 링
+  let shakeT = 0, shakeDur = 0, shakeMag = 0;         // 캔버스 화면 흔들림(남은 시간·길이·진폭 px)
+  let hitstopT = 0;                                   // 짧은 히트스톱(게임 로직 정지)
+  let flashT = 0, flashDur = 0, flashAlpha = 0, flashRgb = '255, 240, 170';   // 순간 화면 플래시
+  let buriedImpactTile = null;                        // 매장 황금 파기 직후 곡괭이 타격 지점(금빛 흙 파편용)
   let buriedTotal = 0;   // 이 판에 흙 속으로 묻힌 황금(6)이 몇 개인가
   let goldTotal = 5;     // 이 판에서 모아야 하는 황금 총 개수 = 노출 황금 + 묻힌 황금
   let dragDir = { x: 0, y: 0 };
@@ -2773,6 +2834,47 @@
     toastTimer = setTimeout(() => toastEl.classList.add('hidden'), ms);
   }
 
+  // ===== 타격감(Game Feel) 헬퍼 =====
+  function pushParticle(p) {
+    if (particles.length >= MAX_PARTICLES) particles.shift();   // 상한 유지 — 가장 오래된 파티클부터 버림
+    particles.push(p);
+  }
+  // 캔버스 화면 흔들림 — 더 센 흔들림이 오면 그쪽이 이긴다
+  function addShake(mag, dur = 0.1) {
+    const cur = shakeT > 0 ? shakeMag * (shakeT / shakeDur) : 0;
+    if (mag >= cur) { shakeMag = mag; shakeDur = dur; shakeT = dur; }
+  }
+  // 짧은 히트스톱 — 이 시간 동안 게임 로직(update)이 멈춰 타격이 '박히는' 느낌을 준다
+  function addHitstop(sec) { hitstopT = Math.max(hitstopT, sec); }
+  // 순간 화면 플래시
+  function addFlash(alpha, dur = 0.12, rgb = '255, 240, 170') {
+    const cur = flashDur > 0 ? flashAlpha * (flashT / flashDur) : 0;
+    if (alpha >= cur) { flashAlpha = alpha; flashDur = dur; flashT = dur; flashRgb = rgb; }
+  }
+  // 충격파·버스트 링 — 중심에서 바깥으로 퍼지며 사라진다. rays 를 주면 방사형 빛살이 함께 뻗는다
+  function addRing(x, y, opts = {}) {
+    fxRings.push({
+      x, y, t: 0,
+      dur: opts.dur || 0.35,
+      r0: opts.r0 == null ? 6 : opts.r0,
+      r1: opts.r1 == null ? 44 : opts.r1,
+      color: opts.color || 'rgba(255, 212, 59, 1)',
+      width: opts.width || 4,
+      squash: opts.squash == null ? 1 : opts.squash,
+      rays: opts.rays || 0,
+      rot: opts.rot || 0
+    });
+    if (fxRings.length > 24) fxRings.shift();
+  }
+  function updateFeel(dt) {
+    if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+    if (flashT > 0) flashT = Math.max(0, flashT - dt);
+    for (let i = fxRings.length - 1; i >= 0; i--) {
+      fxRings[i].t += dt;
+      if (fxRings[i].t >= fxRings[i].dur) fxRings.splice(i, 1);
+    }
+  }
+
   // ===== 파티클 / 플로팅 텍스트 =====
   function spawnParticles(gx, gy, color, count = 10) {
     const cx = gx * TILE + TILE / 2;
@@ -2780,7 +2882,7 @@
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 30 + Math.random() * 120;
-      particles.push({
+      pushParticle({
         kind: 'spark', x: cx, y: cy,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40, g: 120,
         life: 0.35 + Math.random() * 0.3, maxLife: 0.65,
@@ -2794,7 +2896,7 @@
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 40 + Math.random() * 150;
-      particles.push({
+      pushParticle({
         kind: 'star', x: cx, y: cy,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 30, g: 70,
         life: 0.5 + Math.random() * 0.45, maxLife: 0.95,
@@ -2802,39 +2904,92 @@
       });
     }
   }
-  // 땅 파기: 흙 조각(회전하는 사각 파편) + 먼지 링
-  function spawnDirt(gx, gy) {
+  // 땅 파기: 굵은 흙덩이 + 잘게 부서진 흙가루 + 돌가루 + 먼지 링 (중력·회전·크기를 차등해 팍 튀는 손맛)
+  function spawnDirt(gx, gy, opts = {}) {
     const cx = gx * TILE + TILE / 2;
     const cy = gy * TILE + TILE / 2;
     const colors = ['#8c5a32', '#a46d3f', '#c08552', '#6f4526', '#d9a066'];
-    for (let i = 0; i < 16; i++) {
+    const clodN = opts.count == null ? 22 : opts.count;
+    for (let i = 0; i < clodN; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 45 + Math.random() * 150;
-      particles.push({
+      const spd = 45 + Math.random() * 170;
+      const big = Math.random() < 0.3;          // 굵은 흙덩이 소수 + 잘게 부서진 흙가루 다수
+      pushParticle({
         kind: 'dirt',
-        x: cx + (Math.random() - 0.5) * 18,
+        x: cx + (Math.random() - 0.5) * 20,
         y: cy + (Math.random() - 0.5) * 14,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 90,
-        g: 460,
-        life: 0.45 + Math.random() * 0.35, maxLife: 0.8,
-        size: 3 + Math.random() * 4.5,
-        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 16,
+        vx: Math.cos(ang) * spd * (big ? 0.8 : 1.15),
+        vy: Math.sin(ang) * spd * 0.9 - (big ? 70 : 125),
+        g: big ? 560 : 380,
+        life: 0.42 + Math.random() * 0.42, maxLife: 0.84,
+        size: big ? 5.5 + Math.random() * 3.5 : 2 + Math.random() * 2.6,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * (big ? 10 : 22),
         color: colors[i % colors.length]
       });
     }
-    particles.push({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -8, g: 0, life: 0.4, maxLife: 0.4, r: TILE * 0.34, color: 'rgba(214,170,120,1)' });
+    // 돌가루(가는 밝은 가루) — 무게가 가벼워 멀리 날리다 천천히 떨어진다
+    for (let i = 0; i < 8; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 25 + Math.random() * 95;
+      pushParticle({
+        kind: 'spark',
+        x: cx + (Math.random() - 0.5) * 16, y: cy + (Math.random() - 0.5) * 10,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 55, g: 60,
+        life: 0.30 + Math.random() * 0.30, maxLife: 0.60,
+        size: 1.6 + Math.random() * 1.8, color: opts.rockColor || 'rgba(226, 196, 156, 0.95)'
+      });
+    }
+    pushParticle({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -8, g: 0, life: 0.42, maxLife: 0.42, r: TILE * 0.36, color: opts.dustColor || 'rgba(214,170,120,1)' });
   }
-  // 곡괭이가 내려치는 순간의 타격 연출: 흙 파편 + 노란 스파크 + 스윙 궤적 호
+  // 곡괭이가 내려치는 순간의 타격 연출: 흙 파편 + 노란 스파크 + 스윙 궤적 호 (+ 가벼운 화면 흔들림)
   function spawnDigImpact(tx, ty) {
-    spawnDirt(tx, ty);
-    spawnParticles(tx, ty, '#c08552', 4);
-    spawnSparks(tx, ty, '#ffe066', 5);
+    const goldHit = buriedImpactTile && buriedImpactTile.x === tx && buriedImpactTile.y === ty;
+    if (goldHit) {
+      buriedImpactTile = null;
+      // 매장 황금을 캐낸 직후의 곡괭이 타격 — 흙 파편에 금가루가 섞이고 금빛 스파크가 터진다 (묵직한 흔들림은 발굴 순간에 이미 터뜨림)
+      spawnDirt(tx, ty, { rockColor: 'rgba(255, 224, 120, 0.95)' });
+      spawnSparks(tx, ty, '#ffe066', 10);
+      spawnSparks(tx, ty, '#ffd43b', 6);
+      spawnParticles(tx, ty, '#fff3bf', 6);
+      addRing(tx * TILE + TILE / 2, ty * TILE + TILE / 2, { dur: 0.34, r0: 6, r1: 40, color: 'rgba(255, 224, 102, 0.9)', width: 3, rays: 8 });
+    } else {
+      spawnDirt(tx, ty);
+      spawnParticles(tx, ty, '#c08552', 4);
+      spawnSparks(tx, ty, '#ffe066', 5);
+      addShake(2.5, 0.08);   // 흙 파기: 가벼운 캔버스 진동 2~3px · 80ms
+    }
     digSlashes.push({
       ox: digAnimOx, oy: digAnimOy,
       x: tx * TILE + TILE / 2, y: ty * TILE + TILE / 2,
       dirX: digAnimDirX, t: 0, dur: 0.18
     });
+  }
+  // 🪙 매장 황금(6) 발굴 버스트: 금빛 방사형 버스트 링 + 다수의 황금 스파크 입자 + 금빛 흙덩이
+  function buriedGoldBurst(gx, gy) {
+    const cx = gx * TILE + TILE / 2;
+    const cy = gy * TILE + TILE / 2;
+    // 금빛 방사형 버스트(빛살) + 3겹 확산 링
+    addRing(cx, cy, { dur: 0.46, r0: 8, r1: 58, color: 'rgba(255, 224, 102, 0.95)', width: 6, rays: 14 });
+    addRing(cx, cy, { dur: 0.36, r0: 4, r1: 38, color: 'rgba(255, 243, 191, 0.95)', width: 3.5 });
+    addRing(cx, cy, { dur: 0.62, r0: 10, r1: 76, color: 'rgba(255, 212, 59, 0.55)', width: 2.5 });
+    // 다수의 황금 스파크 + 금가루 + 금빛 흙덩이
+    spawnSparks(gx, gy, '#ffd43b', 30);
+    spawnSparks(gx, gy, '#fff3bf', 16);
+    spawnSparks(gx, gy, '#ffa94d', 10);
+    spawnParticles(gx, gy, '#ffd43b', 22);
+    spawnParticles(gx, gy, '#fff3bf', 10);
+    for (let i = 0; i < 12; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 170;
+      pushParticle({
+        kind: 'dirt',
+        x: cx + (Math.random() - 0.5) * 16, y: cy + (Math.random() - 0.5) * 12,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 110, g: 480,
+        life: 0.45 + Math.random() * 0.4, maxLife: 0.85,
+        size: 3 + Math.random() * 4, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 16,
+        color: ['#ffd43b', '#ffe066', '#fff3bf', '#f7b500'][i % 4]
+      });
+    }
   }
   function addFloater(gx, gy, text, color = '#ffe066', life = 1.0, size = 14) {
     floaters.push({ x: gx * TILE + TILE / 2, y: gy * TILE + TILE / 2, text, color, life, maxLife: life, size });
@@ -2875,12 +3030,14 @@
       : '3개→🐛 또는 🐌 랜덤 1종';
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
-      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false,
+      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false, trapFx: 0,
       walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
     }));
-    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '' };
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '', stompBounce: 0 };
     digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0;
     digSlashes = [];
+    fxRings = [];
+    shakeT = 0; shakeDur = 0; shakeMag = 0; hitstopT = 0; flashT = 0; flashDur = 0; flashAlpha = 0; buriedImpactTile = null;
     bonuses = [];
     collected = 0;
     score = 0;
@@ -2965,13 +3122,14 @@
     holes.push({ x: tx, y: ty, timer: HOLE_LIFE });
     // 🪙 흙 속에 묻힌 황금(6): 흙이 부서지는 순간 묻혀 있던 황금이 드러나 바로 획득된다
     if (buriedHere) {
+      buriedImpactTile = { x: tx, y: ty };   // 곡괭이 타격 순간엔 흙 파편에 금가루가 섞여 터진다
       gainGold(tx, ty, true);
       return;
     }
     // 흙 파편·스파크는 곡괭이가 내려치는 순간(약 0.1초 뒤 update에서) spawnDigImpact로 터진다
     score += 10;
     SoundFX.play('dig');
-    vibrate(15);
+    vibrate(12);
     // 발밑을 파서 구덩이를 만들었을 때 그 위 칸에 서 있던 방해꾼은 그대로 빠진다
     for (const e of enemies) {
       if (e.alive && e.trapped <= 0 && e.x === tx && e.y === ty - 1) {
@@ -2993,11 +3151,22 @@
     e.squash = 0;
     e.climbFx = 0;
     e.alert = false;
+    e.trapFx = TRAP_SQUASH_T;   // 떨어지는 순간 찌그러졌다가 풀리는 스쿼시
     score += 50;
-    spawnParticles(e.x, e.y, '#ffa94d', 10);
+    const cx = e.x * TILE + TILE / 2;
+    const cy = e.y * TILE + TILE / 2;
+    // 바닥 먼지 링 + 충격파 링 (구덩이 입구에서 퍼진다)
+    addRing(cx, cy + 4, { dur: 0.40, r0: 8, r1: 46, color: 'rgba(214, 170, 120, 0.92)', width: 5, squash: 0.55 });
+    addRing(cx, cy + 4, { dur: 0.34, r0: 4, r1: 30, color: 'rgba(255, 169, 77, 0.9)', width: 3, squash: 0.6 });
+    spawnDirt(e.x, e.y, { count: 14 });
+    spawnParticles(e.x, e.y, '#ffa94d', 16);
+    spawnSparks(e.x, e.y, '#ffd8a8', 10);
     addFloater(e.x, e.y - 0.45, '함정! +50', '#ffa94d', 1.0, 12);
     bumpCombo(e.x, e.y);
     SoundFX.play('trap');
+    addShake(4.5, 0.12);          // 묵직한 흔들림 4~5px · 120ms
+    addHitstop(0.045);            // 짧은 히트스톱
+    addFlash(0.22, 0.12, '255, 170, 80');
     vibrate(25);
   }
 
@@ -3058,22 +3227,25 @@
     fillPit(gx, gy);
     const cx = gx * TILE + TILE / 2;
     const cy = gy * TILE + TILE / 2;
-    // 작은 흙먼지 링 + 흙 조각
-    particles.push({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -6, g: 0, life: 0.35, maxLife: 0.35, r: TILE * 0.3, color: 'rgba(214,170,120,1)' });
-    for (let i = 0; i < 6; i++) {
+    // 묵직하게 덮이는 흙 — 큰 먼지 링 + 흙 조각 + 저역 흔들림
+    addRing(cx, cy, { dur: 0.42, r0: 10, r1: 44, color: 'rgba(214, 170, 120, 0.92)', width: 5, squash: 0.7 });
+    pushParticle({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -6, g: 0, life: 0.38, maxLife: 0.38, r: TILE * 0.34, color: 'rgba(214,170,120,1)' });
+    for (let i = 0; i < 12; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 30 + Math.random() * 70;
-      particles.push({
+      const spd = 30 + Math.random() * 80;
+      pushParticle({
         kind: 'dirt',
-        x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 10,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 70, g: 400,
-        life: 0.35 + Math.random() * 0.2, maxLife: 0.55,
-        size: 2.5 + Math.random() * 3, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 14,
+        x: cx + (Math.random() - 0.5) * 18, y: cy + (Math.random() - 0.5) * 12,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (i % 3 === 0 ? 105 : 65), g: 420,
+        life: 0.35 + Math.random() * 0.25, maxLife: 0.6,
+        size: 2.5 + Math.random() * 3.5, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 14,
         color: ['#8c5a32', '#a46d3f', '#c08552'][i % 3]
       });
     }
     addFloater(gx, gy - 0.45, '🦡 구덩이 메움!', '#f1f3f5', 1.0, 11);
-    SoundFX.play('fill');
+    SoundFX.play('seal');       // 묵직한 흙 덮기 사운드
+    addShake(3, 0.10);
+    vibrate(18);
   }
   // 탈출 직후(fromX, fromY = 빠졌던 구덩이) 그 구덩이와 바로 옆(좌·우)의 빈 구덩이를 메운다.
   function badgerSealAfterEscape(fromX, fromY) {
@@ -3137,6 +3309,20 @@
       player.stompKey = key;
       addFloater(player.x, player.y - 0.55, '머리 밟고 통과!', '#ffe8a3', 1.0, 12);
       spawnParticles(under.x, under.y, '#c08552', 5);
+      // 발밑 충격파 링(납작한 타원) + 통통 튀는 탄성 연출
+      const fx = under.x * TILE + TILE / 2;
+      const fy = under.y * TILE + TILE / 2 - TILE * 0.16;
+      addRing(fx, fy, { dur: 0.32, r0: 8, r1: 36, color: 'rgba(255, 232, 163, 0.95)', width: 4.5, squash: 0.55 });
+      addRing(fx, fy, { dur: 0.44, r0: 4, r1: 52, color: 'rgba(255, 190, 80, 0.6)', width: 2.5, squash: 0.55 });
+      spawnSparks(under.x, player.y, '#ffe8a3', 8);
+      spawnParticles(under.x, player.y, '#ffd8a8', 8);
+      SoundFX.play('stepEnemy');
+      addShake(4, 0.12);          // 묵직한 흔들림 4~5px · 120ms
+      addHitstop(0.04);           // 짧은 히트스톱
+      addFlash(0.16, 0.10, '255, 236, 180');
+      vibrate(14);
+      under.trapFx = TRAP_SQUASH_T;   // 밟힌 머리도 잠깐 찌그러진다
+      player.stompBounce = STOMP_BOUNCE_T;
     }
     under.squash = 0.25;
   }
@@ -3395,12 +3581,24 @@
     collected += 1;
     profile.totalGold = (profile.totalGold || 0) + 1;   // 로비의 '누적 황금'에 바로 반영
     score += 100;
-    spawnSparks(gx, gy, '#ffd43b', buried ? 20 : 14);
-    spawnParticles(gx, gy, '#ffd43b', buried ? 12 : 8);
-    addFloater(gx, gy - 0.2, buried ? '묻힌 황금! +100' : '+100', '#ffe066', buried ? 1.1 : 0.9, buried ? 14 : 13);
     const comboNow = bumpCombo(gx, gy);
-    SoundFX.play('gold', comboNow);
-    vibrate(buried ? 35 : 25);
+    if (buried) {
+      // 🪙 매장 황금 발굴: 금빛 방사형 버스트 링 + 다수 스파크 + 두더지 위 큰 금색 플로터 + 묵직한 흔들림·플래시·차임
+      buriedGoldBurst(gx, gy);
+      addFloater(player.x, player.y - 0.95, '🪙 묻힌 황금! +100', '#fff3bf', 1.35, 20);
+      SoundFX.play('buriedGold', comboNow);
+      addShake(4.8, 0.12);         // 묵직한 흔들림 4~5px · 120ms
+      addHitstop(0.045);           // 짧은 히트스톱
+      addFlash(0.30, 0.14, '255, 224, 120');
+      vibrate(24);
+    } else {
+      spawnSparks(gx, gy, '#ffd43b', 16);
+      spawnParticles(gx, gy, '#ffd43b', 10);
+      addRing(gx * TILE + TILE / 2, gy * TILE + TILE / 2, { dur: 0.30, r0: 5, r1: 30, color: 'rgba(255, 212, 59, 0.85)', width: 3 });
+      addFloater(gx, gy - 0.2, '+100', '#ffe066', 0.9, 13);
+      SoundFX.play('gold', comboNow);
+      vibrate(25);
+    }
     if (collected === 3 && !bonusPlan.spawned) {
       bonusPlan.spawned = true;
       bonusPlan.type = Math.random() < 0.5 ? 'worm' : 'snail';
@@ -3416,7 +3614,14 @@
 
   // ===== 업데이트 루프 =====
   function update(dt) {
+    // 타격감 타이머(흔들림·플래시·링)는 히트스톱 중에도, 스테이지가 끝난 뒤에도 계속 흐른다
+    updateFeel(dt);
     if (!running) return;
+
+    if (hitstopT > 0) {
+      hitstopT = Math.max(0, hitstopT - dt);   // 짧은 히트스톱 — 게임 로직을 잠깐 멈춰 타격이 '박히는' 느낌을 준다
+      return;
+    }
 
     timeLeft -= dt;
     if (timeLeft <= 0) {
@@ -3481,6 +3686,7 @@
     // 플레이어 이동 — 좌우는 자유롭게, 위·아래는 사다리(4) 칸에서만
     player.moveCd -= dt;
     player.fallCd = Math.max(0, player.fallCd - dt);
+    if (player.stompBounce > 0) player.stompBounce = Math.max(0, player.stompBounce - dt);
     let ix = dragDir.x;
     let iy = dragDir.y;
     if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
@@ -3581,6 +3787,7 @@
       if (!e.alive) continue;
       if (e.climbFx > 0) e.climbFx = Math.max(0, e.climbFx - dt);
       if (e.squash > 0) e.squash = Math.max(0, e.squash - dt);
+      if (e.trapFx > 0) e.trapFx = Math.max(0, e.trapFx - dt);
 
       // --- 구덩이에 빠진 방해꾼: 시간이 될 때까지 꼼짝 못 하고, 두더지를 해치지도 못한다 ---
       if (e.trapped > 0) {
@@ -3784,13 +3991,20 @@
     const sink = sinking ? 9 : 6;
     // 도트 스프라이트: 구덩이 속에 몸이 잠긴 채 흔들리며 발버둥(sink + shake). 로딩 전에는 기존 도형 fallback.
     const trapSize = SPRITE_SIZE - 6;
-    if (drawSprite(e.type, cx, cy + 1 + sink, trapSize, e.dir, 1, shake)) {
+    const entCy = cy + 1 + sink;
+    // 떨어지거나 밟힌 직후의 찌그러짐(squash) — 가로로 퍼지고 세로로 눌렸다가 풀린다
+    const sqK = e.trapFx > 0 ? Math.min(1, e.trapFx / TRAP_SQUASH_T) : 0;
+    ctx.save();
+    ctx.translate(cx, entCy);
+    ctx.scale(1 + 0.28 * sqK, 1 - 0.32 * sqK);
+    ctx.translate(-cx, -entCy);
+    if (drawSprite(e.type, cx, entCy, trapSize, e.dir, 1, shake)) {
       if (feastTimer > 0) {
         const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
-        drawSpriteTint(e.type, cx, cy + 1 + sink, trapSize, e.dir, blink, shake);
+        drawSpriteTint(e.type, cx, entCy, trapSize, e.dir, blink, shake);
       } else if (e.trapped < 1.2) {
         // 기존 노란 상자 색이 바뀌던 '곧 기어 나옴' 연출 — 노란 틴트로 깜빡인다
-        drawSpriteTint(e.type, cx, cy + 1 + sink, trapSize, e.dir, 0.32 + 0.28 * Math.sin(now * 18 + e.x), shake, 'rgba(255, 212, 59, 0.60)');
+        drawSpriteTint(e.type, cx, entCy, trapSize, e.dir, 0.32 + 0.28 * Math.sin(now * 18 + e.x), shake, 'rgba(255, 212, 59, 0.60)');
       }
     } else {
       ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
@@ -3805,6 +4019,7 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(spec.emoji, cx + shake, cy + sink - 2);
     }
+    ctx.restore();
     ctx.restore();
 
     // 구덩이 앞턱 흙: 아래 절반을 덮어 빠져 있는 느낌을 준다
@@ -3867,6 +4082,21 @@
     const now = performance.now() / 1000;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;   // 도트 스프라이트를 픽셀 보간 없이 선명하게
+
+    // 화면 흔들림(Screen Shake) — 남은 시간에 비례해 진폭이 줄고, 살짝 확대해 가장자리가 비지 않게 한다
+    const shakeAmt = shakeT > 0 && shakeDur > 0 ? shakeMag * (shakeT / shakeDur) : 0;
+    const shaking = shakeAmt > 0.05;
+    if (shaking) {
+      const sx = (Math.random() * 2 - 1) * shakeAmt;
+      const sy = (Math.random() * 2 - 1) * shakeAmt;
+      const kShake = Math.min(1, shakeAmt / 4.5);
+      const zoom = 1 + 0.03 * kShake;
+      ctx.save();
+      ctx.translate(canvas.width / 2 + sx, canvas.height / 2 + sy);
+      ctx.rotate((Math.random() * 2 - 1) * 0.005 * kShake);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-canvas.width / 2, -canvas.height / 2);
+    }
 
     // 추격 모드 붉은 펄스 틴트 (30초 전 여우 조기 추격 중에는 주황빛)
     const foxAlertNow = running && !chaseActive && enemies.some(e => e.alive && e.alert);
@@ -4226,7 +4456,21 @@
       moleBob = -Math.abs(Math.sin(player.walkPhase * Math.PI)) * 1.7;
       moleRot = Math.sin(player.walkPhase * Math.PI * 2) * 0.04;
     }
-    const moleCy = py + stompDrop + moleBob;
+    // 머리 밟기 직후 통통 튀는 탄성(스쿼시 & 스트레치 + 위로 튀는 반동)
+    let moleSx = 1, moleSy = 1, bounceY = 0;
+    if (player.stompBounce > 0) {
+      const b = Math.min(1, player.stompBounce / STOMP_BOUNCE_T);
+      const ph = (1 - b) * Math.PI * 3;
+      const wob = Math.cos(ph) * b;
+      bounceY = Math.abs(Math.sin(ph)) * 7 * b;
+      moleSx = 1 + 0.16 * wob;
+      moleSy = 1 - 0.18 * wob;
+    }
+    const moleCy = py + stompDrop + moleBob - bounceY;
+    ctx.save();
+    ctx.translate(px, moleCy);
+    ctx.scale(moleSx, moleSy);
+    ctx.translate(-px, -moleCy);
     if (drawSprite(moleKey, px, moleCy, SPRITE_SIZE, moleFacing, 1, 0, moleRot, molePivot)) {
       if (feastTimer > 0) {
         // 포식 모드: 두더지 몸에 황금빛이 감싸 흐른다 (기존 분홍빛 오라와 함께)
@@ -4240,6 +4484,7 @@
       ctx.fillStyle = '#1a1410';
       ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.restore();
 
     // 곡괭이 타격 궤적(스윙 호) + 타격 지점 섬광 — 곡괭이가 내려치는 순간부터 짧게 빛나고 사라진다
     for (const s of digSlashes) {
@@ -4348,6 +4593,46 @@
       ctx.fillText(f.text, f.x, yy);
     }
     ctx.globalAlpha = 1;
+
+    // 충격파·금빛 버스트 링 — 파티클·플로터 위에 그려 빛이 번쩍이는 느낌을 살린다
+    for (const r of fxRings) {
+      const k = Math.min(1, r.t / r.dur);
+      const ease = 1 - Math.pow(1 - k, 3);
+      const rr = r.r0 + (r.r1 - r.r0) * ease;
+      const a = Math.max(0, 1 - k);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = Math.max(1, r.width * (1 - k * 0.7));
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, rr, rr * r.squash, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (r.rays) {
+        // 금빛 방사형 버스트 — 중심에서 바깥으로 뻗는 빛살
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(1.2, r.width * 0.55 * (1 - k * 0.6));
+        for (let i = 0; i < r.rays; i++) {
+          const ang = r.rot + i * (Math.PI * 2 / r.rays);
+          const ra = rr * 0.42;
+          const rb = rr * (0.86 + 0.30 * (i % 2));
+          ctx.beginPath();
+          ctx.moveTo(r.x + Math.cos(ang) * ra, r.y + Math.sin(ang) * ra);
+          ctx.lineTo(r.x + Math.cos(ang) * rb, r.y + Math.sin(ang) * rb);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    // 순간 플래시 — 묵직한 타격 순간 화면 전체가 잠깐 번쩍인다
+    if (flashT > 0 && flashDur > 0) {
+      const fa = flashAlpha * (flashT / flashDur);
+      ctx.fillStyle = `rgba(${flashRgb}, ${fa.toFixed(3)})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.globalAlpha = 1;
+    if (shaking) ctx.restore();
   }
 
   function loop(ts) {

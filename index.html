@@ -2733,7 +2733,9 @@
       modeBox.classList.remove('feast', 'warn');
     }
     if (bonusPlan) {
-      legendBonus.textContent = bonusPlan.spawned ? '보너스 아이템 등장!' : '3개→🐛 또는 🐌 랜덤 1종';
+      legendBonus.textContent = bonusPlan.spawned
+        ? '보너스 아이템 등장!'
+        : (buriedTotal ? '🪙 흙 속 묻힌 황금 = 파면 바로 획득' : '3개→🐛 또는 🐌 랜덤 1종');
     }
   }
 
@@ -2868,7 +2870,7 @@
     goldTotal = golds.length + buriedTotal;
     legendBonus.textContent = buriedTotal
       ? '🪙 흙 속 묻힌 황금 = 파면 바로 획득'
-      : '3개→🐛 또는 🐌 램덤 1종';
+      : '3개→🐛 또는 🐌 랜덤 1종';
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
       trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false,

@@ -3499,6 +3499,29 @@
       return moves.map((m, i) => ({ type: enemies[i].type, moves: m }));
     },
     tileCenter(gx, gy) { return { x: gx * TILE + TILE / 2, y: gy * TILE + TILE / 2 }; },
+    // 버튼 안 라벨(span) 위에 터치 탭을 보내 실제 touchstart 핸들러를 타게 한다
+    touchTap(which) {
+      const map = { left: digLeftBtn, down: digDownBtn, right: digRightBtn };
+      const btn = map[which] || digLeftBtn;
+      const target = btn.querySelector('.dig-label');
+      const r = target.getBoundingClientRect();
+      const t = new Touch({ identifier: (Date.now() % 1000) + 1, target, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 });
+      const ev = new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], targetTouches: [t], changedTouches: [t] });
+      target.dispatchEvent(ev);
+      return { pressedNow: btn.classList.contains('pressed'), defaultPrevented: ev.defaultPrevented };
+    },
+    // 화면 좌표(x1,y1)에서 (x2,y2)로 손가락을 끌어 전체 화면 드래그(touch) 경로를 탄다
+    async touchDrag(x1, y1, x2, y2, holdMs = 320, steps = 4) {
+      const target = document.elementFromPoint(x1, y1);
+      const mk = (x, y) => new Touch({ identifier: 77, target, clientX: x, clientY: y });
+      const fire = (type, x, y) => target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [mk(x, y)], targetTouches: type === 'touchend' ? [] : [mk(x, y)], changedTouches: [mk(x, y)] }));
+      fire('touchstart', x1, y1);
+      await new Promise(r => setTimeout(r, 20));
+      for (let i = 1; i <= steps; i++) fire('touchmove', x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps);
+      await new Promise(r => setTimeout(r, holdMs));
+      fire('touchend', x2, y2);
+      return { target: target && (target.id || target.className || target.tagName) };
+    },
     pixel(x, y) { const d = ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2], d[3]]; }
   };
 

@@ -3078,6 +3078,7 @@
         legendBonus: legendBonus.textContent,
         overlayHidden: overlay.classList.contains('hidden'),
         grid: grid.map(r => r.join('')),
+        holes: holes.map(h => ({ x: h.x, y: h.y })),
         touchActive: !!touchStart,
         pointerActive: !!pointerStart,
         dragDir: { x: dragDir.x, y: dragDir.y },
@@ -3091,6 +3092,7 @@
         digBtnRects: ['digLeftBtn', 'digDownBtn', 'digRightBtn'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return { id, left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }),
         soundMuted: SoundFX.isMuted(),
         muteLabel: document.getElementById('muteBtn').textContent,
+        titleHidden: document.getElementById('titleScreen').classList.contains('hidden'),
         errors: window.__testErrors || []
       };
     },
@@ -3115,7 +3117,56 @@
     stopKeepTime() { if (window.__ka) clearInterval(window.__ka); window.__ka = null; return true; },
     releaseAll() { touchStart = null; pointerStart = null; dragDir = { x: 0, y: 0 }; return true; },
     hideOverlay() { overlay.classList.add('hidden'); return true; },
-    showOverlay() { overlay.classList.remove('hidden'); return true; }
+    showOverlay() { overlay.classList.remove('hidden'); return true; },
+    showTitle(v) { document.getElementById('titleScreen').classList.toggle('hidden', !v); return true; },
+    desc(el) { return el ? (el.tagName + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '')) : 'null'; },
+    async simulateDrag(x0, y0, x1, y1, holdMs = 320, steps = 4) {
+      const el = document.elementFromPoint(x0, y0);
+      const desc = this.desc(el);
+      if (!el) return { error: 'no element at ' + x0 + ',' + y0 };
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const mk = (x, y) => new Touch({ identifier: 7, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+      const fire = (type, x, y) => {
+        const t = mk(x, y);
+        const active = (type === 'touchend' || type === 'touchcancel') ? [] : [t];
+        const ev = new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: active, targetTouches: active, changedTouches: [t] });
+        el.dispatchEvent(ev);
+        return ev.defaultPrevented;
+      };
+      const before = { x: player.x, y: player.y };
+      const prevented = [fire('touchstart', x0, y0)];
+      const afterStart = { touchActive: !!touchStart, dragDir: { x: dragDir.x, y: dragDir.y } };
+      for (let i = 1; i <= steps; i++) {
+        prevented.push(fire('touchmove', x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps));
+        await sleep(8);
+      }
+      const dirAfter = { x: dragDir.x, y: dragDir.y };
+      await sleep(holdMs);
+      const during = { x: player.x, y: player.y };
+      prevented.push(fire('touchend', x1, y1));
+      await sleep(30);
+      const afterEnd = { touchActive: !!touchStart, dragDir: { x: dragDir.x, y: dragDir.y } };
+      return { targetDesc: desc, before, afterStart, dirAfter, during, afterEnd, prevented };
+    },
+    async simulateTap(x, y) {
+      const el = document.elementFromPoint(x, y);
+      if (!el) return { error: 'no element at ' + x + ',' + y };
+      const desc = this.desc(el);
+      const mk = (x, y) => new Touch({ identifier: 9, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+      const fire = (type, x, y) => {
+        const t = mk(x, y);
+        const active = (type === 'touchend' || type === 'touchcancel') ? [] : [t];
+        const ev = new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: active, targetTouches: active, changedTouches: [t] });
+        el.dispatchEvent(ev);
+        return ev.defaultPrevented;
+      };
+      const p0 = { x: player.x, y: player.y };
+      const preventedStart = fire('touchstart', x, y);
+      const afterStart = { touchActive: !!touchStart, dragDir: { x: dragDir.x, y: dragDir.y }, player: { x: player.x, y: player.y } };
+      const preventedEnd = fire('touchend', x, y);
+      await new Promise(r => setTimeout(r, 40));
+      return { targetDesc: desc, before: p0, preventedStart, preventedEnd, afterStart, afterEnd: { touchActive: !!touchStart, dragDir: { x: dragDir.x, y: dragDir.y }, player: { x: player.x, y: player.y } } };
+    }
   };
 
   init();

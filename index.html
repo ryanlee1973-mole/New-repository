@@ -73,7 +73,13 @@
     font-size: 12px;
     font-weight: 700;
     color: #ffe8a3;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
   }
+  .stage-badge:active { transform: translateY(1px); filter: brightness(1.12); }
   .heart-chip {
     display: inline-flex;
     align-items: center;
@@ -713,6 +719,543 @@
     text-overflow: ellipsis;
   }
   .toast.hidden { display: none; }
+
+  /* ===== 3단계 화면 흐름: 타이틀 → 로비(주간순위) → 게임 ===== */
+  #gameScreen.hidden { display: none; }
+  .lobby-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    justify-content: center;
+    background:
+      radial-gradient(120% 60% at 50% -8%, rgba(255, 176, 66, 0.34) 0%, rgba(255, 176, 66, 0) 62%),
+      radial-gradient(90% 40% at 50% 108%, rgba(120, 70, 30, 0.45) 0%, rgba(120, 70, 30, 0) 70%),
+      linear-gradient(180deg, #271c14 0%, #1b130d 55%, #120d09 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .lobby-screen.hidden { display: none; }
+  .lobby-screen::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 220, 150, 0.07) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.25));
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.25));
+  }
+  .lobby-inner {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  @keyframes lobbyCardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .lobby-screen:not(.hidden) .lobby-top,
+  .lobby-screen:not(.hidden) .lobby-hearts,
+  .lobby-screen:not(.hidden) .rank-card,
+  .lobby-screen:not(.hidden) .lobby-footer {
+    animation: lobbyCardIn .32s ease both;
+  }
+  .lobby-screen:not(.hidden) .lobby-hearts { animation-delay: .04s; }
+  .lobby-screen:not(.hidden) .rank-card { animation-delay: .08s; }
+  .lobby-screen:not(.hidden) .lobby-footer { animation-delay: .12s; }
+
+  /* 상단 재화·진행도 바 */
+  .lobby-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    gap: 6px;
+  }
+  .res-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #36281e, #281d15);
+    border: 1.5px solid #5b432c;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.14), 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+  .res-ico {
+    flex: none;
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: radial-gradient(circle at 35% 25%, #4a3727, #201710);
+    font-size: 15px;
+    line-height: 1;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.5);
+  }
+  .res-col { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .res-label { font-size: 9px; font-weight: 700; color: #b8a593; letter-spacing: -0.1px; white-space: nowrap; }
+  .res-col b { font-size: 14px; font-weight: 900; color: #ffe08a; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .res-chip.score .res-col b { color: #fff; }
+  .res-chip.res-prog { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; }
+  .res-prog-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; line-height: 1.1; }
+  .res-prog-top b { font-size: 11px; font-weight: 900; color: #ffe08a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .prog-track { height: 11px; border-radius: 999px; background: #17100b; border: 1px solid #4a372a; overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ffb703, #ffd43b 55%, #fff3b0); box-shadow: 0 0 8px rgba(255, 212, 59, .55); transition: width .45s ease; }
+
+  /* 하트(행동력) 바 */
+  .lobby-hearts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px 4px 10px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #34261d, #271c15);
+    border: 1.5px solid #5b432c;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.12), 0 4px 10px rgba(0, 0, 0, 0.28);
+  }
+  .lh-list { display: flex; align-items: center; gap: 3px; }
+  .lh-heart {
+    font-size: 24px;
+    line-height: 1;
+    transition: color .2s, text-shadow .2s, transform .2s;
+  }
+  .lh-heart.on {
+    color: #ff5c8a;
+    text-shadow: 0 0 10px rgba(255, 92, 138, 0.55), 0 2px 0 #a61e4d;
+    animation: heartBeat 2.4s ease-in-out infinite;
+  }
+  .lh-heart.off { color: #4b3a2e; text-shadow: none; }
+  .lh-heart:nth-child(2) { animation-delay: .2s; }
+  .lh-heart:nth-child(3) { animation-delay: .4s; }
+  .lh-heart:nth-child(4) { animation-delay: .6s; }
+  .lh-heart:nth-child(5) { animation-delay: .8s; }
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    8% { transform: scale(1.14); }
+    16% { transform: scale(1); }
+  }
+  .lh-side { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .lh-timer {
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffe8a3;
+    background: #1f1711;
+    border: 1px solid #4a372a;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .lh-plus {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid #8a1f3d;
+    background: radial-gradient(circle at 35% 25%, #ffd0dc 0%, #ff7a9c 38%, #e83e6a 100%);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    padding: 0 0 2px;
+    box-shadow: 0 3px 0 #8a1f3d, 0 5px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+  }
+  .lh-plus:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a1f3d, 0 3px 5px rgba(0, 0, 0, 0.35); }
+
+  /* 주간순위 카드 */
+  .rank-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #34261d 0%, #2a1f17 100%);
+    border: 2px solid #5b432c;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.14), 0 10px 22px rgba(0, 0, 0, 0.42);
+  }
+  .rank-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background:
+      radial-gradient(120% 120% at 15% 0%, rgba(255, 236, 190, 0.35) 0%, rgba(255, 236, 190, 0) 55%),
+      linear-gradient(180deg, #ff9857 0%, #ef6a33 55%, #d4461f 100%);
+    border: 1px solid rgba(255, 226, 170, 0.6);
+    box-shadow: 0 3px 0 #8d3112, 0 6px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .rank-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.2px;
+    text-shadow: 0 1px 0 rgba(120, 36, 8, 0.75), 0 2px 4px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+  }
+  .rank-deadline {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff7e6;
+    background: rgba(80, 22, 4, 0.34);
+    border: 1px solid rgba(255, 226, 170, 0.35);
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  }
+  .rank-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #3b2c20, #30241b);
+    border: 1px solid #4e3a2a;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.08);
+  }
+  .lb-row.me {
+    background: linear-gradient(90deg, rgba(255, 212, 59, 0.30), rgba(255, 212, 59, 0.08));
+    border-color: rgba(255, 212, 59, 0.72);
+  }
+  .lb-rank {
+    flex: none;
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #231a13;
+    border: 1px solid #5a4330;
+    color: #ffe8a3;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .lb-rank.top1 { background: linear-gradient(180deg, #ffe066, #f5a623); color: #4a2400; border-color: #fff0b0; }
+  .lb-rank.top2 { background: linear-gradient(180deg, #e9ecef, #adb5bd); color: #343a40; border-color: #f8f9fa; }
+  .lb-rank.top3 { background: linear-gradient(180deg, #f0b27a, #c9753a); color: #3a1c04; border-color: #ffd8b0; }
+  .lb-rank.me { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.35); }
+  .lb-avatar {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 32%, #fff3d6 0%, #ecc98f 78%, #cfa160 100%);
+    border: 2px solid #6a4c2c;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .lb-avatar img { width: 38px; height: 38px; object-fit: contain; display: block; -webkit-user-drag: none; }
+  .lb-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .lb-name { font-size: 11.5px; font-weight: 800; color: #f8e9d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+  .lb-title { color: #ffd43b; font-size: 10px; font-weight: 800; }
+  .lb-score { font-size: 15px; font-weight: 900; color: #fff; letter-spacing: -0.2px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .lb-score .unit { font-size: 9.5px; font-weight: 700; color: #cbbba8; margin-left: 1px; }
+  .lb-row.me .lb-score { color: #ffe066; }
+  .lb-mybadge {
+    flex: none;
+    font-size: 10px;
+    font-weight: 900;
+    color: #24180c;
+    background: linear-gradient(180deg, #ffe066, #f5a623);
+    border-radius: 8px;
+    padding: 5px 7px;
+    box-shadow: 0 2px 0 #8a4a0c;
+  }
+  .lb-vs, .lb-heart {
+    flex: none;
+    height: 34px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 70ms ease, box-shadow 70ms ease;
+  }
+  .lb-vs {
+    width: 42px;
+    font-size: 13px;
+    letter-spacing: -0.3px;
+    color: #5a2600;
+    background: linear-gradient(180deg, #ffe98a 0%, #ffc233 48%, #f08c00 100%);
+    border: 1.5px solid #8a4a0c;
+    box-shadow: 0 3px 0 #8a4a0c, 0 5px 7px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 250, 220, 0.8);
+    text-shadow: 0 1px 0 rgba(255, 245, 200, 0.6);
+  }
+  .lb-heart {
+    width: 50px;
+    gap: 1px;
+    font-size: 14px;
+    background: linear-gradient(180deg, #ffa3be 0%, #ff6b93 48%, #e83e6a 100%);
+    border: 1.5px solid #a61e4d;
+    box-shadow: 0 3px 0 #a61e4d, 0 5px 7px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 230, 240, 0.75);
+    text-shadow: 0 1px 0 rgba(130, 20, 55, 0.6);
+  }
+  .lb-heart span { font-size: 9px; font-weight: 800; opacity: 0.95; letter-spacing: -0.2px; }
+  .lb-vs:active, .lb-heart:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+  .lb-heart.sent, .lb-heart:disabled {
+    background: #2a211a;
+    border-color: #43332a;
+    color: #8a7a6e;
+    box-shadow: 0 3px 0 #1a130e, inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    text-shadow: none;
+    cursor: default;
+  }
+  .lb-heart.pop { animation: heartSendPop .4s ease; }
+  @keyframes heartSendPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+
+  /* 우정점수 게이지 바 */
+  .friend-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px 1px;
+  }
+  .fb-label { flex: none; font-size: 10.5px; font-weight: 900; color: #ffd8a8; letter-spacing: -0.2px; }
+  .fb-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 23px;
+    border-radius: 999px;
+    background: #1b130d;
+    border: 1px solid #4e3a2a;
+    overflow: hidden;
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5);
+  }
+  .fb-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff6b93 0%, #ff8fab 45%, #ffd43b 100%);
+    box-shadow: 0 0 10px rgba(255, 143, 171, 0.55);
+    transition: width .4s cubic-bezier(.2, .8, .3, 1);
+  }
+  .fb-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: -0.25px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .fb-gift { flex: none; font-size: 19px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)); }
+  .friend-bar.bump .fb-track { animation: fbBump .45s ease; }
+  @keyframes fbBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.04); box-shadow: 0 0 0 3px rgba(255, 143, 171, 0.35); }
+    100% { transform: scale(1); }
+  }
+
+  /* 하단 컨트롤 */
+  .lobby-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lobby-stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #2c2119;
+    border: 1.5px solid #6b4f33;
+    color: #ffe8a3;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    box-shadow: 0 3px 0 #1a130e, inset 0 1px 0 rgba(255, 226, 170, 0.12);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .lobby-stage-badge:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a130e; }
+  .lobby-stage-badge .lsb-caret { font-size: 10px; color: #cbbba8; }
+  .lobby-start-btn {
+    position: relative;
+    width: min(100%, 250px);
+    height: 68px;
+    border-radius: 20px;
+    border: 2px solid #7a3305;
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(122, 45, 0, 0.9), 0 4px 8px rgba(0, 0, 0, 0.4);
+    background:
+      radial-gradient(100% 70% at 50% 0%, rgba(255, 248, 214, 0.6) 0%, rgba(255, 248, 214, 0) 60%),
+      linear-gradient(180deg, #ffd75e 0%, #ffa41e 46%, #e45d0c 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 246, 210, 0.9),
+      inset 0 -5px 0 rgba(120, 42, 2, 0.5),
+      0 7px 0 #7a3305,
+      0 12px 18px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 70ms ease, box-shadow 70ms ease, filter 70ms ease;
+  }
+  .lobby-start-btn::after {
+    content: "";
+    position: absolute;
+    left: 10px; right: 10px; top: 4px; height: 40%;
+    border-radius: 14px 14px 60% 60% / 14px 14px 100% 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  .lobby-start-btn:active {
+    transform: translateY(5px);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 246, 210, 0.6),
+      inset 0 -3px 0 rgba(120, 42, 2, 0.5),
+      0 2px 0 #7a3305,
+      0 4px 8px rgba(0, 0, 0, 0.5);
+  }
+  .lobby-start-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-stage-badge:focus-visible, .lh-plus:focus-visible, .lb-vs:focus-visible, .lb-heart:focus-visible {
+    outline: 3px solid #ffe08a;
+    outline-offset: 2px;
+  }
+  .lobby-icon-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+  .lobby-icon-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: 54px;
+    padding: 4px 2px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #3b2c21 0%, #2b2018 100%);
+    border: 1.5px solid #5b432c;
+    box-shadow: 0 4px 0 #1a130e, 0 6px 8px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 226, 170, 0.12);
+    color: #f1e3cf;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .lobby-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1a130e, 0 3px 5px rgba(0, 0, 0, 0.3); }
+  .lobby-icon-btn .lib-ico { font-size: 20px; line-height: 1.1; }
+  .lobby-icon-btn .lib-label { font-size: 10px; font-weight: 800; letter-spacing: -0.2px; color: #e2cfb6; }
+  .lobby-icon-btn.muted .lib-ico { filter: grayscale(0.8); opacity: .7; }
+
+  /* 우정 선물 연출 */
+  .lobby-gift {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    z-index: 260;
+    transform: translate(-50%, -50%) scale(0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 16px 22px 14px;
+    border-radius: 20px;
+    background: radial-gradient(120% 120% at 50% 0%, #ffe9a6 0%, #ffb703 55%, #f08c00 100%);
+    border: 2px solid #fff3c4;
+    box-shadow: 0 0 0 6px rgba(255, 212, 59, 0.28), 0 16px 36px rgba(0, 0, 0, 0.55);
+    color: #3a1c00;
+    font-weight: 900;
+    font-size: 15px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .lobby-gift .gift-ico { font-size: 40px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+  .lobby-gift.show { animation: giftPop 2.1s ease forwards; }
+  @keyframes giftPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-6deg); }
+    12% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(3deg); }
+    22% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+    78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -64%) scale(.96); }
+  }
+
+  /* VS 도전 모달 */
+  .vs-panel { max-width: 360px; }
+  .vs-body { padding: 2px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .vs-avatars { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+  .vs-side { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 96px; }
+  .vs-avatar {
+    width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 32%, #fff3d6 0%, #ecc98f 78%, #cfa160 100%);
+    border: 2px solid #6a4c2c;
+  }
+  .vs-avatar img { width: 58px; height: 58px; object-fit: contain; display: block; }
+  .vs-side.me .vs-avatar { border-color: rgba(255, 212, 59, 0.8); box-shadow: 0 0 0 3px rgba(255, 212, 59, 0.2); }
+  .vs-who { font-size: 12px; font-weight: 800; color: #f1e3cf; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+  .vs-side b { font-size: 15px; font-weight: 900; color: #fff; }
+  .vs-side.me b { color: #ffe066; }
+  .vs-badge {
+    font-size: 18px; font-weight: 900; color: #fff; font-style: italic;
+    background: linear-gradient(180deg, #ff7a59, #d6331b);
+    border: 2px solid #ffd8a8; border-radius: 12px; padding: 4px 9px;
+    box-shadow: 0 3px 0 #8a1f10; text-shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  .vs-goal {
+    margin: 0; font-size: 13px; font-weight: 700; color: #ffe8a3; text-align: center; line-height: 1.55;
+    background: rgba(255, 212, 59, 0.08); border: 1px dashed rgba(255, 212, 59, 0.4);
+    border-radius: 10px; padding: 8px 10px; width: 100%;
+  }
+  .vs-goal b { color: #fff; }
+  .vs-actions { display: flex; gap: 8px; width: 100%; justify-content: center; }
+  .vs-actions .btn { flex: 1; padding: 12px 10px; }
+  .vs-actions .btn-ghost { flex: 0 0 auto; padding: 12px 16px; }
+
+  @media (max-height: 700px) {
+    .lobby-inner { gap: 7px; }
+    .lobby-start-btn { height: 56px; font-size: 22px; }
+    .lobby-icon-btn { height: 46px; }
+    .lb-avatar { width: 34px; height: 34px; }
+    .lb-avatar img { width: 32px; height: 32px; }
+    .lb-row { padding: 3px 6px; }
+    .lh-heart { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -729,14 +1272,73 @@
   </div>
 </div>
 
-<div class="wrap" id="gameScreen">
+<!-- 2단계: 주간순위 로비 -->
+<div class="lobby-screen hidden" id="lobbyScreen">
+  <div class="lobby-inner">
+    <div class="lobby-top">
+      <div class="res-chip gold" title="지금까지 모은 황금">
+        <span class="res-ico" aria-hidden="true">🪙</span>
+        <div class="res-col"><span class="res-label">누적 황금</span><b id="lobbyGold">0</b></div>
+      </div>
+      <div class="res-chip score" title="역대 최고 점수">
+        <span class="res-ico" aria-hidden="true">🏅</span>
+        <div class="res-col"><span class="res-label">최고 점수</span><b id="lobbyBest">0</b></div>
+      </div>
+      <div class="res-chip res-prog" title="31개 스테이지 클리어 진행률">
+        <div class="res-prog-top"><span class="res-label">스테이지 진행</span><b id="lobbyProgTxt">0/31 · 0%</b></div>
+        <div class="prog-track"><div class="prog-fill" id="lobbyProgFill"></div></div>
+      </div>
+    </div>
+
+    <div class="lobby-hearts">
+      <div class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5">
+        <span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span>
+      </div>
+      <div class="lh-side">
+        <span class="lh-timer" id="lobbyHeartTimer">♥ 가득 참</span>
+        <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="하트 회복 안내">+</button>
+      </div>
+    </div>
+
+    <section class="rank-card" aria-label="주간순위">
+      <div class="rank-banner">
+        <span class="rank-title">🏆 주간순위</span>
+        <span class="rank-deadline" id="lobbyDeadline">⏰ 2일 후 마감</span>
+      </div>
+      <div class="rank-list" id="lobbyRankList"></div>
+      <div class="friend-bar" id="lobbyFriendBar">
+        <span class="fb-label">우정점수</span>
+        <div class="fb-track">
+          <div class="fb-fill" id="lobbyFriendFill"></div>
+          <span class="fb-text" id="lobbyFriendText">0 / 100 · 하트 보내고 선물받기 🎁</span>
+        </div>
+        <span class="fb-gift" aria-hidden="true">🎁</span>
+      </div>
+    </section>
+
+    <div class="lobby-footer">
+      <button class="lobby-stage-badge" id="lobbyStageBadge" type="button" title="스테이지 선택">
+        <span aria-hidden="true">⛏️</span><span id="lobbyStageBadgeTxt">도전: 튜토리얼 (1/31)</span><span class="lsb-caret" aria-hidden="true">▾</span>
+      </button>
+      <button class="lobby-start-btn" id="lobbyStartBtn" type="button">게임시작</button>
+      <div class="lobby-icon-row">
+        <button class="lobby-icon-btn" id="lobbyStageBtn" type="button"><span class="lib-ico" aria-hidden="true">🗺️</span><span class="lib-label">스테이지</span></button>
+        <button class="lobby-icon-btn" id="lobbyRankBtn" type="button"><span class="lib-ico" aria-hidden="true">🏆</span><span class="lib-label">상세 랭킹</span></button>
+        <button class="lobby-icon-btn" id="lobbySoundBtn" type="button" aria-pressed="false"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span><span class="lib-label" id="lobbySoundLabel">사운드</span></button>
+        <button class="lobby-icon-btn" id="lobbyTitleBtn" type="button"><span class="lib-ico" aria-hidden="true">🏠</span><span class="lib-label">타이틀</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="gameScreen">
   <header>
     <div class="top-row">
       <h1>황금 두더지 v4</h1>
       <div class="top-right">
         <button class="mute-btn" id="muteBtn" type="button" aria-label="효과음 음소거" aria-pressed="false" title="효과음 켜기/끄기">🔊</button>
         <div class="heart-chip" id="heartChip" title="하트 (10분마다 1개 회복)">♥ <b id="heartMini">5/5</b></div>
-        <div class="stage-badge" id="stageLabel">튜토리얼 (1/31)</div>
+        <button class="stage-badge" id="stageLabel" type="button" title="로비로 돌아가기" aria-label="로비로 돌아가기">🏠 튜토리얼 (1/31)</button>
       </div>
     </div>
     <div class="stats">
@@ -767,6 +1369,7 @@
       </p>
       <button class="btn" id="startBtn">게임 시작</button>
       <div class="ov-secondary">
+        <button class="btn-ghost" id="ovLobbyBtn" type="button">로비</button>
         <button class="btn-ghost" id="ovStageBtn" type="button">스테이지 선택</button>
         <button class="btn-ghost" id="ovTitleBtn" type="button">타이틀</button>
       </div>
@@ -847,6 +1450,38 @@
   </div>
 </div>
 
+<!-- VS 도전 -->
+<div class="modal hidden" id="vsModal" role="dialog" aria-modal="true" aria-labelledby="vsTitle">
+  <div class="modal-panel vs-panel">
+    <div class="modal-head">
+      <h2 id="vsTitle">⚔️ VS 도전</h2>
+      <button class="modal-close" id="vsCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="vs-body">
+      <div class="vs-avatars">
+        <div class="vs-side me">
+          <div class="vs-avatar"><img src="sprite-mole.png" alt="나" draggable="false"></div>
+          <span class="vs-who">나</span>
+          <b id="vsMyScore">0점</b>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="vs-side">
+          <div class="vs-avatar"><img id="vsRivalImg" src="sprite-cat.png" alt="" draggable="false"></div>
+          <span class="vs-who" id="vsRivalName">라이벌</span>
+          <b id="vsRivalScore">0점</b>
+        </div>
+      </div>
+      <p class="vs-goal" id="vsGoal"></p>
+      <div class="vs-actions">
+        <button class="btn" id="vsStartBtn" type="button">도전 시작</button>
+        <button class="btn-ghost" id="vsCloseGhost" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lobby-gift" id="lobbyGift" aria-live="polite"><div class="gift-ico">🎁</div><div class="gift-txt" id="lobbyGiftTxt"></div></div>
+
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -904,6 +1539,42 @@
   const titleStageBtn = document.getElementById('titleStageBtn');
   const titleRankBtn = document.getElementById('titleRankBtn');
   const titleHeartChargeBtn = document.getElementById('titleHeartChargeBtn');
+
+  // 로비(주간순위) 화면
+  const lobbyScreen = document.getElementById('lobbyScreen');
+  const lobbyGold = document.getElementById('lobbyGold');
+  const lobbyBest = document.getElementById('lobbyBest');
+  const lobbyProgTxt = document.getElementById('lobbyProgTxt');
+  const lobbyProgFill = document.getElementById('lobbyProgFill');
+  const lobbyHeartRow = document.getElementById('lobbyHeartRow');
+  const lobbyHeartTimer = document.getElementById('lobbyHeartTimer');
+  const lobbyHeartPlus = document.getElementById('lobbyHeartPlus');
+  const lobbyDeadline = document.getElementById('lobbyDeadline');
+  const lobbyRankList = document.getElementById('lobbyRankList');
+  const lobbyFriendBar = document.getElementById('lobbyFriendBar');
+  const lobbyFriendFill = document.getElementById('lobbyFriendFill');
+  const lobbyFriendText = document.getElementById('lobbyFriendText');
+  const lobbyStageBadge = document.getElementById('lobbyStageBadge');
+  const lobbyStageBadgeTxt = document.getElementById('lobbyStageBadgeTxt');
+  const lobbyStartBtn = document.getElementById('lobbyStartBtn');
+  const lobbyStageBtn = document.getElementById('lobbyStageBtn');
+  const lobbyRankBtn = document.getElementById('lobbyRankBtn');
+  const lobbySoundBtn = document.getElementById('lobbySoundBtn');
+  const lobbySoundIco = document.getElementById('lobbySoundIco');
+  const lobbySoundLabel = document.getElementById('lobbySoundLabel');
+  const lobbyTitleBtn = document.getElementById('lobbyTitleBtn');
+  const lobbyGift = document.getElementById('lobbyGift');
+  const lobbyGiftTxt = document.getElementById('lobbyGiftTxt');
+  const vsModal = document.getElementById('vsModal');
+  const vsCloseBtn = document.getElementById('vsCloseBtn');
+  const vsCloseGhost = document.getElementById('vsCloseGhost');
+  const vsStartBtn = document.getElementById('vsStartBtn');
+  const vsMyScore = document.getElementById('vsMyScore');
+  const vsRivalImg = document.getElementById('vsRivalImg');
+  const vsRivalName = document.getElementById('vsRivalName');
+  const vsRivalScore = document.getElementById('vsRivalScore');
+  const vsGoal = document.getElementById('vsGoal');
+  const ovLobbyBtn = document.getElementById('ovLobbyBtn');
 
   const stageModal = document.getElementById('stageModal');
   const stageCloseBtn = document.getElementById('stageCloseBtn');
@@ -1074,6 +1745,13 @@
     muteBtn.classList.toggle('muted', m);
     muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
     muteBtn.setAttribute('aria-label', m ? '효과음 켜기' : '효과음 음소거');
+    if (lobbySoundIco) lobbySoundIco.textContent = m ? '🔇' : '🔊';
+    if (lobbySoundBtn) {
+      lobbySoundBtn.classList.toggle('muted', m);
+      lobbySoundBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+      lobbySoundBtn.setAttribute('aria-label', m ? '효과음 켜기' : '효과음 음소거');
+    }
+    if (lobbySoundLabel) lobbySoundLabel.textContent = m ? '음소거' : '사운드';
   }
 
   // 짧은 햅틱 진동 — 음소거 상태이거나 미지원 기기면 아무 일도 하지 않는다
@@ -1340,7 +2018,11 @@
       heartUpdatedAt: Date.now(),
       stages: {},                    // { [stageIdx]: { stars, bestScore, clears, plays } }
       weekly: { weekKey: weekInfo().key, score: 0, best: 0 },
-      lastStage: 0
+      lastStage: 0,
+      totalGold: 0,                  // 누적 황금 수
+      bestScore: 0,                  // 역대 최고 점수
+      selectedStage: null,           // 로비에서 고른 도전 스테이지 (null = 다음 도전 자동)
+      friendship: { gauge: 0, dayKey: '', sent: [] }   // 우정점수 게이지 · 하루 1회 보낸 라이벌 기록
     };
   }
   function normalizeProfile(raw) {
@@ -1352,6 +2034,26 @@
     p.hearts = clampInt(raw.hearts, 0, MAX_HEARTS);
     p.heartUpdatedAt = Number(raw.heartUpdatedAt) || Date.now();
     p.lastStage = clampInt(raw.lastStage, 0, STAGES.length - 1, 0);
+    p.totalGold = clampInt(raw.totalGold, 0, 9999999, 0);
+    p.bestScore = clampInt(raw.bestScore, 0, 99999999, 0);
+    if (!raw.bestScore) {
+      // 기존 저장 데이터에 최고점이 없으면 스테이지별 최고 기록에서 복원
+      let best = 0;
+      for (const k of Object.keys(p.stages)) {
+        const s = p.stages[k];
+        if (s && Number.isFinite(Number(s.bestScore))) best = Math.max(best, Number(s.bestScore));
+      }
+      p.bestScore = best;
+    }
+    p.selectedStage = (raw.selectedStage === null || raw.selectedStage === undefined)
+      ? null
+      : clampInt(raw.selectedStage, 0, STAGES.length - 1, 0);
+    const f = (raw.friendship && typeof raw.friendship === 'object') ? raw.friendship : {};
+    p.friendship = {
+      gauge: clampInt(f.gauge, 0, 100, 0),
+      dayKey: typeof f.dayKey === 'string' ? f.dayKey : '',
+      sent: Array.isArray(f.sent) ? f.sent.filter(n => Number.isInteger(n) && n >= 0 && n < RIVALS.length) : []
+    };
     p.version = 4;
     return p;
   }
@@ -1408,6 +2110,9 @@
     if (cleared) rec.clears = (rec.clears || 0) + 1;
     profile.stages[stage] = rec;
     if (cleared) profile.lastStage = stage;
+    profile.bestScore = Math.max(profile.bestScore || 0, finalScore || 0);
+    // 고른 스테이지를 클리어했으면 도전 배지를 "다음 스테이지"로 자동 진행
+    if (cleared && profile.selectedStage === stage) profile.selectedStage = null;
     const wk = ensureWeekly();
     wk.score += Math.max(0, finalScore || 0);
     wk.best = Math.max(wk.best || 0, finalScore || 0);
@@ -1415,18 +2120,227 @@
   }
 
   // ===== 랭킹용 더미 라이벌 =====
+  // title: 칭호 · sprite: 로비 순위 카드에 쓰는 도트 캐릭터(4종 스프라이트 재사용)
   const RIVALS = [
-    { name: '황금두더지왕', score: 12800 },
-    { name: '두더지헌터', score: 9450 },
-    { name: '땅파기장인', score: 7120 },
-    { name: '지렁이러버', score: 4680 },
-    { name: '달팽이질주', score: 2950 },
-    { name: '초보두더지', score: 1240 }
+    { name: '황금두더지왕', title: '전왕', score: 12800, sprite: 'sprite-fox.png' },
+    { name: '두더지헌터', title: '전설', score: 9450, sprite: 'sprite-badger.png' },
+    { name: '땅파기장인', title: '장인', score: 7120, sprite: 'sprite-cat.png' },
+    { name: '지렁이러버', title: '탐험', score: 4680, sprite: 'sprite-mole.png' },
+    { name: '달팽이질주', title: '돌풍', score: 2950, sprite: 'sprite-fox.png' },
+    { name: '초보두더지', title: '견습', score: 1240, sprite: 'sprite-cat.png' }
   ];
   const STAGE_RIVAL_NAMES = ['황금두더지왕', '두더지헌터', '땅파기장인', '여우사냥꾼', '광산지기', '땅속의신'];
   function rivalStageBest(idx) {
     const base = 900 + (idx % 10) * 120 + Math.floor(idx / 10) * 250;
     return { name: STAGE_RIVAL_NAMES[idx % STAGE_RIVAL_NAMES.length], score: base + ((idx * 137) % 240) };
+  }
+
+  // ===== 주간순위 로비 (2단계 화면) =====
+  let vsRivalId = null;       // VS 모달에서 고른 라이벌
+  let lobbyGiftTimer = 0;
+
+  function dayKeyOf(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  // 우정점수: 하루에 한 번, 라이벌당 하트 1개(+25)를 보낼 수 있다. 날짜가 바뀌면 보낸 기록만 초기화.
+  function ensureFriendship() {
+    if (!profile.friendship || typeof profile.friendship !== 'object') profile.friendship = { gauge: 0, dayKey: '', sent: [] };
+    const f = profile.friendship;
+    if (!Array.isArray(f.sent)) f.sent = [];
+    if (f.dayKey !== dayKeyOf()) { f.dayKey = dayKeyOf(); f.sent = []; }
+    f.gauge = clampInt(f.gauge, 0, 100, 0);
+    return f;
+  }
+  function clearedStageCount() {
+    let n = 0;
+    for (let i = 0; i < STAGES.length; i++) {
+      if (profile.stages[i] && profile.stages[i].clears > 0) n += 1;
+    }
+    return n;
+  }
+  function nextChallengeIdx() {
+    for (let i = 0; i < STAGES.length; i++) {
+      const r = profile.stages[i];
+      if (!r || !(r.clears > 0)) return i;
+    }
+    return STAGES.length - 1;
+  }
+  // 로비의 "도전 스테이지": 직접 고른 스테이지가 있으면 그곳, 없으면 아직 안 깬 다음 스테이지
+  function challengeStageIdx() {
+    const sel = profile.selectedStage;
+    if (sel !== null && sel !== undefined && sel >= 0 && sel < STAGES.length && isStageUnlocked(sel)) return sel;
+    return nextChallengeIdx();
+  }
+  // 이번 주 일요일 자정(다음 주 월요일 00:00 · 주간 랭킹 리셋 시각)까지 남은 일수
+  function lobbyDeadlineInfo(now = new Date()) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = (d.getDay() + 6) % 7;                           // 월=0 ... 일=6
+    const mon = new Date(d); mon.setDate(d.getDate() - dow);
+    const end = new Date(mon); end.setDate(mon.getDate() + 7);   // 일요일 자정 = 다음 주 월요일 00:00
+    const remMs = Math.max(0, end.getTime() - now.getTime());
+    const days = Math.max(1, Math.ceil(remMs / 86400000));
+    return { days, remMs, end };
+  }
+  function lobbyRankEntries() {
+    const wk = ensureWeekly();
+    const rows = RIVALS.map((r, i) => ({ id: i, name: r.name, title: r.title || '', score: r.score, sprite: r.sprite || 'sprite-mole.png', dummy: true }));
+    rows.push({ id: 'me', name: '나', title: '', score: wk.score, sprite: 'sprite-mole.png', me: true });
+    rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    return rows.map((r, i) => Object.assign(r, { pos: i + 1 }));
+  }
+  function lobbyRowHtml(r, sentSet) {
+    const posCls = r.pos <= 3 ? ` top${r.pos}` : '';
+    const title = r.title ? `<span class="lb-title">[${r.title}]</span> ` : '';
+    let action;
+    if (r.me) {
+      action = `<span class="lb-mybadge">내 기록</span>`;
+    } else {
+      const sent = sentSet.has(r.id);
+      action =
+        `<button class="lb-vs" type="button" data-rival="${r.id}" aria-label="${r.name} VS 도전">VS</button>` +
+        `<button class="lb-heart${sent ? ' sent' : ''}" type="button" data-rival="${r.id}" aria-label="${r.name}에게 하트 보내기"${sent ? ' disabled' : ''}>${sent ? '✓<span>완료</span>' : '♥<span>+25</span>'}</button>`;
+    }
+    return `<div class="lb-row${r.me ? ' me' : ''}" data-rival-row="${r.id}" data-pos="${r.pos}">` +
+      `<div class="lb-rank${posCls}${r.me ? ' me' : ''}">${r.pos}</div>` +
+      `<div class="lb-avatar"><img src="${r.sprite}" alt="" draggable="false"></div>` +
+      `<div class="lb-info"><div class="lb-name">${title}${r.name}</div>` +
+      `<div class="lb-score">${fmt(r.score)}<span class="unit">점</span></div></div>` +
+      action + `</div>`;
+  }
+  // 내 순위를 가운데에 두고 앞뒤 2명씩 — 한 화면에 5명(상위·내 주변)을 보여 준다
+  function renderLobbyRankList() {
+    const all = lobbyRankEntries();
+    const meIdx = all.findIndex(r => r.me);
+    const WIN = 5;
+    const start = Math.min(Math.max(0, meIdx - 2), Math.max(0, all.length - WIN));
+    const rows = all.slice(start, start + WIN);
+    const sentSet = new Set(ensureFriendship().sent);
+    lobbyRankList.innerHTML = rows.map(r => lobbyRowHtml(r, sentSet)).join('');
+  }
+  function renderLobbyFriendBar() {
+    const f = ensureFriendship();
+    lobbyFriendFill.style.width = `${f.gauge}%`;
+    lobbyFriendText.textContent = `${f.gauge} / 100 · 하트 보내고 선물받기 🎁`;
+  }
+  // 1초마다 갱신하는 가벼운 부분(하트·타이머·마감일) — 누른 버튼을 다시 그리지 않는다
+  function updateLobbyLive() {
+    if (lobbyScreen.classList.contains('hidden')) return;
+    refreshHearts();
+    const h = profile.hearts;
+    const spans = lobbyHeartRow.children;
+    for (let i = 0; i < spans.length; i++) {
+      spans[i].classList.toggle('on', i < h);
+      spans[i].classList.toggle('off', i >= h);
+    }
+    lobbyHeartRow.setAttribute('aria-label', `하트 ${h}/${MAX_HEARTS}`);
+    lobbyHeartTimer.textContent = h < MAX_HEARTS ? `다음 ♥ ${fmtMs(nextHeartInMs())}` : '♥ 가득 참';
+    const dl = lobbyDeadlineInfo();
+    lobbyDeadline.textContent = `⏰ ${dl.days}일 후 마감`;
+    lobbyDeadline.title = `이번 주 일요일 자정 마감 · ${weekInfo().rangeLabel}`;
+  }
+  function renderLobby() {
+    refreshHearts();
+    ensureWeekly();
+    ensureFriendship();
+    const cleared = clearedStageCount();
+    const pct = Math.round((cleared / STAGES.length) * 100);
+    lobbyGold.textContent = fmt(profile.totalGold || 0);
+    lobbyBest.textContent = fmt(profile.bestScore || 0);
+    lobbyProgTxt.textContent = `${cleared}/${STAGES.length} · ${pct}%`;
+    lobbyProgFill.style.width = `${pct}%`;
+    const ci = challengeStageIdx();
+    lobbyStageBadgeTxt.textContent = `도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
+    renderLobbyRankList();
+    renderLobbyFriendBar();
+    applyMuteUI();
+    updateLobbyLive();
+  }
+
+  // ♥ 하트 보내기 — 라이벌당 하루 1회, 우정점수 +25. 100을 채우면 선물!
+  async function sendHeartToRival(id) {
+    const rival = RIVALS[id];
+    if (!rival) return;
+    const f = ensureFriendship();
+    if (f.sent.includes(id)) {
+      showToast('오늘은 이미 하트를 보냈어요 · 내일 다시 보낼 수 있어요');
+      return;
+    }
+    f.sent.push(id);
+    f.gauge = Math.min(100, f.gauge + 25);
+    SoundFX.unlock();
+    SoundFX.play('bonus');
+    vibrate(15);
+    let giftMsg = '';
+    if (f.gauge >= 100) {
+      f.gauge -= 100;
+      if (profile.hearts < MAX_HEARTS) {
+        profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+        if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+        giftMsg = '우정 선물! ♥ 하트 +1';
+      } else {
+        ensureWeekly().score += 500;
+        giftMsg = '우정 선물! 보너스 +500점';
+      }
+    }
+    await persist();
+    renderLobby();
+    const hb = lobbyRankList.querySelector(`.lb-heart[data-rival="${id}"]`);
+    if (hb) hb.classList.add('pop');
+    lobbyFriendBar.classList.remove('bump');
+    void lobbyFriendBar.offsetWidth;
+    lobbyFriendBar.classList.add('bump');
+    if (giftMsg) {
+      showLobbyGift(giftMsg);
+      showToast(`🎁 ${giftMsg}`, 2600);
+    } else {
+      showToast(`♥ ${rival.name}에게 하트를 보냈어요! 우정점수 +25`);
+    }
+  }
+  function showLobbyGift(msg) {
+    lobbyGiftTxt.textContent = msg;
+    lobbyGift.classList.remove('show');
+    void lobbyGift.offsetWidth;
+    lobbyGift.classList.add('show');
+    clearTimeout(lobbyGiftTimer);
+    lobbyGiftTimer = setTimeout(() => lobbyGift.classList.remove('show'), 2200);
+  }
+
+  // ⚔️ VS 도전 — 라이벌의 주간 점수 목표를 안내하고 바로 도전할 수 있다
+  function openVsModal(id) {
+    const rival = RIVALS[id];
+    if (!rival) return;
+    vsRivalId = id;
+    const wk = ensureWeekly();
+    const diff = Math.max(0, rival.score - wk.score);
+    const ci = challengeStageIdx();
+    vsMyScore.textContent = `${fmt(wk.score)}점`;
+    vsRivalScore.textContent = `${fmt(rival.score)}점`;
+    vsRivalName.textContent = `${rival.title ? `[${rival.title}] ` : ''}${rival.name}`;
+    vsRivalImg.src = rival.sprite || 'sprite-mole.png';
+    vsRivalImg.alt = rival.name;
+    vsGoal.innerHTML = diff > 0
+      ? `이번 주 목표 <b>${fmt(rival.score)}점</b> · 지금보다 <b>${fmt(diff)}점</b> 더 모으면 앞서요!<br>도전 스테이지: <b>${STAGES[ci].name} (${ci + 1}/${STAGES.length})</b>`
+      : `이미 <b>${rival.name}</b>의 주간 점수를 앞서고 있어요! 🎉<br>도전 스테이지: <b>${STAGES[ci].name} (${ci + 1}/${STAGES.length})</b>`;
+    openModal(vsModal);
+  }
+
+  // ===== 화면 전환: 타이틀 ↔ 로비 ↔ 게임 =====
+  function goLobby() {
+    running = false;
+    finishing = false;
+    touchStart = null;
+    pointerStart = null;
+    dragDir = { x: 0, y: 0 };
+    overlay.classList.add('hidden');
+    titleScreen.classList.add('hidden');
+    gameScreen.classList.add('hidden');
+    lobbyScreen.classList.remove('hidden');
+    persist();
+    renderLobby();
+    updateHeartUI();
+  }
+  async function startGameFromLobby() {
+    return attemptStart(challengeStageIdx());
   }
 
   // ===== 게임 상태 =====
@@ -1518,6 +2432,7 @@
       stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '');
     }
     if (running) updateHUDHeartOnly();
+    updateLobbyLive();
   }
   function updateHUDHeartOnly() {
     heartMini.textContent = `${profile.hearts}/${MAX_HEARTS}`;
@@ -1618,7 +2533,7 @@
   // ===== 스테이지 로드 =====
   function loadStage(idx) {
     const s = STAGES[idx];
-    stageLabel.textContent = `${s.name} (${idx + 1}/${STAGES.length})`;
+    stageLabel.textContent = `🏠 ${s.name} (${idx + 1}/${STAGES.length})`;
     // 보너스는 황금 3개째에 🐛 지렁이 / 🐌 달팽이 중 랜덤 1종만 한 번 등장한다 (4개째엔 추가 없음)
     bonusPlan = { type: null, spawned: false };
     legendEnemies.textContent = s.legend;
@@ -2032,8 +2947,16 @@
       updateHeartUI();
       stageIdx = idx;
       overlay.classList.add('hidden');
+      titleScreen.classList.add('hidden');
+      lobbyScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
       loadStage(idx);
       running = true;
+      if (vsRivalId !== null) {
+        const r = RIVALS[vsRivalId];
+        if (r) showToast(`⚔️ ${r.name} 도전! 목표 ${fmt(r.score)}점`, 2400);
+        vsRivalId = null;
+      }
       return true;
     } finally {
       starting = false;
@@ -2237,6 +3160,7 @@
       if (!g.taken && g.x === player.x && g.y === player.y) {
         g.taken = true;
         collected += 1;
+        profile.totalGold = (profile.totalGold || 0) + 1;   // 로비의 '누적 황금'에 바로 반영
         score += 100;
         spawnSparks(g.x, g.y, '#ffd43b', 14);
         spawnParticles(g.x, g.y, '#ffd43b', 8);
@@ -3045,6 +3969,8 @@
     closeModal(stageModal);
     closeModal(rankModal);
     closeModal(heartModal);
+    closeModal(vsModal);
+    vsRivalId = null;
     pendingStartIdx = null;
   }
 
@@ -3059,6 +3985,7 @@
     const h = profile.hearts;
     const left = h < MAX_HEARTS ? fmtMs(nextHeartInMs()) : '';
     stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '');
+    const curMark = !lobbyScreen.classList.contains('hidden') ? challengeStageIdx() : stageIdx;
     stageList.innerHTML = '';
     for (const tier of TIERS) {
       const items = STAGES.map((s, i) => ({ s, i })).filter(o => o.s.tier === tier.key);
@@ -3073,7 +4000,7 @@
         const unlocked = isStageUnlocked(i);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'stage-card' + (unlocked ? '' : ' locked') + (rec.clears > 0 ? ' cleared' : '') + (i === stageIdx ? ' current' : '');
+        btn.className = 'stage-card' + (unlocked ? '' : ' locked') + (rec.clears > 0 ? ' cleared' : '') + (i === curMark ? ' current' : '');
         btn.dataset.idx = String(i);
         btn.innerHTML =
           `<span class="sc-name">${s.name}</span>` +
@@ -3094,11 +4021,20 @@
       showToast('이전 스테이지를 먼저 클리어하면 열려요');
       return;
     }
-    closeModal(stageModal);
+    const fromLobby = !lobbyScreen.classList.contains('hidden');
     const fromTitle = !titleScreen.classList.contains('hidden');
-    if (fromTitle) titleScreen.classList.add('hidden');
-    const ok = await attemptStart(i);
-    if (!ok && fromTitle) titleScreen.classList.remove('hidden');
+    if (fromLobby || fromTitle) {
+      // 타이틀·로비에서는 '도전 스테이지'만 고르고 로비로 돌아간다 (하트는 게임시작을 눌러야 소모)
+      profile.selectedStage = i;
+      await persist();
+      closeModal(stageModal);
+      if (fromTitle) { titleScreen.classList.add('hidden'); goLobby(); }
+      else renderLobby();
+      showToast(`⛏ 도전 스테이지: ${STAGES[i].name} (${i + 1}/${STAGES.length})`);
+      return;
+    }
+    closeModal(stageModal);
+    await attemptStart(i);
   }
 
   // ----- 랭킹 -----
@@ -3237,27 +4173,24 @@
     const t = pendingStartIdx;
     pendingStartIdx = null;
     closeModal(heartModal);
-    titleScreen.classList.add('hidden');
     await attemptStart(t);
   }
 
   // ===== 타이틀 시작 / 종료 화면 버튼 =====
-  async function startFromTitle() {
+  // 타이틀의 START / 게임 시작 → 바로 게임이 아니라 2단계 주간순위 로비로 들어간다
+  function startFromTitle() {
     refreshHearts();
     updateHeartUI();
-    if (profile.hearts <= 0) {
-      pendingStartIdx = 0;
-      openHeartModal();
-      return;
-    }
-    titleScreen.classList.add('hidden');
-    const ok = await attemptStart(0);
-    if (!ok) titleScreen.classList.remove('hidden');
+    goLobby();
   }
   function goTitle() {
     running = false;
+    finishing = false;
     overlay.classList.add('hidden');
+    lobbyScreen.classList.add('hidden');
+    gameScreen.classList.add('hidden');
     titleScreen.classList.remove('hidden');
+    persist();
     updateHeartUI();
   }
 
@@ -3282,6 +4215,42 @@
   titleRankBtn.addEventListener('click', openRankModal);
   titleHeartBtn.addEventListener('click', openHeartModal);
   titleHeartChargeBtn.addEventListener('click', openHeartModal);
+
+  // ===== 로비(주간순위) 버튼 =====
+  lobbyStartBtn.addEventListener('click', startGameFromLobby);
+  lobbyStageBadge.addEventListener('click', openStageModal);
+  lobbyStageBtn.addEventListener('click', openStageModal);
+  lobbyRankBtn.addEventListener('click', openRankModal);
+  lobbyTitleBtn.addEventListener('click', goTitle);
+  lobbySoundBtn.addEventListener('click', () => {
+    SoundFX.setMuted(!SoundFX.isMuted());
+    applyMuteUI();
+    if (!SoundFX.isMuted()) {
+      SoundFX.unlock();
+      SoundFX.play('gold', 1);
+    }
+  });
+  lobbyHeartPlus.addEventListener('click', () => {
+    refreshHearts();
+    updateLobbyLive();
+    if (profile.hearts >= MAX_HEARTS) showToast('♥ 하트가 가득 차 있어요 (최대 5개)');
+    else showToast(`♥ 하트는 10분마다 1개씩 회복돼요 · 다음 ♥까지 ${fmtMs(nextHeartInMs())}`);
+  });
+  lobbyRankList.addEventListener('click', (e) => {
+    const vsBtn = e.target.closest('.lb-vs');
+    if (vsBtn) { openVsModal(Number(vsBtn.dataset.rival)); return; }
+    const heartBtn = e.target.closest('.lb-heart');
+    if (heartBtn && !heartBtn.disabled) sendHeartToRival(Number(heartBtn.dataset.rival));
+  });
+  vsCloseBtn.addEventListener('click', () => { vsRivalId = null; closeModal(vsModal); });
+  vsCloseGhost.addEventListener('click', () => { vsRivalId = null; closeModal(vsModal); });
+  vsModal.addEventListener('click', (e) => { if (e.target === vsModal) { vsRivalId = null; closeModal(vsModal); } });
+  vsStartBtn.addEventListener('click', async () => {
+    closeModal(vsModal);
+    await startGameFromLobby();
+  });
+  ovLobbyBtn.addEventListener('click', goLobby);
+  stageLabel.addEventListener('click', goLobby);
 
   startBtn.addEventListener('click', async () => {
     const mode = startBtn.dataset.next;
@@ -3326,7 +4295,7 @@
 
   window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
-    const anyModalOpen = !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden');
+    const anyModalOpen = !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden');
     if (anyModalOpen) {
       if (e.code === 'Escape') closeAllModals();
       return;
@@ -3335,6 +4304,13 @@
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         startFromTitle();
+      }
+      return;
+    }
+    if (!lobbyScreen.classList.contains('hidden')) {
+      if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        startGameFromLobby();
       }
       return;
     }
@@ -3362,7 +4338,7 @@
   // 짧게 탭할 때는 드래그를 시작하지 않아 파기·음소거가 그대로 동작한다.
   function isDragBlockedTarget(target) {
     if (!(target instanceof Element)) return false;
-    return !!target.closest('button, .overlay, .modal, .title-screen');
+    return !!target.closest('button, .overlay, .modal, .title-screen, .lobby-screen');
   }
   const gameScreen = document.getElementById('gameScreen');
   gameScreen.addEventListener('touchstart', (e) => {
@@ -3417,6 +4393,8 @@
   function tickHearts() {
     const changed = refreshHearts();
     if (changed) persist();
+    // 로비를 열어 둔 채 날짜가 바뀌면 '오늘 보낸 하트' 기록을 새로 그린다
+    if (!lobbyScreen.classList.contains('hidden') && profile.friendship && profile.friendship.dayKey !== dayKeyOf()) renderLobby();
     updateHeartUI();
   }
 
@@ -3426,6 +4404,7 @@
     const raw = await GameStorage.load();
     profile = normalizeProfile(raw);
     ensureWeekly();   // 주가 바뀌었으면 주간 기록 초기화
+    ensureFriendship();
     refreshHearts();
     updateHeartUI();
     loadStage(0);

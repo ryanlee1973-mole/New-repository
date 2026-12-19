@@ -2272,11 +2272,13 @@
     return true;
   }
 
-  // 포식 모드에서 겁먹은 방해꾼용: 스프라이트 모양을 유지한 채 파란 틴트를 입힌 오프스크린 캔버스
-  function tintedSprite(key) {
+  // 포식 모드에서 겁먹은 방해꾼(파란 틴트)·임박한 탈출(노란 틴트)·포식 중 두더지(황금빛)용:
+  // 스프라이트 모양을 유지한 채 색을 입힌 오프스크린 캔버스(색·종류별 캐시)
+  function tintedSprite(key, color = 'rgba(116, 192, 252, 0.62)') {
     const img = sprites[key];
     if (!img || !img.complete || img.naturalWidth === 0) return null;
-    if (!spriteTintCache[key]) {
+    const cacheKey = key + '|' + color;
+    if (!spriteTintCache[cacheKey]) {
       const c = document.createElement('canvas');
       c.width = img.naturalWidth;
       c.height = img.naturalHeight;
@@ -2284,16 +2286,16 @@
       tctx.imageSmoothingEnabled = false;
       tctx.drawImage(img, 0, 0);
       tctx.globalCompositeOperation = 'source-atop';
-      tctx.fillStyle = 'rgba(116, 192, 252, 0.62)';
+      tctx.fillStyle = color;
       tctx.fillRect(0, 0, c.width, c.height);
-      spriteTintCache[key] = c;
+      spriteTintCache[cacheKey] = c;
     }
-    return spriteTintCache[key];
+    return spriteTintCache[cacheKey];
   }
 
-  // 파란 틴트 스프라이트를 같은 자리·방향으로 덮어 그린다(alpha로 깜빡임 표현)
-  function drawSpriteTint(key, cx, cy, size, facing, alpha, jitterX = 0) {
-    const tinted = tintedSprite(key);
+  // 색 틴트 스프라이트를 같은 자리·방향으로 덮어 그린다(alpha로 깜빡임 표현)
+  function drawSpriteTint(key, cx, cy, size, facing, alpha, jitterX = 0, color) {
+    const tinted = tintedSprite(key, color);
     if (!tinted) return false;
     const flip = (facing || 1) * SPRITE_NATIVE_DIR[key] < 0;
     ctx.save();
@@ -2330,6 +2332,9 @@
       if (feastTimer > 0) {
         const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
         drawSpriteTint(e.type, cx, cy + 1 + sink, trapSize, e.dir, blink, shake);
+      } else if (e.trapped < 1.2) {
+        // 기존 노란 상자 색이 바뀌던 '곧 기어 나옴' 연출 — 노란 틴트로 깜빡인다
+        drawSpriteTint(e.type, cx, cy + 1 + sink, trapSize, e.dir, 0.32 + 0.28 * Math.sin(now * 18 + e.x), shake, 'rgba(255, 212, 59, 0.60)');
       }
     } else {
       ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
@@ -2696,7 +2701,8 @@
     // 도트 스프라이트(두더지): 마지막 수평 이동 방향(player.dir)을 바라보도록 필요 시 좌우 반전. 로딩 전에는 기존 원형 fallback.
     if (drawSprite('mole', px, py + stompDrop, SPRITE_SIZE, player.dir)) {
       if (feastTimer > 0) {
-        drawSpriteTint('mole', px, py + stompDrop, SPRITE_SIZE, player.dir, 0.34 + 0.22 * Math.sin(now * 9));
+        // 포식 모드: 두더지 몸에 황금빛이 감싸 흐른다 (기존 분홍빛 오라와 함께)
+        drawSpriteTint('mole', px, py + stompDrop, SPRITE_SIZE, player.dir, 0.30 + 0.20 * Math.sin(now * 9), 0, 'rgba(255, 212, 59, 0.55)');
       }
     } else {
       ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
@@ -3164,7 +3170,6 @@
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);
   }
-
   // ===== TEMP TEST HOOK (debug-test.html only — removed before final deploy) =====
   window.__gm = {
     snapshot() {
@@ -3272,8 +3277,8 @@
     }
   };
 
-  init();
 
+  init();
 })();
 </script>
 </body>

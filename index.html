@@ -1610,27 +1610,39 @@
     let master = null;
     let noiseBuf = null;
 
-    function getCtx() {
-      if (muted) return null;
+    // AudioContext 는 SFX·BGM 이 하나만 공유한다 (모바일 브라우저의 AudioContext 개수 제한에 안전)
+    function ensureCtx() {
       try {
+        if (ac) return ac;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
-        if (!ac) {
-          ac = new AC();
-          master = ac.createGain();
-          master.gain.value = 0.55;
-          master.connect(ac.destination);
-          const len = Math.floor(ac.sampleRate * 0.4);
-          noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
-          const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        }
-        if (ac.state === 'suspended' && ac.resume) {
-          const p = ac.resume();
-          if (p && p.catch) p.catch(() => {});
-        }
+        ac = new AC();
+        master = ac.createGain();
+        master.gain.value = 0.55;
+        master.connect(ac.destination);
+        const len = Math.floor(ac.sampleRate * 0.4);
+        noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         return ac;
       } catch (err) { return null; }
+    }
+
+    function resumeCtx(c) {
+      if (!c) return;
+      if (c.state === 'suspended' && c.resume) {
+        try {
+          const p = c.resume();
+          if (p && p.catch) p.catch(() => {});
+        } catch (err) { /* 무시 */ }
+      }
+    }
+
+    function getCtx() {
+      if (muted) return null;
+      const c = ensureCtx();
+      resumeCtx(c);
+      return c;
     }
 
     function tone(freq, dur, opts = {}) {
@@ -1736,7 +1748,11 @@
         if (muted && ac && ac.state === 'running' && ac.suspend) {
           try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (err) { /* 무시 */ }
         }
-      }
+      },
+      // BGM 그래프(MediaElementSource·BiquadFilter·Gain)와 같은 AudioContext 를 공유하기 위한 통로
+      audioCtx: () => ensureCtx(),
+      resume() { if (!muted) resumeCtx(ac); },
+      ctxState: () => (ac ? ac.state : 'none')
     };
   })();
 
@@ -1745,14 +1761,15 @@
     muteBtn.textContent = m ? '🔇' : '🔊';
     muteBtn.classList.toggle('muted', m);
     muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
-    muteBtn.setAttribute('aria-label', m ? '효과음 켜기' : '효과음 음소거');
+    muteBtn.setAttribute('aria-label', m ? '사운드 켜기' : '사운드 음소거');
     if (lobbySoundIco) lobbySoundIco.textContent = m ? '🔇' : '🔊';
     if (lobbySoundBtn) {
       lobbySoundBtn.classList.toggle('muted', m);
       lobbySoundBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
-      lobbySoundBtn.setAttribute('aria-label', m ? '효과음 켜기' : '효과음 음소거');
+      lobbySoundBtn.setAttribute('aria-label', m ? '사운드 켜기' : '사운드 음소거');
     }
     if (lobbySoundLabel) lobbySoundLabel.textContent = m ? '음소거' : '사운드';
+    BGM.setMuted(m);   // goldenMole.sound.v1 토글 하나로 SFX 와 BGM 을 함께 ON/OFF
   }
 
   // 짧은 햅틱 진동 — 음소거 상태이거나 미지원 기기면 아무 일도 하지 않는다
@@ -1762,6 +1779,206 @@
       if (navigator.vibrate) navigator.vibrate(pattern);
     } catch (err) { /* 무시 */ }
   }
+
+  // ===== 배경음악(BGM) — 경량 레트로 아케이드 칩튠 3트랙 =====
+  //  · bgm-lobby.mp3  : 타이틀·로비 (약 30초, 끊김 없이 루프)
+  //  · bgm-phase1.mp3 : 게임 전반 — 스테이지 시작 ~ 30.0초 (약 34초, 루프)
+  //  · bgm-phase2.mp3 : 게임 후반 — 30.0초 추격 전환(triggerChase) ~ 종료 (약 35초, 루프)
+  //  전환: Phase 1→2 는 하드 컷(긴장감), 클리어/게임오버는 0.12초 페이드 아웃 후 정지, 로비·타이틀 복귀 시 lobby 재개.
+  //        달팽이(+10초)로 남은 시간이 다시 30초를 넘어도 기존 게임 로직(chaseActive 는 한 번 켜지면 유지)과
+  //        똑같이 음악도 Phase 2 를 유지한다. 여우 조기 추격(e.alert)은 30초 전 홍보용 연출일 뿐 Phase 2 음악을 켜지 않는다.
+  //  경로: Web Audio(MediaElementAudioSourceNode → BiquadFilterNode → GainNode). 같은 출처(GitHub Pages)라 CORS 안전.
+  //        생성이 실패하면 일반 HTMLAudioElement.play() + el.volume 폴백.
+  //  볼륨·주파수: SFX(합성, master 0.55) 대비 낮은 0.24~0.26. 45Hz↓ 정리 · 1.1kHz 부근 −3dB(황금·경고·파기 SFX 대역) ·
+  //        2.8kHz↑ −6dB(고역) 로 BGM 이 SFX 를 가리지 않게 한다.
+  const BGM = (() => {
+    const TRACKS = {
+      lobby:  { src: 'bgm-lobby.mp3',  vol: 0.24 },
+      phase1: { src: 'bgm-phase1.mp3', vol: 0.24 },
+      phase2: { src: 'bgm-phase2.mp3', vol: 0.26 }
+    };
+    const els = {};          // key → HTMLAudioElement (loop)
+    const nodes = {};        // key → { gain } (Web Audio 경로)
+    let webAudioBroken = false;
+    let wanted = null;       // 지금 화면이 원하는 트랙 (null = 정지)
+    let active = null;       // 마지막으로 재생을 시작한 트랙
+    let unlocked = false;    // 첫 사용자 제스처 이후 true — 모바일 자동재생 정책 준수
+    let muted = SoundFX.isMuted();
+    let stopTimer = 0;
+
+    function getEl(key) {
+      const t = TRACKS[key];
+      if (!t) return null;
+      if (!els[key]) {
+        const el = new Audio();
+        el.src = t.src;
+        el.preload = 'auto';
+        el.loop = true;
+        el.setAttribute('playsinline', '');
+        els[key] = el;
+      }
+      return els[key];
+    }
+
+    // 미리 받아 두기 — 첫 페이지 로딩을 무겁게 하지 않도록 화면에 맞춰 '다음 트랙'만 미리 받는다
+    function warm(key) {
+      const el = getEl(key);
+      if (el && el.readyState === 0) { try { el.load(); } catch (err) { /* 무시 */ } }
+    }
+
+    // Web Audio 그래프: element → highpass(45Hz) → peaking(1.1kHz −3dB) → highshelf(2.8kHz −6dB) → gain(트랙 볼륨)
+    function getNode(key) {
+      if (webAudioBroken) return null;
+      if (nodes[key]) return nodes[key];
+      try {
+        const ac = SoundFX.audioCtx();
+        if (!ac || !ac.createMediaElementSource) { webAudioBroken = true; return null; }
+        const el = getEl(key);
+        const src = ac.createMediaElementSource(el);
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = 45; hp.Q.value = 0.7;
+        const dip = ac.createBiquadFilter();
+        dip.type = 'peaking'; dip.frequency.value = 1100; dip.Q.value = 0.8; dip.gain.value = -3;
+        const shelf = ac.createBiquadFilter();
+        shelf.type = 'highshelf'; shelf.frequency.value = 2800; shelf.gain.value = -6;
+        const gain = ac.createGain();
+        gain.gain.value = TRACKS[key].vol;
+        src.connect(hp); hp.connect(dip); dip.connect(shelf); shelf.connect(gain); gain.connect(ac.destination);
+        nodes[key] = { gain };
+        return nodes[key];
+      } catch (err) { webAudioBroken = true; return null; }
+    }
+
+    function pauseKey(key) {
+      const el = els[key];
+      if (el) { try { el.pause(); } catch (err) { /* 무시 */ } }
+    }
+
+    function resetGain(key) {
+      const n = nodes[key];
+      if (!n) return;
+      try {
+        const ac = SoundFX.audioCtx();
+        const now = ac ? ac.currentTime : 0;
+        n.gain.gain.cancelScheduledValues(now);
+        n.gain.gain.setValueAtTime(TRACKS[key].vol, now);
+      } catch (err) { /* 무시 */ }
+    }
+
+    function playKey(key, restart) {
+      const t = TRACKS[key];
+      if (!t) return;
+      clearTimeout(stopTimer); stopTimer = 0;
+      // 다른 트랙은 즉시 멈춘다 — Phase 1 → Phase 2 는 하드 컷(0초)으로 긴장감을 살린다
+      for (const k of Object.keys(els)) {
+        if (k !== key) { pauseKey(k); resetGain(k); }
+      }
+      const el = getEl(key);
+      if (restart) { try { el.currentTime = 0; } catch (err) { /* 로드 전이면 무시 */ } }
+      const node = getNode(key);
+      if (node) {
+        resetGain(key);
+        SoundFX.resume();          // 같은 AudioContext 재개 (음소거 상태면 resume() 이 알아서 건넌다)
+      } else {
+        try { el.volume = t.vol; } catch (err) { /* 무시 */ }
+      }
+      active = key;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => { /* 자동재생 차단 등 — 다음 제스처(unlock)나 setTrack 에서 재시도 */ });
+    }
+
+    function unlock() {
+      unlocked = true;
+      if (muted || !wanted) return;
+      const el = els[wanted];
+      if (active === wanted && el && !el.paused) { if (nodes[wanted]) SoundFX.resume(); return; }
+      playKey(wanted, false);
+    }
+
+    // 화면 전환에서 부른다. restart: 처음부터(스테이지 시작·추격 전환) · 아니면 이어서/재개(로비·타이틀)
+    function setTrack(key, opts) {
+      const o = opts || {};
+      if (!TRACKS[key]) return;
+      wanted = key;
+      warm(key);
+      if (unlocked) {                                  // 첫 제스처 이후에만 다음 트랙을 미리 받는다
+        if (key === 'lobby') warm('phase1');           // 로비에 있는 동안 Phase 1 미리 받기
+        else if (key === 'phase1') warm('phase2');     // 전반 30초 동안 Phase 2 미리 받기
+      }
+      if (muted || !unlocked) return;                  // 잠금 중에는 원하는 트랙만 기억해 두고 unlock() 때 재생
+      if (active === key && !o.restart) {
+        const el = getEl(key);
+        if (stopTimer || (el && el.paused)) { playKey(key, false); return; }
+        if (nodes[key]) SoundFX.resume();
+        return;
+      }
+      playKey(key, !!o.restart);
+    }
+
+    // 클리어/게임오버 — sec>0 이면 짧게 페이드 아웃 후 정지
+    function stop(sec) {
+      wanted = null;
+      const key = active;
+      if (!key) return;
+      clearTimeout(stopTimer); stopTimer = 0;
+      const node = nodes[key];
+      let fading = false;
+      if (node && sec > 0) {
+        const ac = SoundFX.audioCtx();
+        if (ac) {
+          try {
+            const now = ac.currentTime;
+            const g = node.gain.gain;
+            g.cancelScheduledValues(now);
+            g.setValueAtTime(g.value, now);
+            g.linearRampToValueAtTime(0.0001, now + sec);
+            fading = true;
+          } catch (err) { /* 무시 */ }
+        }
+      }
+      if (fading) {
+        stopTimer = setTimeout(() => {
+          pauseKey(key);
+          resetGain(key);
+          if (active === key) active = null;
+        }, Math.round(sec * 1000) + 80);
+      } else {
+        pauseKey(key);
+        resetGain(key);
+        active = null;
+      }
+    }
+
+    // 기존 goldenMole.sound.v1 토글과 통합 — 켜면 wanted 트랙 재생, 끄면 BGM 정지
+    function setMuted(m) {
+      m = !!m;
+      if (m === muted) return;
+      muted = m;
+      if (muted) {
+        clearTimeout(stopTimer); stopTimer = 0;
+        for (const k of Object.keys(els)) { pauseKey(k); resetGain(k); }
+        active = null;
+      } else if (unlocked && wanted) {
+        playKey(wanted, false);
+      }
+    }
+
+    // 검증용 상태 스냅샷
+    function state() {
+      const out = { wanted, active, unlocked, muted, webAudio: !webAudioBroken, ctx: SoundFX.ctxState(), tracks: {} };
+      for (const k of Object.keys(TRACKS)) {
+        const el = els[k];
+        out.tracks[k] = el ? {
+          src: TRACKS[k].src, paused: el.paused, currentTime: Math.round(el.currentTime * 100) / 100,
+          duration: isFinite(el.duration) ? Math.round(el.duration * 100) / 100 : null,
+          loop: el.loop, vol: TRACKS[k].vol, readyState: el.readyState, err: el.error ? el.error.code : null
+        } : null;
+      }
+      return out;
+    }
+
+    return { setTrack, stop, unlock, setMuted, state };
+  })();
 
   // ===== 방해꾼 타입별 특징 =====
   // 기준: 고양이 1.0x. 오소리 = 고양이보다 20% 빠름(1.2x), 여우 = 30% 빠름(1.3x).
@@ -2339,6 +2556,7 @@
     persist();
     renderLobby();
     updateHeartUI();
+    BGM.setTrack('lobby');   // 로비 BGM (멈춰 있었다면 이어서 재개)
   }
   async function startGameFromLobby() {
     return attemptStart(challengeStageIdx());
@@ -2926,6 +3144,8 @@
       chaseBanner.textContent = CHASE_BANNER_TEXT;
     }, 2500);
     SoundFX.play('warn');
+    // 정확히 30.0초(남은 시간 30초) 시점 — Phase 1 → Phase 2 하드 컷 전환 (경고음이 또렷이 들리도록 BGM 은 낮게)
+    if (running) BGM.setTrack('phase2', { restart: true });
     vibrate([30, 40, 30]);
   }
 
@@ -2953,6 +3173,7 @@
       gameScreen.classList.remove('hidden');
       loadStage(idx);
       running = true;
+      BGM.setTrack('phase1', { restart: true });   // 스테이지 시작 → 전반 30초 BGM
       if (vsRivalId !== null) {
         const r = RIVALS[vsRivalId];
         if (r) showToast(`⚔️ ${r.name} 도전! 목표 ${fmt(r.score)}점`, 2400);
@@ -2975,6 +3196,7 @@
     if (!running || finishing) return;
     finishing = true;
     running = false;
+    BGM.stop(0.12);   // 클리어·게임오버 — 0.12초 페이드 아웃 후 정지(팡파르·실패 SFX 가 또렷이 들리게)
     if (cleared) {
       SoundFX.play('clear');
     } else {
@@ -3199,6 +3421,7 @@
           addFloater(b.x, b.y - 0.5, '포식 모드 7초!', '#ff9ccf', 1.4, 15);
         } else {
           timeLeft += SNAIL_BONUS_SEC;
+          // 남은 시간이 다시 30초를 넘어도 chaseActive 는 그대로 유지된다(기존 규칙) → BGM 도 Phase 2 유지
           score += 150;
           spawnSparks(b.x, b.y, '#ffe066', 22);
           spawnParticles(b.x, b.y, '#74c0fc', 16);
@@ -4193,6 +4416,7 @@
     titleScreen.classList.remove('hidden');
     persist();
     updateHeartUI();
+    BGM.setTrack('lobby');   // 타이틀도 로비와 같은 BGM
   }
 
   // ===== 이벤트 바인딩 =====
@@ -4208,7 +4432,7 @@
   });
   // 첫 터치/클릭/키 입력에서 AudioContext 안전하게 unlock (제스처 안에서 생성·재개)
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
-    window.addEventListener(ev, () => SoundFX.unlock(), { capture: true, passive: true });
+    window.addEventListener(ev, () => { SoundFX.unlock(); BGM.unlock(); }, { capture: true, passive: true });
   });
 
   titleStartBtn.addEventListener('click', startFromTitle);
@@ -4402,6 +4626,7 @@
   // ===== 초기화 =====
   async function init() {
     applyMuteUI();
+    BGM.setTrack('lobby');   // 타이틀·로비 BGM — 모바일 자동재생 정책상 실제 재생은 첫 터치·클릭·키 입력(unlock)부터
     const raw = await GameStorage.load();
     profile = normalizeProfile(raw);
     ensureWeekly();   // 주가 바뀌었으면 주간 기록 초기화

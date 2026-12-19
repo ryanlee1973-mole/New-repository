@@ -1366,7 +1366,8 @@
         • 튜토리얼: 1판<br>
         • 초급 10판: 🐱 고양이만 등장<br>
         • 중급 10판: 🐱 고양이 + 🦡 오소리 추가<br>
-        • 상급 10판: 🐱 고양이 + 🦡 오소리 + 🦊 여우 추가
+        • 고급 7판: 🐱 + 🦡 + 🦊 여우<br>
+        • 🏆 마스터 3판: 3→2→1 계단식 흙 금고 (흙 속에 묻힌 황금)
       </p>
       <button class="btn" id="startBtn">게임 시작</button>
       <div class="ov-secondary">
@@ -2024,7 +2025,7 @@
   //   y0: 4층 통로(1칸)   y1: 4→3층 흙층(+사다리)   y2: 3층 통로(1칸)   y3: 3→2층 흙층(+사다리)
   //   y4: 2층 통로(1칸)   y5: 2→1층 흙층(+사다리)   y6: 1층 통로(1칸)   y7~y10: 아래 바닥 지반(전부 암반)
   //   1 = 팔 수 있는 흙(갈색, 아래 3방향 디그로 파기) · 2 = 단단한 암반/강철(회색, 못 팜)
-  //   3 = 구덩이 · 4 = 사다리 · 0 = 빈 칸
+  //   3 = 구덩이 · 4 = 사다리 · 0 = 빈 칸 · 6 = 흙 속에 묻힌 황금(고급 7·마스터 흙 금고 전용)
   //   사다리(4) 칸에서만 위·아래로 오르내릴 수 있고, 사다리가 없는 칸에서는 절대 위로 올라가지 못한다.
   //   사다리 바로 아래 칸(1층 통로 y6의 사다리 열)에서 위로 드래그/↑하면 y5 사다리를 타고 2층(y4)으로 올라간다.
   //   발밑이 흙·암반·사다리 꼭대기·빠진 방해꾼의 머리가 아니면 중력으로 아래로 떨어진다.
@@ -2093,6 +2094,65 @@
     [[1, 0], [7, 2], [1, 4], [2, 6], [7, 6]]    // 패턴 3
   ];
 
+  // ===== 🪙 3→2→1 계단식 흙 금고 (고급 7 · 마스터 1~3 전용) =====
+  // 사다리가 없는 두꺼운 흙 금고를 역삼각형(계단) 모양으로 파고 내려가는 퍼즐 지형이다.
+  //   · 위층 3칸  : y3의 x3·x4·x5 — 3층 통로(y2)에서 아래 3방향 디그로 파고 들어간다
+  //   · 중층 2칸  : y4의 x4·x5   — 위층 구덩이로 떨어져 그 아래 2칸을 판다
+  //   · 맨 아래 1칸: y5의 x4 = 6(흙 속에 묻힌 황금) — 이 한 칸을 파는 순간 황금이 드러나며 획득된다
+  //   · 금고 양옆과 아래는 암반(2) 계단이라 사다리 없이 옆으로 빠져나갈 수 없다.
+  //   · 금고 바닥 바로 아래(y6)는 1층 통로 — 마지막 칸을 파면 그대로 떨어져 나와 탈출한다.
+  //   · 금고 안쪽은 전부 흙/구덩이/매장 황금뿐이라, 어느 순서로 파도 영구히 갇히지 않는다
+  //     (구덩이가 5.5초 뒤 굳으면 위 칸으로 밀려 올라온다).
+  const VAULT_PATTERNS = [
+    [ // 금고 가운데 (고급 7)
+      '000000000',
+      '411111114',
+      '000000000',
+      '412111221',
+      '000211200',
+      '141262114',
+      '000000000',
+      '222222222',
+      '222222222',
+      '222222222',
+      '222222222'
+    ],
+    [ // 금고 가운데 거울 (마스터 1)
+      '000000000',
+      '411111114',
+      '000000000',
+      '122111214',
+      '002112000',
+      '411262141',
+      '000000000',
+      '222222222',
+      '222222222',
+      '222222222',
+      '222222222'
+    ],
+    [ // 금고 왼쪽 (마스터 2 · 마스터 3)
+      '000000000',
+      '411111114',
+      '000000000',
+      '121112114',
+      '002112000',
+      '412621114',
+      '000000000',
+      '222222222',
+      '222222222',
+      '222222222',
+      '222222222'
+    ]
+  ];
+
+  // 흙 금고 스테이지의 황금 4개(노출) — 나머지 1개는 금고 맨 아래에 흙 속으로 묻혀 있다
+  const VAULT_GOLDS = [
+    [[6, 0], [7, 2], [1, 4], [6, 6]],
+    [[2, 0], [1, 2], [7, 4], [2, 6]],
+    [[6, 0], [7, 2], [1, 4], [6, 6]],
+    [[2, 0], [1, 2], [7, 4], [2, 6]]
+  ];
+
   // 방해꾼 배치 슬롯: 3층(y2) · 2층(y4) · 1층(y6) 두 곳 — 황금이 없는 열
   // (1층도 위층처럼 1칸 높이 통로 y6을 y7 암반 바닥 위에서 걸어 다닌다)
   const ENEMY_SLOTS = {
@@ -2100,7 +2160,15 @@
     s2: { x: 4, y: 4, dir: 1 },    // 2층 한가운데
     s3: { x: 4, y: 6, dir: 1 },    // 1층 통로 한가운데
     s4: { x: 5, y: 6, dir: -1 },   // 1층 통로 한가운데 오른쪽
-    s5: { x: 0, y: 4, dir: 1 }     // 2층 왼쪽 끝
+    s5: { x: 0, y: 4, dir: 1 },    // 2층 왼쪽 끝
+    // 흙 금고 스테이지용 — 금고 주변 통로(3층 y2 · 2층 y4 · 1층 y6)의 발판 있는 빈 칸
+    v1: { x: 4, y: 2, dir: -1 },
+    v2: { x: 0, y: 4, dir: 1 },
+    v3: { x: 8, y: 4, dir: -1 },
+    v4: { x: 4, y: 6, dir: 1 },
+    v5: { x: 2, y: 6, dir: -1 },
+    v6: { x: 3, y: 2, dir: 1 },
+    v7: { x: 1, y: 2, dir: 1 }
   };
   function makeEnemies(pairs) {
     return pairs.map(([slot, type]) => ({ ...ENEMY_SLOTS[slot], type }));
@@ -2116,8 +2184,8 @@
     return parts.length ? `방해꾼: ${parts.join(' · ')}` : '방해꾼: 없음 (튜토리얼)';
   }
 
-  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 상급(10)
-  // 방해꾼 난이도 곡선: 튜토리얼 0 → 초급 고양이 1~3 → 중급 3~4 → 상급 4~5 (한 판 최대 5마리)
+  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 고급(7) + 마스터(3)
+  // 방해꾼 난이도 곡선: 튜토리얼 0 → 초급 고양이 1~3 → 중급 3~4 → 고급·마스터 4~5 (한 판 최대 5마리)
   function buildStages() {
     const list = [];
     const push = (name, tier, p, enemyPairs) => {
@@ -2154,7 +2222,8 @@
       push(`중급 ${i}`, '중급', (i + 1) % MAP_PATTERNS.length, plan);
     }
 
-    // 4. 상급 1~10판 (스테이지 22~31) — 🐱 + 🦡 + 🦊: 1~4판 4마리 → 5~10판 5마리 (최대 5마리)
+    // 4. 고급 1~7판 (스테이지 22~28) + 마스터 1~3판 (스테이지 29~31) — 🐱 + 🦡 + 🦊
+    //    1~4판 4마리 → 5~10판 5마리 (한 판 최대 5마리)
     const highPlans = [
       [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s3', 'fox']],
       [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s3', 'fox'], ['s5', 'fox']],
@@ -2162,8 +2231,36 @@
     ];
     for (let i = 1; i <= 10; i++) {
       const plan = i <= 4 ? highPlans[0] : i <= 7 ? highPlans[1] : highPlans[2];
-      push(`상급 ${i}`, '상급', (i + 2) % MAP_PATTERNS.length, plan);
+      const isMaster = i >= 8;
+      push(isMaster ? `마스터 ${i - 7}` : `고급 ${i}`, isMaster ? '마스터' : '고급', (i + 2) % MAP_PATTERNS.length, plan);
     }
+
+    // 5. 🪙 3→2→1 계단식 흙 금고 — 고급 7(28) · 마스터 1~3(29~31)
+    //    위층 3칸 → 중층 2칸 → 맨 아래 1칸(흙 속에 묻힌 황금)을 차례로 파야 마지막 황금을 캔다
+    const vaultPlans = [
+      { name: '고급 7', tier: '고급', p: 0, golds: VAULT_GOLDS[0],
+        pairs: [['v1', 'cat'], ['v6', 'cat'], ['v2', 'badger'], ['v4', 'fox']] },
+      { name: '마스터 1', tier: '마스터', p: 1, golds: VAULT_GOLDS[1],
+        pairs: [['v1', 'cat'], ['v6', 'cat'], ['v2', 'badger'], ['v3', 'fox'], ['v4', 'fox']] },
+      { name: '마스터 2', tier: '마스터', p: 2, golds: VAULT_GOLDS[2],
+        pairs: [['v1', 'cat'], ['v6', 'cat'], ['v2', 'badger'], ['v3', 'badger'], ['v4', 'fox']] },
+      { name: '마스터 3', tier: '마스터', p: 1, golds: VAULT_GOLDS[3],
+        pairs: [['v1', 'cat'], ['v6', 'fox'], ['v2', 'badger'], ['v3', 'badger'], ['v4', 'fox']] }
+    ];
+    vaultPlans.forEach((vp, k) => {
+      const enemies = makeEnemies(vp.pairs);
+      list[27 + k] = {
+        name: vp.name,
+        tier: vp.tier,
+        legend: enemiesLegend(enemies),
+        map: VAULT_PATTERNS[vp.p],
+        golds: vp.golds,
+        player: [4, 0],
+        enemies,
+        vault: true,
+        vaultNote: '🪙 계단식 흙 금고 - 위 3칸 → 중 2칸 → 아래 1칸'
+      };
+    });
 
     return list;
   }
@@ -2304,7 +2401,7 @@
     return profile.stages[idx] || { stars: 0, bestScore: 0, clears: 0, plays: 0 };
   }
   // 🔓 테스트 버전: 앞 스테이지를 깨야 다음 스테이지가 열리는 잠금을 풀어
-  //    1~31판(튜토리얼·초급·중급·상급 모두)을 처음부터 바로 선택·플레이할 수 있다.
+  //    1~31판(튜토리얼·초급·중급·고급·마스터 모두)을 처음부터 바로 선택·플레이할 수 있다.
   //    별(★)·클리어·최고 점수 기록 저장(localStorage)은 그대로 유지된다.
   function isStageUnlocked(idx) {
     return idx >= 0 && idx < STAGES.length;
@@ -2598,6 +2695,8 @@
   let lastTs = 0;
   let particles = [];
   let floaters = [];
+  let buriedTotal = 0;   // 이 판에 흙 속으로 묻힌 황금(6)이 몇 개인가
+  let goldTotal = 5;     // 이 판에서 모아야 하는 황금 총 개수 = 노출 황금 + 묻힌 황금
   let dragDir = { x: 0, y: 0 };
   let touchStart = null;
   let pointerStart = null;
@@ -2614,7 +2713,7 @@
   function updateHUD() {
     timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
     timeBox.classList.toggle('warn', chaseActive || timeLeft <= CHASE_AT);
-    goldVal.textContent = `${collected}/${golds.length || 5}`;
+    goldVal.textContent = `${collected}/${goldTotal || 5}`;
     scoreVal.textContent = fmt(score);
     const foxAlertNow = !chaseActive && enemies.some(e => e.alive && e.alert);
     if (feastTimer > 0) {
@@ -2763,6 +2862,13 @@
     grid = s.map.map(row => row.split('').map(Number));
     holes = [];
     golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
+    // 흙 속에 묻힌 황금(6)도 이 판의 황금 5개 안에 들어간다 — 지도에서 6 칸 수를 세어 합산
+    buriedTotal = 0;
+    for (const row of grid) for (const v of row) if (v === 6) buriedTotal += 1;
+    goldTotal = golds.length + buriedTotal;
+    legendBonus.textContent = buriedTotal
+      ? '🪙 흙 속 묻힌 황금 = 파면 바로 획득'
+      : '3개→🐛 또는 🐌 램덤 1종';
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
       trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false,
@@ -2793,7 +2899,7 @@
 
   function isSolid(x, y) {
     if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return true;
-    return grid[y][x] === 1 || grid[y][x] === 2;
+    return grid[y][x] === 1 || grid[y][x] === 2 || grid[y][x] === 6;
   }
 
   // 사다리(4) — 이 칸에서만 위·아래로 오르내릴 수 있다
@@ -2841,7 +2947,8 @@
       addFloater(tx, ty - 0.35, '단단한 암반!', '#b8a593', 0.8, 11);
       return;
     }
-    if (grid[ty][tx] !== 1) return;
+    if (grid[ty][tx] !== 1 && grid[ty][tx] !== 6) return;
+    const buriedHere = grid[ty][tx] === 6;   // 흙 속에 묻힌 황금 칸인가
     // 직전 스윙의 타격 연출이 아직 안 터졌으면 먼저 터뜨리고, 새 스윙(들어올림 → 내려치기)을 시작한다
     if (digAnimTimer > 0 && !digAnimHit) spawnDigImpact(digAnimTx, digAnimTy);
     digAnimTimer = DIG_ANIM_TIME;
@@ -2852,6 +2959,11 @@
     digAnimHit = false;
     grid[ty][tx] = 3;
     holes.push({ x: tx, y: ty, timer: HOLE_LIFE });
+    // 🪙 흙 속에 묻힌 황금(6): 흙이 부서지는 순간 묻혀 있던 황금이 드러나 바로 획득된다
+    if (buriedHere) {
+      gainGold(tx, ty, true);
+      return;
+    }
     // 흙 파편·스파크는 곡괭이가 내려치는 순간(약 0.1초 뒤 update에서) spawnDigImpact로 터진다
     score += 10;
     SoundFX.play('dig');
@@ -3028,7 +3140,7 @@
   // ===== 방해꾼 길찾기 =====
   // 지나갈 수 있는 칸: 흙(1)·강철(2)이 아닌 칸 (빈 칸 0 · 구덩이 3 · 사다리 4)
   function canWalk(x, y) {
-    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] !== 1 && grid[y][x] !== 2;
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS && grid[y][x] !== 1 && grid[y][x] !== 2 && grid[y][x] !== 6;
   }
 
   // 방해꾼이 서 있을 수 있는 칸: 사다리 위이거나, 발밑이 흙·강철·사다리 꼭대기(또는 빠진 동료의 머리)인 칸.
@@ -3272,6 +3384,32 @@
     updateHeartUI();
   }
 
+  // ===== 황금 획득 공통 처리 =====
+  // 노출된 황금(golds)과 흙 속에 묻힌 황금(6) 둘 다 이 함수를 거친다 → 획득 수·점수·연출·클리어 판정이 한 곳이다.
+  // true 를 돌려주면 스테이지가 끝난 것이므로 호출부는 즉시 return 한다.
+  function gainGold(gx, gy, buried) {
+    collected += 1;
+    profile.totalGold = (profile.totalGold || 0) + 1;   // 로비의 '누적 황금'에 바로 반영
+    score += 100;
+    spawnSparks(gx, gy, '#ffd43b', buried ? 20 : 14);
+    spawnParticles(gx, gy, '#ffd43b', buried ? 12 : 8);
+    addFloater(gx, gy - 0.2, buried ? '묻힌 황금! +100' : '+100', '#ffe066', buried ? 1.1 : 0.9, buried ? 14 : 13);
+    const comboNow = bumpCombo(gx, gy);
+    SoundFX.play('gold', comboNow);
+    vibrate(buried ? 35 : 25);
+    if (collected === 3 && !bonusPlan.spawned) {
+      bonusPlan.spawned = true;
+      bonusPlan.type = Math.random() < 0.5 ? 'worm' : 'snail';
+      spawnBonus(bonusPlan.type);
+    }
+    updateHUD();
+    if (collected >= goldTotal) {
+      finishStage(true, '');
+      return true;
+    }
+    return false;
+  }
+
   // ===== 업데이트 루프 =====
   function update(dt) {
     if (!running) return;
@@ -3394,29 +3532,11 @@
     player.walking = player.walkTimer > 0;
     player.walkPhase = player.walking ? player.walkPhase + dt / WALK_FRAME_SEC : 0;
 
-    // 황금 획득
+    // 황금 획득 (노출된 황금)
     for (const g of golds) {
       if (!g.taken && g.x === player.x && g.y === player.y) {
         g.taken = true;
-        collected += 1;
-        profile.totalGold = (profile.totalGold || 0) + 1;   // 로비의 '누적 황금'에 바로 반영
-        score += 100;
-        spawnSparks(g.x, g.y, '#ffd43b', 14);
-        spawnParticles(g.x, g.y, '#ffd43b', 8);
-        addFloater(g.x, g.y - 0.2, '+100', '#ffe066', 0.9, 13);
-        const comboNow = bumpCombo(g.x, g.y);
-        SoundFX.play('gold', comboNow);
-        vibrate(25);
-        if (collected === 3 && !bonusPlan.spawned) {
-          bonusPlan.spawned = true;
-          bonusPlan.type = Math.random() < 0.5 ? 'worm' : 'snail';
-          spawnBonus(bonusPlan.type);
-        }
-        if (golds.every(item => item.taken)) {
-          finishStage(true, '');
-          return;
-        }
-        updateHUD();
+        if (gainGold(g.x, g.y, false)) return;
       }
     }
 
@@ -3774,6 +3894,42 @@
           ctx.fillStyle = 'rgba(214, 160, 105, 0.5)';
           ctx.beginPath(); ctx.arc(px + 26, py + 15, 1.6, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(px + 13, py + 30, 1.3, 0, Math.PI * 2); ctx.fill();
+        } else if (t === 6) {
+          // 🪙 흙 속에 묻힌 황금(6): 갈색 흙 블록에 금맥이 비져 '여기에 황금이 묻혔다'를 알린다
+          const veinGrad = ctx.createLinearGradient(px, py, px, py + TILE);
+          veinGrad.addColorStop(0, '#a46d3f');
+          veinGrad.addColorStop(0.45, '#8c5a32');
+          veinGrad.addColorStop(1, '#744a28');
+          ctx.fillStyle = veinGrad;
+          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          ctx.fillStyle = '#b57c4a';
+          ctx.fillRect(px + 3, py + 3, TILE - 6, 6);
+          // 은근한 금밋 후광 — 흙이 살짝 금밋으로 빛난다
+          const glow = ctx.createRadialGradient(px + TILE / 2, py + TILE / 2, 2, px + TILE / 2, py + TILE / 2, TILE * 0.62);
+          glow.addColorStop(0, `rgba(255, 212, 59, ${(0.30 + 0.12 * Math.sin(now * 3.2)).toFixed(3)})`);
+          glow.addColorStop(1, 'rgba(255, 212, 59, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          // 금맥 두 줄 + 금 알갱이
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#ffd43b';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(px + 8, py + 27);
+          ctx.lineTo(px + 15, py + 21);
+          ctx.lineTo(px + 20, py + 24);
+          ctx.lineTo(px + 30, py + 14);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffe066';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(px + 10, py + 31);
+          ctx.lineTo(px + 17, py + 26);
+          ctx.lineTo(px + 24, py + 29);
+          ctx.stroke();
+          ctx.fillStyle = '#fff3bf';
+          ctx.beginPath(); ctx.arc(px + 24, py + 17, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px + 13, py + 22, 1.6, 0, Math.PI * 2); ctx.fill();
         } else if (t === 2) {
           // 단단해서 팔 수 없는 암반/강철(2): 차가운 회색 금속판 — 베벨 테두리 + 모서리 리벳 + 대각선 균열
           ctx.fillStyle = '#20262b';
@@ -4215,7 +4371,8 @@
     { key: '튜토리얼', title: '🎓 튜토리얼', desc: '조작 연습 1판' },
     { key: '초급', title: '🥉 초급', desc: '🐱 고양이 · 10판' },
     { key: '중급', title: '🥈 중급', desc: '🐱 고양이 + 🦡 오소리 · 10판' },
-    { key: '상급', title: '🥇 상급', desc: '🐱 + 🦡 + 🦊 여우 · 10판' }
+    { key: '고급', title: '🥇 고급', desc: '🐱 + 🦡 + 🦊 여우 · 7판' },
+    { key: '마스터', title: '🏆 마스터', desc: '🪙 계단식 흙 금고 · 3판' }
   ];
   function renderStageList() {
     const h = profile.hearts;

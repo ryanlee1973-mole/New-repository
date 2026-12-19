@@ -10,6 +10,13 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="./index.html?v=stair1" title="golden mole test"></iframe>
+<iframe id="f" src="./index.html" title="golden mole test"></iframe>
+<script>
+  // 캐시 방지: 이 페이지의 쿼리스트링을 iframe 으로 넘긴다
+  (function () {
+    var q = location.search || '';
+    document.getElementById('f').src = './index.html' + (q ? q : '?v=1');
+  })();
+</script>
 </body>
 </html>

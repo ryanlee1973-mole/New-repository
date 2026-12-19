@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.__testErrors=[];window.addEventListener("error",function(e){window.__testErrors.push("error: "+(e.message||String(e.error)));});window.addEventListener("unhandledrejection",function(e){window.__testErrors.push("rejection: "+String(e.reason));});(function(){var ce=console.error;console.error=function(){window.__testErrors.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));return ce.apply(console,arguments);};})();(function(){var cw=console.warn;console.warn=function(){window.__testWarns=window.__testWarns||[];window.__testWarns.push(Array.prototype.slice.call(arguments).map(String).join(" "));return cw.apply(console,arguments);};})();</script>
+<script>window.__testErrors=[];window.__testFetches=[];(function(){var of=window.fetch;window.fetch=function(u,o){window.__testFetches.push({url:String(u),method:(o&&o.method)||"GET"});return of.apply(this,arguments);};})();window.addEventListener("error",function(e){window.__testErrors.push("error: "+(e.message||String(e.error)));});window.addEventListener("unhandledrejection",function(e){window.__testErrors.push("rejection: "+String(e.reason));});(function(){var ce=console.error;console.error=function(){window.__testErrors.push("console.error: "+Array.prototype.slice.call(arguments).map(String).join(" "));return ce.apply(console,arguments);};})();(function(){var cw=console.warn;console.warn=function(){window.__testWarns=window.__testWarns||[];window.__testWarns.push(Array.prototype.slice.call(arguments).map(String).join(" "));return cw.apply(console,arguments);};})();</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>황금 두더지 v4 (Golden Mole)</title>
@@ -1572,12 +1572,9 @@
     interstitial: 'ca-app-pub-3940256099942544/1033173712',  // 전면 광고
     testMode: true                                           // true = 네이티브에서도 테스트 광고 요청 (출시 시 false)
   };
-  window.RANKING_CONFIG = {
-    provider: 'supabase',   // 'supabase' | 'firebase'
-    url: '',                // 예) https://<project>.supabase.co  /  https://<project>.firebaseio.com
-    anonKey: '',            // Supabase anon key (firebase 는 비워도 됨)
-    table: 'weekly_rankings'
-  };
+  window.RANKING_CONFIG = (location.search.indexOf('rank=mock') >= 0)
+    ? { provider: 'supabase', url: 'https://ryanlee1973-mole.github.io/New-repository/mock-rank', anonKey: 'test-anon-key', table: 'weekly_rankings' }
+    : { provider: 'supabase', url: '', anonKey: '', table: 'weekly_rankings' };
 </script>
 
 <script>
@@ -5865,6 +5862,7 @@
         bgm: BGM.state(), ad: AdBridge.state(), ctx: SoundFX.ctxState(),
         lobbyRank: [...document.querySelectorAll('#lobbyRankList .lb-row')].map(r => r.textContent.replace(/\s+/g, ' ').trim()),
         rankWeek: rankWeekPane.textContent.replace(/\s+/g, ' ').trim().slice(0, 400),
+        fetches: window.__testFetches || [],
         toast: toastEl.classList.contains('hidden') ? '' : toastEl.textContent,
         devHeartDisplay: getComputedStyle(devHeartBtn).display,
         lobbyTestBadgeHidden: lobbyTestBadge.classList.contains('hidden'),

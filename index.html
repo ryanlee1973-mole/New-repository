@@ -1016,6 +1016,13 @@
   const TRAP_TIME = 3.6;   // 구덩이에 빠진 방해꾼이 기어 올라오기까지 (구덩이가 굳기 전에 반드시 탈출)
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
+  // ===== 걷기 · 파기 애니메이션 =====
+  const WALK_FRAME_SEC = 0.19;        // 걷기 스프라이트 프레임 교대 간격(초) — 약 190ms마다 서기 ↔ 걷기 프레임
+  const WALK_CHASE_FRAME_SEC = 0.16;  // 추격 중 방해꾼은 발놀림을 조금 더 빠르게
+  const DIG_ANIM_TIME = 0.26;         // 두더지 땅 파기 모션 길이(초) — 들어올림 → 내려치기
+  const DIG_STRIKE_AT = 0.42;         // 진행도(0~1)가 이 값을 넘으면 내려치는(strike) 프레임으로 교체
+  const DIG_HIT_AT = 0.40;            // 진행도가 이 값에 이르면 곡괭이 타격 스파크·흙 파편이 터진다
+
   // ===== 🦡 오소리 · 🦊 여우 개성 =====
   const BADGER_TRAP_TIME = 2.0;   // 🦡 오소리는 구덩이에 빠져도 2.0초 만에 기어 올라온다 (일반 3.6초)
   const FOX_SIGHT_RANGE = 6;      // 🦊 여우: 같은 층 직선 시야 6칸 이내에 두더지가 보이면 30초 전이라도 즉시 추격
@@ -1343,7 +1350,15 @@
   let enemies = [];
   let bonuses = [];
   let bonusPlan = null;
-  let player = { x: 4, y: 0, dir: 1, moveCd: 0, fallCd: 0 };
+  let player = { x: 4, y: 0, dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0 };
+  let digSlashes = [];    // 곡괭이 타격 궤적(스윙 호) 연출
+  let digAnimTimer = 0;   // 두더지 땅 파기 모션 남은 시간(초)
+  let digAnimDirX = 0;    // 파는 방향 (-1 좌하단 · 0 하단 · +1 우하단)
+  let digAnimTx = 0;      // 판 칸 x
+  let digAnimTy = 0;      // 판 칸 y
+  let digAnimOx = 0;      // 파기 시작 시 두더지 중심 x(px) — 궤적의 시작점
+  let digAnimOy = 0;      // 파기 시작 시 두더지 중심 y(px)
+  let digAnimHit = false; // 이번 스윙의 타격 연출이 이미 터졌는지
   let score = 0;
   let collected = 0;
   let timeLeft = TOTAL_TIME;
@@ -1482,6 +1497,17 @@
     }
     particles.push({ kind: 'dust', x: cx, y: cy, vx: 0, vy: -8, g: 0, life: 0.4, maxLife: 0.4, r: TILE * 0.34, color: 'rgba(214,170,120,1)' });
   }
+  // 곡괭이가 내려치는 순간의 타격 연출: 흙 파편 + 노란 스파크 + 스윙 궤적 호
+  function spawnDigImpact(tx, ty) {
+    spawnDirt(tx, ty);
+    spawnParticles(tx, ty, '#c08552', 4);
+    spawnSparks(tx, ty, '#ffe066', 5);
+    digSlashes.push({
+      ox: digAnimOx, oy: digAnimOy,
+      x: tx * TILE + TILE / 2, y: ty * TILE + TILE / 2,
+      dirX: digAnimDirX, t: 0, dur: 0.18
+    });
+  }
   function addFloater(gx, gy, text, color = '#ffe066', life = 1.0, size = 14) {
     floaters.push({ x: gx * TILE + TILE / 2, y: gy * TILE + TILE / 2, text, color, life, maxLife: life, size });
   }
@@ -1514,9 +1540,12 @@
     golds = s.golds.map(([x, y]) => ({ x, y, taken: false }));
     enemies = s.enemies.map(e => ({
       x: e.x, y: e.y, dir: e.dir, type: e.type,
-      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false
+      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false,
+      walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
     }));
-    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, overTrap: null, stompKey: '' };
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, overTrap: null, stompKey: '' };
+    digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0;
+    digSlashes = [];
     bonuses = [];
     collected = 0;
     score = 0;
@@ -1588,10 +1617,17 @@
       return;
     }
     if (grid[ty][tx] !== 1) return;
+    // 직전 스윙의 타격 연출이 아직 안 터졌으면 먼저 터뜨리고, 새 스윙(들어올림 → 내려치기)을 시작한다
+    if (digAnimTimer > 0 && !digAnimHit) spawnDigImpact(digAnimTx, digAnimTy);
+    digAnimTimer = DIG_ANIM_TIME;
+    digAnimDirX = dirX;
+    digAnimTx = tx; digAnimTy = ty;
+    digAnimOx = player.x * TILE + TILE / 2;
+    digAnimOy = player.y * TILE + TILE / 2;
+    digAnimHit = false;
     grid[ty][tx] = 3;
     holes.push({ x: tx, y: ty, timer: HOLE_LIFE });
-    spawnDirt(tx, ty);
-    spawnParticles(tx, ty, '#c08552', 4);
+    // 흙 파편·스파크는 곡괭이가 내려치는 순간(약 0.1초 뒤 update에서) spawnDigImpact로 터진다
     score += 10;
     SoundFX.play('dig');
     vibrate(15);
@@ -2004,6 +2040,22 @@
       if (comboTimer <= 0) combo = 0;   // 시간 안에 다음 콤보가 안 터지면 콤보 종료
     }
 
+    // 두더지 땅 파기 모션 — 곡괭이가 내려치는 순간(DIG_HIT_AT)에 타격 연출을 한 번 터뜨린다.
+    // 파기 직후 아래 구덩이로 떨어져도 이 타이머는 계속 진행되므로 모션이 끊기지 않고 이어진다.
+    if (digAnimTimer > 0) {
+      digAnimTimer = Math.max(0, digAnimTimer - dt);
+      const dp = 1 - digAnimTimer / DIG_ANIM_TIME;
+      if (!digAnimHit && dp >= DIG_HIT_AT) {
+        digAnimHit = true;
+        spawnDigImpact(digAnimTx, digAnimTy);
+      }
+    }
+    // 곡괭이 스윙 궤적 호 수명
+    for (let i = digSlashes.length - 1; i >= 0; i--) {
+      digSlashes[i].t += dt;
+      if (digSlashes[i].t >= digSlashes[i].dur) digSlashes.splice(i, 1);
+    }
+
     // 구덩이 메워짐 — 안에 남은 방해꾼은 반드시 먼저 위 칸으로 나온 뒤 흙이 굳는다
     for (let i = holes.length - 1; i >= 0; i--) {
       const h = holes[i];
@@ -2045,6 +2097,7 @@
     if (keys['ArrowUp'] || keys['KeyW']) iy = -1;
     if (keys['ArrowDown'] || keys['KeyS']) iy = 1;
 
+    let walked = false;   // 이번 프레임에 한 칸이라도 움직였는가 — 걷기 애니메이션용
     if (player.moveCd <= 0 && (ix !== 0 || iy !== 0)) {
       let moved = false;
       if (ix !== 0) {
@@ -2071,7 +2124,7 @@
           moved = true;
         }
       }
-      if (moved) player.moveCd = 0.14;
+      if (moved) { player.moveCd = 0.14; walked = true; }
     }
 
     // 중력 — 사다리에 매달려 있지 않고 발밑이 비어 있으면 아래로 떨어진다.
@@ -2082,7 +2135,12 @@
       player.y += 1;
       player.fallCd = 0.11;
       player.moveCd = Math.max(player.moveCd, 0.11);
+      walked = true;
     }
+
+    // 걷기 모션: 움직이는 동안에만 프레임을 굴리고, 멈추면 서기 자세로 되돌아간다
+    player.walking = walked;
+    player.walkPhase = walked ? player.walkPhase + dt / WALK_FRAME_SEC : 0;
 
     // 황금 획득
     for (const g of golds) {
@@ -2172,6 +2230,8 @@
       }
       const isChasing = chaseActive || e.alert === true;
       if (e.alert) anyFoxAlert = true;
+      // 걷기 모션 위상 — 순찰·추격 중 계속 발을 굴린다 (추격 때는 조금 더 빠르게)
+      e.walkPhase = (e.walkPhase || 0) + dt / (isChasing ? WALK_CHASE_FRAME_SEC : WALK_FRAME_SEC);
 
       // 중력 — 사다리에 매달려 있지 않고 발밑이 비어 있으면 떨어진다 (구덩이에 빠지면 함정)
       if (!isLadder(e.x, e.y) && !enemyFooted(e.x, e.y)) {
@@ -2239,11 +2299,23 @@
   // 실제 진행 방향(facing: -1 왼쪽 / 1 오른쪽)이 원본 시선과 반대면 좌우 반전(ctx.scale(-1, 1))해서 그린다.
   const SPRITE_SRC = {
     mole: 'sprite-mole.png',
+    moleWalk: 'sprite-mole-walk.png',      // 걷기 내디딤 프레임 (서기 프레임과 2프레임 교대)
+    moleDig: 'sprite-mole-dig.png',        // 곡괭이 내려치는 타격 프레임 (왼쪽 아래로 내려침)
+    moleDigRaise: 'sprite-mole-dig-raise.png', // 곡괭이 들어올리는 준비 프레임
     cat: 'sprite-cat.png',
+    catWalk: 'sprite-cat-walk.png',
     badger: 'sprite-badger.png',
-    fox: 'sprite-fox.png'
+    badgerWalk: 'sprite-badger-walk.png',
+    fox: 'sprite-fox.png',
+    foxWalk: 'sprite-fox-walk.png'
   };
-  const SPRITE_NATIVE_DIR = { mole: 1, cat: -1, badger: -1, fox: -1 };
+  const WALK_KEY = { mole: 'moleWalk', cat: 'catWalk', badger: 'badgerWalk', fox: 'foxWalk' };
+  // 원본 그림이 바라보는 방향: 두더지는 오른쪽(+1), 고양이·오소리·여우는 왼쪽(-1).
+  // dig 스프라이트는 곡괭이를 왼쪽 아래로 내려치도록 그린 그림이라 왼쪽(-1)이 기준이다.
+  const SPRITE_NATIVE_DIR = {
+    mole: 1, moleWalk: 1, moleDig: -1, moleDigRaise: -1,
+    cat: -1, catWalk: -1, badger: -1, badgerWalk: -1, fox: -1, foxWalk: -1
+  };
   const SPRITE_SIZE = 44;      // 캔버스(360×440, TILE 40)에 그리는 한 변 — 타일보다 살짝 크게
   const sprites = {};          // 로드가 끝난 이미지만 담는다 (없으면 기존 도형 fallback)
   const spriteTintCache = {};  // 포식 모드용 파란 틴트 스프라이트(오프스크린 캔버스 캐시)
@@ -2258,13 +2330,19 @@
   })();
 
   // 스프라이트를 (cx, cy) 중심으로 size×size 크기로 그린다. 아직 로드 전이면 false → 호출부가 기존 도형을 그린다.
-  function drawSprite(key, cx, cy, size, facing, alpha = 1, jitterX = 0) {
+  // rot(라디안)·pivotDy(px) 를 주면 발밑(pivotDy)을 축으로 몸을 기울인다 — 걸음 기울기·파기 틸트용.
+  function drawSprite(key, cx, cy, size, facing, alpha = 1, jitterX = 0, rot = 0, pivotDy = 0) {
     const img = sprites[key];
     if (!img || !img.complete || img.naturalWidth === 0) return false;
     const flip = (facing || 1) * SPRITE_NATIVE_DIR[key] < 0;
     ctx.save();
     if (alpha < 1) ctx.globalAlpha *= Math.max(0, alpha);
     ctx.translate(cx + jitterX, cy);
+    if (rot) {
+      ctx.translate(0, pivotDy);
+      ctx.rotate(rot);
+      ctx.translate(0, -pivotDy);
+    }
     if (flip) ctx.scale(-1, 1);
     ctx.drawImage(img, -size / 2, -size / 2, size, size);
     ctx.restore();
@@ -2293,13 +2371,18 @@
   }
 
   // 색 틴트 스프라이트를 같은 자리·방향으로 덮어 그린다(alpha로 깜빡임 표현)
-  function drawSpriteTint(key, cx, cy, size, facing, alpha, jitterX = 0, color) {
+  function drawSpriteTint(key, cx, cy, size, facing, alpha, jitterX = 0, color, rot = 0, pivotDy = 0) {
     const tinted = tintedSprite(key, color);
     if (!tinted) return false;
     const flip = (facing || 1) * SPRITE_NATIVE_DIR[key] < 0;
     ctx.save();
     ctx.globalAlpha *= Math.max(0, Math.min(1, alpha));
     ctx.translate(cx + jitterX, cy);
+    if (rot) {
+      ctx.translate(0, pivotDy);
+      ctx.rotate(rot);
+      ctx.translate(0, -pivotDy);
+    }
     if (flip) ctx.scale(-1, 1);
     ctx.drawImage(tinted, -size / 2, -size / 2, size, size);
     ctx.restore();
@@ -2647,11 +2730,19 @@
       const cy = e.y * TILE + TILE / 2;
       const scared = feastTimer > 0;
       const jitter = scared ? Math.sin(now * 38 + e.x * 2.1) * 1.4 : 0;
-      if (drawSprite(e.type, cx, cy, SPRITE_SIZE, e.dir, 1, jitter)) {
+      // 걷기 2프레임(서기 ↔ 내디딤) 교대 + 발걸음 바운스(1.5px) + 미세한 좌우 기울기
+      const ePhase = e.walkPhase || 0;
+      const eStride = Math.floor(ePhase) % 2 === 1;
+      const eKey = eStride ? (WALK_KEY[e.type] || e.type) : e.type;
+      const eBob = -Math.abs(Math.sin(ePhase * Math.PI)) * 1.5;
+      const eRot = Math.sin(ePhase * Math.PI * 2) * 0.04;
+      const ePivot = SPRITE_SIZE * 0.42;
+      const eCy = cy + eBob;
+      if (drawSprite(eKey, cx, eCy, SPRITE_SIZE, e.dir, 1, jitter, eRot, ePivot)) {
         if (scared) {
           // 포식 모드: 적이 겁먹고 파란 틴트로 깜빡이며 떨린다
           const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
-          drawSpriteTint(e.type, cx, cy, SPRITE_SIZE, e.dir, blink, jitter);
+          drawSpriteTint(eKey, cx, eCy, SPRITE_SIZE, e.dir, blink, jitter, undefined, eRot, ePivot);
         }
       } else {
         ctx.fillStyle = scared ? '#74c0fc' : spec.color;
@@ -2697,11 +2788,39 @@
       ctx.arc(px, py + stompDrop + 9, 13 + Math.sin(now * 12) * 1.4, 0.18 * Math.PI, 0.82 * Math.PI);
       ctx.stroke();
     }
-    // 도트 스프라이트(두더지): 마지막 수평 이동 방향(player.dir)을 바라보도록 필요 시 좌우 반전. 로딩 전에는 기존 원형 fallback.
-    if (drawSprite('mole', px, py + stompDrop, SPRITE_SIZE, player.dir)) {
+    // 도트 스프라이트(두더지): 파기 모션 > 걷기 2프레임 > 서기. 로딩 전에는 기존 원형 fallback.
+    let moleKey = 'mole';
+    let moleFacing = player.dir;
+    let moleRot = 0, moleBob = 0;
+    const molePivot = SPRITE_SIZE * 0.42;   // 발밑을 축으로 기운다
+    if (digAnimTimer > 0) {
+      // 땅 파기: 곡괭이 들어올림 → 내려치기 2프레임 + 파는 방향으로 몸을 숙이는 틸트
+      const dp = 1 - digAnimTimer / DIG_ANIM_TIME;   // 0(들어올림 시작) → 1(내려침 끝)
+      const strike = dp >= DIG_STRIKE_AT;
+      moleKey = strike ? 'moleDig' : 'moleDigRaise';
+      // dig 스프라이트는 곡괭이를 왼쪽 아래로 내려치도록 그렸다: 왼쪽 파기=그대로, 오른쪽 파기=좌우 반전,
+      // 하단 파기=마지막으로 본 방향 쪽 대각선으로 내려친다.
+      moleFacing = digAnimDirX !== 0 ? digAnimDirX : (player.dir || 1);
+      if (strike) {
+        const k = Math.min(1, (dp - DIG_STRIKE_AT) / 0.3);   // 내려치는 순간 더 깊이 숙였다가 천천히 회복
+        moleRot = moleFacing * (0.07 + 0.11 * k);
+        moleBob = 1.2 + 1.4 * k;
+      } else {
+        moleRot = moleFacing * -0.08;   // 들어올릴 땐 반대로 살짝 젖힘
+        moleBob = -0.8;
+      }
+    } else if (player.walking) {
+      // 걷기: 서기 ↔ 내디딤 프레임 교대 + 걸음 바운스(1.7px) + 미세한 좌우 기울기
+      const stride = Math.floor(player.walkPhase) % 2 === 1;
+      moleKey = stride ? 'moleWalk' : 'mole';
+      moleBob = -Math.abs(Math.sin(player.walkPhase * Math.PI)) * 1.7;
+      moleRot = Math.sin(player.walkPhase * Math.PI * 2) * 0.04;
+    }
+    const moleCy = py + stompDrop + moleBob;
+    if (drawSprite(moleKey, px, moleCy, SPRITE_SIZE, moleFacing, 1, 0, moleRot, molePivot)) {
       if (feastTimer > 0) {
         // 포식 모드: 두더지 몸에 황금빛이 감싸 흐른다 (기존 분홍빛 오라와 함께)
-        drawSpriteTint('mole', px, py + stompDrop, SPRITE_SIZE, player.dir, 0.30 + 0.20 * Math.sin(now * 9), 0, 'rgba(255, 212, 59, 0.55)');
+        drawSpriteTint(moleKey, px, moleCy, SPRITE_SIZE, moleFacing, 0.30 + 0.20 * Math.sin(now * 9), 0, 'rgba(255, 212, 59, 0.55)', moleRot, molePivot);
       }
     } else {
       ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
@@ -2711,6 +2830,54 @@
       ctx.fillStyle = '#1a1410';
       ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
     }
+
+    // 곡괭이 타격 궤적(스윙 호) + 타격 지점 섬광 — 곡괭이가 내려치는 순간부터 짧게 빛나고 사라진다
+    for (const s of digSlashes) {
+      const k = Math.min(1, s.t / s.dur);
+      const fade = 1 - k;
+      const ddx = s.x - s.ox, ddy = s.y - s.oy;
+      const dist = Math.hypot(ddx, ddy) || 1;
+      const ang = Math.atan2(ddy, ddx);
+      const rad = dist * 0.86;
+      ctx.save();
+      ctx.translate(s.ox, s.oy);
+      ctx.rotate(ang);
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = Math.max(0, fade) * 0.9;
+      // 위쪽에서 타격 방향으로 내려긋는 호 — 노란 빛 테두리 + 밝은 심
+      ctx.strokeStyle = 'rgba(255, 200, 40, 0.55)';
+      ctx.lineWidth = 9 * (1 - k * 0.45);
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, -1.05 + k * 0.55, 0.05 + k * 0.25, false);
+      ctx.stroke();
+      ctx.strokeStyle = '#fff7cc';
+      ctx.lineWidth = 3.6 * (1 - k * 0.5);
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, -1.0 + k * 0.55, 0.0 + k * 0.25, false);
+      ctx.stroke();
+      ctx.restore();
+      // 타격 지점 섬광 — 짧은 방사형 스파크 선
+      if (s.t < 0.14) {
+        const f = 1 - s.t / 0.14;
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.globalAlpha = f;
+        ctx.strokeStyle = '#fff3bf';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + 0.35;
+          const r0 = 3 + (1 - f) * 6;
+          const r1 = r0 + 4 + f * 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+          ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    ctx.globalAlpha = 1;
 
     // 파티클
     for (const p of particles) {

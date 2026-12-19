@@ -122,6 +122,8 @@
 - `index.html` — 게임 본체 (단일 HTML 파일, GitHub Pages에서 바로 실행)
 - `title-bg.jpg` — 타이틀 화면 일러스트 (955×2048 세로형. 이미지 안의 `START / 게임 시작` 버튼과 하단 아이콘 위에 투명 핫스팟을 얹어 누르면 각각 게임 시작 · 스테이지 · 랭킹 · 하트 정보가 열립니다)
 - `sprite-mole.png` · `sprite-cat.png` · `sprite-badger.png` · `sprite-fox.png` — 캔버스에 그리는 도트 캐릭터 스프라이트 (두더지·고양이·오소리·여우 4종을 각각 96×96 정사각 투명 PNG로 추출. 흰 배경은 외곽 연결 영역만 제거해 눈·이빨·무늬 등 내부 흰색은 그대로 보존했고, 두더지는 오른쪽·나머지 셋은 왼쪽을 바라보는 원본 그림이라 이동 방향에 맞게 좌우 반전해 그립니다)
+- `sprite-mole-walk.png` · `sprite-cat-walk.png` · `sprite-badger-walk.png` · `sprite-fox-walk.png` — 걷기 내디딤 프레임(96×96 투명 PNG). 각 원본과 2프레임으로 교대(약 190ms)하며 걸음 바운스·미세한 좌우 기울기가 붙습니다.
+- `sprite-mole-dig-raise.png` · `sprite-mole-dig.png` — 두더지 땅 파기 2프레임(곡괭이 들어올림 → 내려치는 타격, 각 96×96 투명 PNG). 파기 모션 0.26초 동안 재생되며 내려치는 순간 곡괭이 궤적 호·노란 스파크·흙 파편이 함께 터집니다.
 
 ---
 

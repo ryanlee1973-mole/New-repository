@@ -2233,6 +2233,77 @@
     updateHUD();
   }
 
+  // ===== 도트 캐릭터 스프라이트 =====
+  // 동훈님이 보내주신 도트 캐릭터 4종 이미지에서 글자와 흰 배경을 제거해 만든 투명 PNG(96×96 정사각).
+  // 원본 그림의 시선 방향: 두더지는 오른쪽(+1), 고양이·오소리·여우는 왼쪽(-1)을 본다.
+  // 실제 진행 방향(facing: -1 왼쪽 / 1 오른쪽)이 원본 시선과 반대면 좌우 반전(ctx.scale(-1, 1))해서 그린다.
+  const SPRITE_SRC = {
+    mole: 'sprite-mole.png',
+    cat: 'sprite-cat.png',
+    badger: 'sprite-badger.png',
+    fox: 'sprite-fox.png'
+  };
+  const SPRITE_NATIVE_DIR = { mole: 1, cat: -1, badger: -1, fox: -1 };
+  const SPRITE_SIZE = 44;      // 캔버스(360×440, TILE 40)에 그리는 한 변 — 타일보다 살짝 크게
+  const sprites = {};          // 로드가 끝난 이미지만 담는다 (없으면 기존 도형 fallback)
+  const spriteTintCache = {};  // 포식 모드용 파란 틴트 스프라이트(오프스크린 캔버스 캐시)
+  (function loadSprites() {
+    if (typeof Image === 'undefined') return;
+    Object.keys(SPRITE_SRC).forEach(key => {
+      const img = new Image();
+      img.onload = () => { sprites[key] = img; };
+      img.onerror = () => { console.warn('[sprite] 이미지 로드 실패:', SPRITE_SRC[key]); };
+      img.src = SPRITE_SRC[key];
+    });
+  })();
+
+  // 스프라이트를 (cx, cy) 중심으로 size×size 크기로 그린다. 아직 로드 전이면 false → 호출부가 기존 도형을 그린다.
+  function drawSprite(key, cx, cy, size, facing, alpha = 1, jitterX = 0) {
+    const img = sprites[key];
+    if (!img || !img.complete || img.naturalWidth === 0) return false;
+    const flip = (facing || 1) * SPRITE_NATIVE_DIR[key] < 0;
+    ctx.save();
+    if (alpha < 1) ctx.globalAlpha *= Math.max(0, alpha);
+    ctx.translate(cx + jitterX, cy);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(img, -size / 2, -size / 2, size, size);
+    ctx.restore();
+    return true;
+  }
+
+  // 포식 모드에서 겁먹은 방해꾼용: 스프라이트 모양을 유지한 채 파란 틴트를 입힌 오프스크린 캔버스
+  function tintedSprite(key) {
+    const img = sprites[key];
+    if (!img || !img.complete || img.naturalWidth === 0) return null;
+    if (!spriteTintCache[key]) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const tctx = c.getContext('2d');
+      tctx.imageSmoothingEnabled = false;
+      tctx.drawImage(img, 0, 0);
+      tctx.globalCompositeOperation = 'source-atop';
+      tctx.fillStyle = 'rgba(116, 192, 252, 0.62)';
+      tctx.fillRect(0, 0, c.width, c.height);
+      spriteTintCache[key] = c;
+    }
+    return spriteTintCache[key];
+  }
+
+  // 파란 틴트 스프라이트를 같은 자리·방향으로 덮어 그린다(alpha로 깜빡임 표현)
+  function drawSpriteTint(key, cx, cy, size, facing, alpha, jitterX = 0) {
+    const tinted = tintedSprite(key);
+    if (!tinted) return false;
+    const flip = (facing || 1) * SPRITE_NATIVE_DIR[key] < 0;
+    ctx.save();
+    ctx.globalAlpha *= Math.max(0, Math.min(1, alpha));
+    ctx.translate(cx + jitterX, cy);
+    if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(tinted, -size / 2, -size / 2, size, size);
+    ctx.restore();
+    return true;
+  }
+
   // 구덩이에 빠진 방해꾼: 구덩이 위쪽에 머리만 내밀고 발버둥치는 모습
   // (아래는 흙 앞턱에 가려져 '구덩이 속에 갇혔다'는 게 바로 읽힌다)
   function drawTrappedEnemy(e, now) {
@@ -2249,20 +2320,29 @@
     ctx.fill();
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(cx - 15, cy - TILE / 2 + 4, 30, TILE - 6, 7);
+    ctx.roundRect(cx - TILE / 2 + 3, cy - TILE / 2 + 3, TILE - 6, TILE - 6, 7);
     ctx.clip();
     const sink = sinking ? 9 : 6;
-    ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
-    ctx.beginPath();
-    ctx.roundRect(cx - 12 + shake, cy - 15 + sink, 24, 24, 8);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(20,12,6,0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.font = '17px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(spec.emoji, cx + shake, cy + sink - 2);
+    // 도트 스프라이트: 구덩이 속에 몸이 잠긴 채 흔들리며 발버둥(sink + shake). 로딩 전에는 기존 도형 fallback.
+    const trapSize = SPRITE_SIZE - 6;
+    if (drawSprite(e.type, cx, cy + 1 + sink, trapSize, e.dir, 1, shake)) {
+      if (feastTimer > 0) {
+        const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
+        drawSpriteTint(e.type, cx, cy + 1 + sink, trapSize, e.dir, blink, shake);
+      }
+    } else {
+      ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
+      ctx.beginPath();
+      ctx.roundRect(cx - 12 + shake, cy - 15 + sink, 24, 24, 8);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(20,12,6,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.font = '17px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(spec.emoji, cx + shake, cy + sink - 2);
+    }
     ctx.restore();
 
     // 구덩이 앞턱 흙: 아래 절반을 덮어 빠져 있는 느낌을 준다
@@ -2324,6 +2404,7 @@
   function draw() {
     const now = performance.now() / 1000;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;   // 도트 스프라이트를 픽셀 보간 없이 선명하게
 
     // 추격 모드 붉은 펄스 틴트 (30초 전 여우 조기 추격 중에는 주황빛)
     const foxAlertNow = running && !chaseActive && enemies.some(e => e.alive && e.alert);
@@ -2559,12 +2640,22 @@
       const spec = ENEMY_TYPES[e.type];
       const cx = e.x * TILE + TILE / 2;
       const cy = e.y * TILE + TILE / 2;
-      ctx.fillStyle = feastTimer > 0 ? '#74c0fc' : spec.color;
-      ctx.beginPath();
-      ctx.roundRect(cx - 14, cy - 14, 28, 28, 8);
-      ctx.fill();
-      ctx.font = '18px sans-serif';
-      ctx.fillText(spec.emoji, cx, cy + 1);
+      const scared = feastTimer > 0;
+      const jitter = scared ? Math.sin(now * 38 + e.x * 2.1) * 1.4 : 0;
+      if (drawSprite(e.type, cx, cy, SPRITE_SIZE, e.dir, 1, jitter)) {
+        if (scared) {
+          // 포식 모드: 적이 겁먹고 파란 틴트로 깜빡이며 떨린다
+          const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
+          drawSpriteTint(e.type, cx, cy, SPRITE_SIZE, e.dir, blink, jitter);
+        }
+      } else {
+        ctx.fillStyle = scared ? '#74c0fc' : spec.color;
+        ctx.beginPath();
+        ctx.roundRect(cx - 14, cy - 14, 28, 28, 8);
+        ctx.fill();
+        ctx.font = '18px sans-serif';
+        ctx.fillText(spec.emoji, cx, cy + 1);
+      }
       if (e.climbFx > 0) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, e.climbFx * 2.4);
@@ -2601,12 +2692,19 @@
       ctx.arc(px, py + stompDrop + 9, 13 + Math.sin(now * 12) * 1.4, 0.18 * Math.PI, 0.82 * Math.PI);
       ctx.stroke();
     }
-    ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
-    ctx.beginPath(); ctx.arc(px, py + stompDrop, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#e8590c';
-    ctx.beginPath(); ctx.arc(px + player.dir * 9, py + stompDrop + 1, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1a1410';
-    ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+    // 도트 스프라이트(두더지): 마지막 수평 이동 방향(player.dir)을 바라보도록 필요 시 좌우 반전. 로딩 전에는 기존 원형 fallback.
+    if (drawSprite('mole', px, py + stompDrop, SPRITE_SIZE, player.dir)) {
+      if (feastTimer > 0) {
+        drawSpriteTint('mole', px, py + stompDrop, SPRITE_SIZE, player.dir, 0.34 + 0.22 * Math.sin(now * 9));
+      }
+    } else {
+      ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
+      ctx.beginPath(); ctx.arc(px, py + stompDrop, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8590c';
+      ctx.beginPath(); ctx.arc(px + player.dir * 9, py + stompDrop + 1, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1410';
+      ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
 
     // 파티클
     for (const p of particles) {

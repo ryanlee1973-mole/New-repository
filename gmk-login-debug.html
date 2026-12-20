@@ -4,7 +4,9 @@
 window.__errs=[]; window.__warns=[];
 window.addEventListener('error', function(e){ window.__errs.push('error: '+(e.message||e.error)+' @'+(e.filename||'')+':'+(e.lineno||0)+':'+(e.colno||0)); });
 window.addEventListener('unhandledrejection', function(e){ window.__errs.push('rejection: '+e.reason); });
-(function(){ var ce=console.error, cw=console.warn; console.error=function(){ window.__errs.push('console.error: '+Array.prototype.slice.call(arguments).map(String).join(' ')); return ce.apply(console, arguments); }; console.warn=function(){ window.__warns.push(Array.prototype.slice.call(arguments).map(String).join(' ')); return cw.apply(console, arguments); }; })();
+(function(){ try { var ce=console.error, cw=console.warn; console.error=function(){ window.__errs.push('console.error: '+Array.prototype.slice.call(arguments).map(String).join(' ')); return ce.apply(console, arguments); }; console.warn=function(){ window.__warns.push(Array.prototype.slice.call(arguments).map(String).join(' ')); return cw.apply(console, arguments); }; } catch(e){} })();
+/* TEMP verification harness: start from a clean device state */
+try { localStorage.clear(); } catch(e) {}
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />

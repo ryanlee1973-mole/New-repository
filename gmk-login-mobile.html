@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>GM login 390x844 temp wrapper</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}iframe{position:fixed;left:0;top:0;width:390px;height:844px;border:0}</style></head>
+<body><iframe id="f" title="live game"></iframe>
+<script>
+var f = document.getElementById('f');
+window.__liveErrors = [];
+window.__hook = function () {
+  try {
+    var w = f.contentWindow;
+    window.__w = w;
+    w.addEventListener('error', function (e) { window.__liveErrors.push('error: ' + (e.message || e.error)); });
+    w.addEventListener('unhandledrejection', function (e) { window.__liveErrors.push('rejection: ' + e.reason); });
+    var ce = w.console.error;
+    w.console.error = function () { window.__liveErrors.push('console.error: ' + Array.prototype.slice.call(arguments).map(String).join(' ')); return ce.apply(w.console, arguments); };
+    var cw = w.console.warn;
+    window.__liveWarns = [];
+    w.console.warn = function () { window.__liveWarns.push(Array.prototype.slice.call(arguments).map(String).join(' ')); return cw.apply(w.console, arguments); };
+  } catch (e) { window.__liveErrors.push('hook-fail: ' + e); }
+};
+f.addEventListener('load', window.__hook);
+f.src = 'index.html?fresh=' + Date.now();
+</script></body></html>

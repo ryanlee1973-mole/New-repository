@@ -160,14 +160,18 @@
 - **로비 계정 상태 바**: 로비 맨 위에 현재 상태 배지가 있어 **게스트로 플레이 중 → `로그인`** / **로그인됨(닉네임 + 이메일) → `계정 전환` · `로그아웃`** 이 가능합니다. 로그아웃 시 클라우드에 먼저 저장한 뒤(실패하면 로그아웃 보류) 이 기기의 로컬 프로필을 새 게스트 프로필로 초기화해 계정 간 기록이 섞이지 않습니다.
 - **Supabase 설정 (`window.SUPABASE_CONFIG`)**: `index.html` 상단의
   ```js
-  window.SUPABASE_CONFIG = { url: '', anonKey: '' };
+  window.SUPABASE_CONFIG = {
+    url: 'https://ppgvlidxngqrztzgjyut.supabase.co',
+    anonKey: 'sb_publishable_…'   // publishable key (anon public key 자리)
+  };
   ```
-  에 Project URL 과 anon public key 두 개만 채우면 즉시 실서버 모드로 전환됩니다. 비어 있으면 네트워크 요청이 전혀 없고 게스트 모드로 안전하게 동작합니다.
+  에 Project URL 과 publishable key(또는 레거시 anon public key)가 들어 있어 실서버 모드로 동작합니다. 비워 두면 네트워크 요청이 전혀 없고 게스트 모드로 안전하게 동작합니다.
+- **publishable 키 호환 처리**: `sb_publishable_…` 키는 JWT가 아니므로 `apikey` 헤더에만 넣고, `Authorization: Bearer …` 는 로그인 세션의 `access_token` 이 있을 때(또는 레거시 `eyJ…` JWT 키일 때)만 붙입니다. 로그인 화면을 열면 `/auth/v1/settings` 로 서버 연결을 확인해 `🟢 실서버 연결됨` / `⚠️ 서버에 연결하지 못했어요` 상태 문구를 표시합니다.
 - **외부 CDN 없이 경량 REST/Auth 호출**: `@supabase/supabase-js` CDN을 쓰지 않고 표준 `fetch` 로 Supabase GoTrue(Auth)와 PostgREST를 직접 호출하므로 CDN 차단·오프라인에서도 게스트 모드가 깨지지 않습니다. 구현 기능: 이메일 회원가입/로그인, Google OAuth 리다이렉트(`/auth/v1/authorize?provider=google`)와 `#access_token` 해시 세션 복원, 자동 토큰 리프레시(`refresh_token`), 로그아웃, 세션 로컬 저장(`goldenMole.supabase.session.v1`), 게스트 선택 기록(`goldenMole.guest.v1`).
 - **클라우드 진행도 (`player_progress`)**: 로그인 성공(또는 저장된 세션으로 시작) 시 서버의 `player_progress.data`(게임 프로필 JSON)를 불러와 로컬 기록과 병합합니다 — 스테이지별 별·최고 점수는 최대값, 해금 단계·누적 황금·최고 점수·누적 클리어는 최대값, 일일 미션/업적/우정점수는 합집합·최대값, 주간 점수는 더 최근 주 우선(같은 주면 높은 점수), 하트는 더 많은 쪽 유지. 이후 스테이지 클리어·하트·미션 변동(`persist()`)마다 1.2초 디바운스로 자동 동기화하고, `pagehide`/백그라운드 전환 시 `keepalive` 로 밀어 넣습니다.
 - **실시간 랭킹 (`scores` 테이블)**: 기존 `RankingBackend` 가 Supabase의 `scores` 테이블과 연결되어 **주간 랭킹**(`kind='weekly'`, `week_key=월요일 날짜`, `score=주간 누적`)과 **스테이지 랭킹**(`kind='stage'`, `scope_key='stage:<idx>'`, `score=스테이지 최고점`)을 조회(`select`, 공개 읽기)·제출(`upsert`, `on_conflict=kind,scope_key,nickname`)합니다. 로그인 사용자는 `user_id`로, 게스트는 `user_id=null`로 기록되며, 1주 미만 사용자도 서버 랭킹을 읽을 수 있습니다. 키가 비어 있거나 요청이 실패하면 기존 로컬+더미 라이벌 랭킹으로 매끄럽게 폴백합니다. 랭킹 모달의 ‘스테이지 최고 기록’ 탭도 서버 기록이 있으면 실시간 순위를 보여 줍니다.
 - **Supabase 설정 순서** (처음 한 번만):
-  1. [supabase.com](https://supabase.com) → 새 프로젝트 생성 → **Project URL** · **anon public key** 복사 → `index.html` 상단 `SUPABASE_CONFIG` 에 입력.
+  1. [supabase.com](https://supabase.com) → 새 프로젝트 생성 → **Project URL** · **publishable key(anon public key 자리)** 복사 → `index.html` 상단 `SUPABASE_CONFIG` 에 입력. (2026-12-20 현재 이 저장소는 실서버 URL·publishable 키가 이미 입력되어 있습니다.)
   2. **SQL Editor** 에 저장소 루트의 **`supabase-schema.sql`** 을 통째로 붙여넣고 실행 (→ `profiles` · `player_progress` · `scores` 테이블, RLS 정책, `handle_new_user` 트리거, `weekly_leaderboard` 뷰, 인덱스·권한이 한 번에 세팅).
   3. Google 로그인을 쓰려면 **Authentication → Providers → Google** 활성화 + Google Cloud OAuth 클라이언트 ID/Secret 입력, **Authentication → URL Configuration → Redirect URLs** 에 `https://ryanlee1973-mole.github.io/New-repository/` 추가.
   4. 이메일 회원가입은 기본적으로 확인 메일 후 로그인됩니다(게임에 “가입 확인 메일을 보냈어요” 안내 표시). 바로 로그인되게 하려면 **Authentication → Providers → Email → Confirm email** 을 끄면 됩니다.

@@ -1975,8 +1975,8 @@
      · Google 로그인을 쓰려면 Supabase Dashboard → Authentication → Providers → Google 을 켜고,
        Authentication → URL Configuration → Redirect URLs 에 이 페이지 주소(https://ryanlee1973-mole.github.io/New-repository/)를 추가하세요. */
   window.SUPABASE_CONFIG = {
-    url: '',        // 예) https://<프로젝트ID>.supabase.co
-    anonKey: ''     // Supabase anon public key (Project Settings → API)
+    url: 'https://ppgvlidxngqrztzgjyut.supabase.co',
+    anonKey: 'sb_publishable_9Wl1GrqPhvLDWMMUO5BLRQ_-D_v8Wmt'   // Supabase publishable key (Project Settings → API)
   };
   window.RANKING_CONFIG = {
     provider: 'supabase',   // 'supabase' | 'firebase'
@@ -3418,6 +3418,30 @@
     let session = null;
     let saveTimer = 0;
     let saving = Promise.resolve();
+    let serverStatus = { state: configured ? 'checking' : 'unconfigured', checkedAt: 0, error: '' };
+    let serverCheckPromise = null;
+    function getServerStatus() { return serverStatus; }
+    function checkServer() {
+      if (!configured) {
+        serverStatus = { state: 'unconfigured', checkedAt: Date.now(), error: '' };
+        return Promise.resolve(serverStatus);
+      }
+      if (serverCheckPromise) return serverCheckPromise;
+      // /auth/v1/settings 는 로그인 없이 apikey 헤더만으로 200 을 주는 가벼운 상태 확인용 엔드포인트
+      serverCheckPromise = fetch(baseUrl + '/auth/v1/settings', { headers: { apikey: anonKey, Accept: 'application/json' } })
+        .then(res => {
+          serverStatus = res.ok
+            ? { state: 'online', checkedAt: Date.now(), error: '' }
+            : { state: 'offline', checkedAt: Date.now(), error: 'HTTP ' + res.status };
+          return serverStatus;
+        })
+        .catch(err => {
+          serverStatus = { state: 'offline', checkedAt: Date.now(), error: String((err && err.message) || err) };
+          return serverStatus;
+        })
+        .then(st => { serverCheckPromise = null; return st; });
+      return serverCheckPromise;
+    }
 
     function loadSession() {
       try {
@@ -3499,8 +3523,16 @@
     }
     async function request(path, { method = 'GET', headers = {}, body, token, keepalive } = {}) {
       if (!configured) throw new Error('Supabase가 설정되지 않았어요');
-      const authToken = token === false ? anonKey : (token || (session && session.access_token) || anonKey);
-      const h = Object.assign({ apikey: anonKey, Authorization: `Bearer ${authToken}`, Accept: 'application/json' }, headers);
+      // 새 sb_publishable_... 키는 JWT 가 아니라서 Authorization: Bearer 에 넣으면 PostgREST 가 401 을 낼 수 있다.
+      // → apikey 헤더에는 항상 키를 넣고, Authorization 은 로그인 세션 토큰이 있거나 레거시 JWT(eyJ...) 키일 때만 붙인다.
+      const legacyJwtKey = /^eyJ/.test(anonKey);
+      const sessionToken = (session && session.access_token) || '';
+      let bearer = '';
+      if (token) bearer = token;
+      else if (token === false) bearer = legacyJwtKey ? anonKey : '';
+      else bearer = sessionToken || (legacyJwtKey ? anonKey : '');
+      const h = Object.assign({ apikey: anonKey, Accept: 'application/json' }, headers);
+      if (bearer && !h.Authorization && !h.authorization) h.Authorization = `Bearer ${bearer}`;
       if (body !== undefined && !h['Content-Type']) h['Content-Type'] = 'application/json';
       const res = await fetch(baseUrl + path, {
         method,
@@ -3740,6 +3772,7 @@
     return {
       configured, baseUrl,
       init, hasValidSession, isSignedIn, isGuest, markGuest,
+      checkServer, serverStatus: getServerStatus,
       userId, currentUser,
       signUp, signInWithPassword, signInWithOAuth, signOut, fetchUser,
       loadProgress, saveProgressNow, scheduleSave, flushSave, updateProfileNickname,
@@ -4391,13 +4424,28 @@
     loginMsg.className = 'login-msg' + (text ? ' ' + kind : '');
   }
   function updateLoginNotice() {
-    if (CLOUD.configured) {
-      loginServerNote.textContent = '계정 없이 이 기기에 기록을 저장해요 · 로그인하면 클라우드에 백업돼요';
-      loginServerNote.classList.remove('warn');
-    } else {
+    if (!CLOUD.configured) {
       loginServerNote.textContent = '⚙️ 서버 연결 준비 중 — 지금은 게스트로 바로 플레이할 수 있어요';
       loginServerNote.classList.add('warn');
+      return;
     }
+    const paint = (st) => {
+      if (st.state === 'online') {
+        loginServerNote.textContent = '🟢 실서버 연결됨 · 로그인하면 클라우드에 기록이 저장되고 실시간 랭킹에 참여해요';
+        loginServerNote.classList.remove('warn');
+      } else if (st.state === 'offline') {
+        loginServerNote.textContent = '⚠️ 서버에 연결하지 못했어요 — 지금은 게스트로 바로 플레이할 수 있어요';
+        loginServerNote.classList.add('warn');
+      } else {
+        loginServerNote.textContent = '🔗 서버 연결 확인 중…';
+        loginServerNote.classList.remove('warn');
+      }
+    };
+    const st = CLOUD.serverStatus();
+    paint(st);
+    // 30초 이내에 확인한 결과가 있으면 다시 요청하지 않는다
+    if (st.state !== 'checking' && Date.now() - st.checkedAt < 30000) return;
+    CLOUD.checkServer().then(paint).catch(() => {});
   }
   function renderLoginUI() {
     const isLogin = loginMode === 'login';

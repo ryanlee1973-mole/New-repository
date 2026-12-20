@@ -1546,6 +1546,13 @@
   .login-submit { width: 100%; padding: 11px 14px; font-size: 14.5px; border-radius: 12px; }
   .login-or { display: flex; align-items: center; gap: 8px; color: #8f7d6b; font-size: 10.5px; font-weight: 700; }
   .login-or::before, .login-or::after { content: ""; flex: 1; height: 1px; background: #4a372a; }
+  .login-or.hidden { display: none; }
+  .login-google.hidden { display: none; }
+  .login-google-note {
+    margin: 0 2px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.45;
+    color: #b9a58c; word-break: keep-all;
+  }
+  .login-google-note.hidden { display: none; }
   .login-google {
     display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
     padding: 11px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
@@ -1672,11 +1679,12 @@
         <div class="login-msg" id="loginMsg" role="status" aria-live="polite"></div>
         <button class="btn login-submit" id="loginSubmitBtn" type="submit">로그인</button>
       </form>
-      <div class="login-or"><span>또는</span></div>
+      <div class="login-or" id="loginOrDivider"><span>또는</span></div>
       <button class="login-google" id="loginGoogleBtn" type="button">
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C37 38.9 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         <span>Google로 계속하기</span>
       </button>
+      <p class="login-google-note hidden" id="loginGoogleNote">Google 로그인 준비 중 (이메일/게스트 이용)</p>
     </div>
     <div class="login-guest-wrap">
       <button class="login-guest" id="loginGuestBtn" type="button">게스트로 바로 시작</button>
@@ -2098,6 +2106,8 @@
   const loginMsg = document.getElementById('loginMsg');
   const loginSubmitBtn = document.getElementById('loginSubmitBtn');
   const loginGoogleBtn = document.getElementById('loginGoogleBtn');
+  const loginOrDivider = document.getElementById('loginOrDivider');
+  const loginGoogleNote = document.getElementById('loginGoogleNote');
   const loginGuestBtn = document.getElementById('loginGuestBtn');
   const loginServerNote = document.getElementById('loginServerNote');
   const lobbyAccountBar = document.getElementById('lobbyAccountBar');
@@ -3419,25 +3429,39 @@
     let session = null;
     let saveTimer = 0;
     let saving = Promise.resolve();
-    let serverStatus = { state: configured ? 'checking' : 'unconfigured', checkedAt: 0, error: '' };
+    // google: true(활성) | false(비활성) | null(미확인·오프라인)
+    let serverStatus = { state: configured ? 'checking' : 'unconfigured', checkedAt: 0, error: '', google: null };
     let serverCheckPromise = null;
     function getServerStatus() { return serverStatus; }
     function checkServer() {
       if (!configured) {
-        serverStatus = { state: 'unconfigured', checkedAt: Date.now(), error: '' };
+        serverStatus = { state: 'unconfigured', checkedAt: Date.now(), error: '', google: null };
         return Promise.resolve(serverStatus);
       }
       if (serverCheckPromise) return serverCheckPromise;
       // /auth/v1/settings 는 로그인 없이 apikey 헤더만으로 200 을 주는 가벼운 상태 확인용 엔드포인트
+      // external.google 값으로 Google OAuth provider 활성화 여부를 함께 판별한다.
       serverCheckPromise = fetch(baseUrl + '/auth/v1/settings', { headers: { apikey: anonKey, Accept: 'application/json' } })
         .then(res => {
-          serverStatus = res.ok
-            ? { state: 'online', checkedAt: Date.now(), error: '' }
-            : { state: 'offline', checkedAt: Date.now(), error: 'HTTP ' + res.status };
-          return serverStatus;
+          if (!res.ok) {
+            serverStatus = { state: 'offline', checkedAt: Date.now(), error: 'HTTP ' + res.status, google: null };
+            return serverStatus;
+          }
+          return res.json().then(data => {
+            const ext = (data && data.external && typeof data.external === 'object') ? data.external : null;
+            serverStatus = {
+              state: 'online', checkedAt: Date.now(), error: '',
+              google: ext ? ext.google === true : null
+            };
+            return serverStatus;
+          }).catch(() => {
+            // 200 이지만 본문 해석 실패 → 서버는 온라인, Google 활성화 여부는 미확인
+            serverStatus = { state: 'online', checkedAt: Date.now(), error: '', google: null };
+            return serverStatus;
+          });
         })
         .catch(err => {
-          serverStatus = { state: 'offline', checkedAt: Date.now(), error: String((err && err.message) || err) };
+          serverStatus = { state: 'offline', checkedAt: Date.now(), error: String((err && err.message) || err), google: null };
           return serverStatus;
         })
         .then(st => { serverCheckPromise = null; return st; });
@@ -4424,11 +4448,23 @@
     loginMsg.textContent = text || '';
     loginMsg.className = 'login-msg' + (text ? ' ' + kind : '');
   }
+  function googleOAuthReady() { return CLOUD.serverStatus().google === true; }
+  // /auth/v1/settings 의 external.google 에 따라 Google 버튼·'또는' 구분선·준비 중 안내를 전환한다.
+  function updateGoogleLoginUI() {
+    const st = CLOUD.serverStatus();
+    const enabled = st.google === true;
+    const unavailable = st.state === 'online' && st.google === false;
+    loginGoogleBtn.classList.toggle('hidden', !enabled);
+    loginOrDivider.classList.toggle('hidden', !enabled);
+    loginGoogleNote.classList.toggle('hidden', !unavailable);
+    loginGoogleBtn.disabled = loginBusy || !enabled;
+  }
   function updateLoginNotice() {
     if (!CLOUD.configured) {
       loginServerNote.textContent = '⚙️ 서버 연결 준비 중 — 지금은 게스트로 바로 플레이할 수 있어요';
       loginServerNote.classList.add('warn');
       loginServerNote.classList.remove('ok');
+      updateGoogleLoginUI();
       return;
     }
     const paint = (st) => {
@@ -4445,6 +4481,7 @@
         loginServerNote.classList.remove('warn');
         loginServerNote.classList.remove('ok');
       }
+      updateGoogleLoginUI();
     };
     const st = CLOUD.serverStatus();
     paint(st);
@@ -4464,7 +4501,7 @@
       : (isLogin ? '로그인' : '회원가입');
     loginPwInput.autocomplete = isLogin ? 'current-password' : 'new-password';
     loginSubmitBtn.disabled = loginBusy;
-    loginGoogleBtn.disabled = loginBusy;
+    loginGoogleBtn.disabled = loginBusy || !googleOAuthReady();
     loginTabLogin.disabled = loginBusy;
     loginTabSignup.disabled = loginBusy;
   }
@@ -4653,6 +4690,12 @@
   function onGoogleLogin() {
     if (loginBusy) return;
     if (!requireServerConfigured()) return;
+    if (!googleOAuthReady()) {
+      // external.google === false(또는 확인 전)이면 OAuth 페이지로 보내지 않는다 — 흰 에러 화면 방지
+      updateGoogleLoginUI();
+      setLoginMessage('Google 로그인 준비 중이에요. 이메일 로그인 또는 게스트로 이용해 주세요.', 'warn');
+      return;
+    }
     setLoginMessage('Google 로그인 페이지로 이동합니다…', 'info');
     try { CLOUD.signInWithOAuth('google'); }
     catch (err) { setLoginMessage('Google 로그인을 시작하지 못했어요: ' + ((err && err.message) || err), 'error'); }

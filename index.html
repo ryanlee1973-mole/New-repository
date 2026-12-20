@@ -631,6 +631,9 @@
   .stage-card .sc-stars { font-size: 12px; letter-spacing: 1px; color: #6e5f52; line-height: 1.1; }
   .stage-card .sc-stars .on { color: var(--gold); }
   .stage-card .sc-best { font-size: 10px; color: #b8a593; }
+  .stage-card .sc-cost { font-size: 9.5px; font-weight: 900; line-height: 1.5; padding: 1px 6px; border-radius: 999px; white-space: nowrap; letter-spacing: -0.2px; }
+  .stage-card .sc-cost.cost { color: #ffd0dc; background: rgba(232, 62, 106, 0.18); border: 1px solid rgba(255, 122, 156, 0.5); }
+  .stage-card .sc-cost.free { color: #b2f2bb; background: rgba(64, 192, 87, 0.16); border: 1px solid rgba(105, 219, 124, 0.5); }
   .stage-card.locked { opacity: .45; filter: grayscale(.6); }
   .stage-card.cleared { border-color: rgba(255, 212, 59, 0.55); background: linear-gradient(180deg, #3c2c1c, #2c2018); }
   .stage-card.current { box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.42); }
@@ -904,6 +907,29 @@
     font-family: inherit;
   }
   .lh-plus:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a1f3d, 0 3px 5px rgba(0, 0, 0, 0.35); }
+  .lh-gold {
+    flex: none;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1.5px solid #7a5a10;
+    background: linear-gradient(180deg, #fff3bf 0%, #ffd43b 55%, #f08c00 100%);
+    color: #2a1804;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 #9c5700, 0 5px 8px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lh-gold:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c5700; }
+  .lh-gold.dim { filter: grayscale(.55); opacity: .62; }
 
   /* 주간순위 카드 */
   .rank-card {
@@ -1184,7 +1210,23 @@
       0 2px 0 #7a3305,
       0 4px 8px rgba(0, 0, 0, 0.5);
   }
-  .lobby-start-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-stage-badge:focus-visible, .lh-plus:focus-visible, .lb-vs:focus-visible, .lb-heart:focus-visible {
+  .lobby-start-cost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    color: #ffd0dc;
+    background: rgba(232, 62, 106, 0.16);
+    border: 1px solid rgba(255, 122, 156, 0.5);
+    white-space: nowrap;
+  }
+  .lobby-start-cost.free { color: #b2f2bb; background: rgba(64, 192, 87, 0.16); border-color: rgba(105, 219, 124, 0.5); }
+  .lobby-start-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-stage-badge:focus-visible, .lh-plus:focus-visible, .lh-gold:focus-visible, .gold-heart-btn:focus-visible, .lb-vs:focus-visible, .lb-heart:focus-visible {
     outline: 3px solid #ffe08a;
     outline-offset: 2px;
   }
@@ -1434,6 +1476,11 @@
   .nick-input:focus { border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.22); }
   .nick-body .btn { width: 100%; }
   .heart-copy .btn-ad { max-width: 320px; }
+  .heart-copy .gold-heart-btn { width: 100%; max-width: 320px; padding: 12px 16px; border: 1.5px solid #7a5a10; border-radius: 10px; font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; color: #2a1804; background: linear-gradient(180deg, #fff9db 0%, #ffd43b 55%, #f08c00 100%); box-shadow: 0 3px 0 #9c5700; }
+  .heart-copy .gold-heart-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c5700; }
+  .heart-copy .gold-heart-btn:disabled { opacity: .45; filter: grayscale(.35); cursor: not-allowed; }
+  .heart-copy .gold-have { margin-top: -4px; }
+  .ms-bonus-note { font-size: 11px; font-weight: 800; color: #ffd0dc; margin: -2px 2px 8px; }
 
   /* ===== 🔐 로그인 / 회원가입 화면 (석재·금색·아이보리 키캡 톤) ===== */
   .login-screen {
@@ -1740,6 +1787,7 @@
       </div>
       <div class="lh-side">
         <span class="lh-timer" id="lobbyHeartTimer">♥ 가득 참</span>
+        <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전">🪙50→♥</button>
         <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
       </div>
     </div>
@@ -1765,6 +1813,7 @@
         <span aria-hidden="true">⛏️</span><span id="lobbyStageBadgeTxt">도전: 튜토리얼 (1/31)</span><span class="lsb-caret" aria-hidden="true">▾</span>
       </button>
       <button class="lobby-start-btn" id="lobbyStartBtn" type="button">게임시작</button>
+      <div class="lobby-start-cost" id="lobbyStartCost">💖 -1 · 하트 1개 사용</div>
       <div class="lobby-icon-row">
         <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적"><span class="lib-ico" aria-hidden="true">🎯</span><span class="lib-label">미션·업적</span><span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span></button>
         <button class="lobby-icon-btn" id="lobbyStageBtn" type="button"><span class="lib-ico" aria-hidden="true">🗺️</span><span class="lib-label">스테이지</span></button>
@@ -1896,8 +1945,10 @@
     <div class="heart-big empty" id="heartBig">♥ 0/5</div>
     <div class="heart-copy">
       <p>하트는 <b>10분마다 1개</b>씩 자동 회복됩니다.<br>다음 하트까지 <b id="heartNext">10:00</b></p>
-      <p>스테이지 도전에 하트 1개를 사용하고,<br><b>클리어하면 하트를 돌려받아요.</b></p>
+      <p>스테이지 도전에 하트 1개를 사용하고,<br><b>클리어하면 하트를 돌려받아요.</b><br><b>클리어한 스테이지는 무료 재도전!</b></p>
       <button class="btn btn-ad" id="adHeartBtn" type="button">📺 광고 보고 ♥ +1 충전</button>
+      <button class="btn gold-heart-btn" id="goldHeartBtn" type="button">🪙 황금 50개로 하트 +1</button>
+      <p class="small gold-have" id="goldHeartHave">보유 황금 0개 · 황금 50개 = ♥ 하트 1개</p>
       <button class="btn" id="shareHeartBtn" type="button">💌 친구에게 하트 요청/공유</button>
       <p class="small" id="shareResult">링크를 복사하거나 공유하면 하트 5개가 충전됩니다.<br>(프로토타입 보상 · 서버 연동 시 친구 초대 보상으로 교체)</p>
       <button class="btn-ghost" id="devHeartBtn" type="button">프로토타입: 하트 즉시 충전 (테스트용)</button>
@@ -2022,6 +2073,9 @@
   // ===== 상수 =====
   const MAX_HEARTS = 5;
   const HEART_REGEN_MS = 10 * 60 * 1000; // 10분마다 1개
+  const GOLD_HEART_COST = 50;            // 🪙 황금 50개 → ♥ 하트 +1
+  const DAILY_VISIT_GOLD = 10;           // 오늘 첫 접속 보너스: 하트가 가득이면 황금 +10 대체
+  const LOGIN_WELCOME_GOLD = 20;         // 정식 로그인 최초 1회 환영 보너스 황금
   const TOTAL_TIME = 60;
   const CHASE_AT = 30;                   // 남은 시간 30초에 추격 전환
   const WORM_FEAST_SEC = 7;              // 지렁이: 7초 포식
@@ -2089,6 +2143,8 @@
   const lobbyHeartRow = document.getElementById('lobbyHeartRow');
   const lobbyHeartTimer = document.getElementById('lobbyHeartTimer');
   const lobbyHeartPlus = document.getElementById('lobbyHeartPlus');
+  const lobbyHeartGold = document.getElementById('lobbyHeartGold');
+  const lobbyStartCost = document.getElementById('lobbyStartCost');
   const lobbyDeadline = document.getElementById('lobbyDeadline');
   const lobbyRankList = document.getElementById('lobbyRankList');
   const lobbyFriendBar = document.getElementById('lobbyFriendBar');
@@ -2184,6 +2240,8 @@
   const adSkipBtn = document.getElementById('adSkipBtn');
   const ovAdActions = document.getElementById('ovAdActions');
   const adHeartBtn = document.getElementById('adHeartBtn');
+  const goldHeartBtn = document.getElementById('goldHeartBtn');
+  const goldHeartHave = document.getElementById('goldHeartHave');
   const testModeToggle = document.getElementById('testModeToggle');
   const lobbyTestBadge = document.getElementById('lobbyTestBadge');
   const nickModal = document.getElementById('nickModal');
@@ -3243,7 +3301,9 @@
       // ===== 🎯 일일 미션 · 🏆 누적 업적 =====
       stats: { digs: 0, traps: 0, buriedGold: 0 },    // 누적 파기·함정·매장 황금 발굴 횟수 (업적용)
       daily: { dayKey: '', progress: { play: 0, dig: 0, trap: 0 }, claimed: { play: false, dig: false, trap: false } },
-      achievements: {}               // { [id]: { unlocked: true, claimed: false, at: ts } }
+      achievements: {},              // { [id]: { unlocked: true, claimed: false, at: ts } }
+      visitBonusDay: '',             // 🎁 오늘 첫 로비 입장 보너스 받은 날짜 키 (하루 1회)
+      loginWelcomeClaimed: false     // 🎉 정식 로그인 최초 1회 환영 보너스(♥ 5/5 + 🪙 20) 수령 여부
     };
   }
   function normalizeProfile(raw) {
@@ -3315,6 +3375,8 @@
       }
     }
     p.version = 4;
+    p.visitBonusDay = typeof raw.visitBonusDay === 'string' ? raw.visitBonusDay : '';
+    p.loginWelcomeClaimed = !!raw.loginWelcomeClaimed;
     return p;
   }
   let profile = defaultProfile();
@@ -3418,6 +3480,9 @@
       out.hearts = local.hearts;
       out.heartUpdatedAt = local.heartUpdatedAt;
     }
+    // 하루 1회 접속 보너스: 더 최근 날짜를 유지(어느 기기에서든 하루 한 번만) · 로그인 환영 보너스: 둘 중 하나라도 받았으면 수령 처리
+    out.visitBonusDay = (local.visitBonusDay || '') >= (cloud.visitBonusDay || '') ? (local.visitBonusDay || '') : (cloud.visitBonusDay || '');
+    out.loginWelcomeClaimed = !!(local.loginWelcomeClaimed || cloud.loginWelcomeClaimed);
     // 닉네임: 로그인 계정 닉네임(hint) > 클라우드 닉네임 > 로컬 닉네임
     const hint = opts.nickname ? cleanNick(opts.nickname) : '';
     const cloudNick = (cloudRaw.nickname && cloudRaw.nickname !== '나') ? cleanNick(cloudRaw.nickname) : '';
@@ -3850,6 +3915,13 @@
   function stageRecord(idx) {
     return profile.stages[idx] || { stars: 0, bestScore: 0, clears: 0, plays: 0 };
   }
+  // 💖 이미 한 번이라도 클리어한 스테이지는 '무료 재도전' — 입장 시 하트를 차감하지 않고, 하트가 0개여도 플레이할 수 있다.
+  function isStageCleared(idx) {
+    const r = profile.stages && profile.stages[idx];
+    if (!r) return false;
+    return (Number(r.clears) || 0) >= 1 || (Number(r.stars) || 0) >= 1;
+  }
+  function stageHeartCost(idx) { return isStageCleared(idx) ? 0 : 1; }
   // 🔓 스테이지 해금
   //  · 상용화 기본값: 순차 해금 — tutorial(0)부터, 앞 판을 클리어하면 다음 판이 열린다.
   //  · 개발자 테스트 모드(?test=1 또는 스테이지 모달의 토글)에서는 31판 전체가 열린다.
@@ -4085,9 +4157,9 @@
 
   // ===== 🎯 일일 미션 (매일 자정 날짜 키 기준 초기화) · 🏆 누적 업적 (영구 저장) =====
   const DAILY_MISSIONS = [
-    { id: 'play', icon: '🎮', title: '오늘 1판 플레이하기', desc: '스테이지에 도전하면 완료!', goal: 1, reward: { type: 'score', amount: 200 }, rewardText: '+200점' },
-    { id: 'dig',  icon: '⛏️', title: '땅 10칸 파기', desc: '오늘 흙을 10칸 파면 완료!', goal: 10, reward: { type: 'score', amount: 300 }, rewardText: '+300점' },
-    { id: 'trap', icon: '🕳️', title: '방해꾼 함정에 3번 빠뜨리기', desc: '구덩이에 방해꾼을 3번 빠뜨리면 완료!', goal: 3, reward: { type: 'heart', amount: 1 }, rewardText: '♥ +1' }
+    { id: 'play', icon: '🎮', title: '오늘 1판 플레이하기', desc: '스테이지에 도전하면 완료!', goal: 1, reward: { type: 'score', amount: 200 }, rewardText: '+200점 · ♥+1' },
+    { id: 'dig',  icon: '⛏️', title: '땅 10칸 파기', desc: '오늘 흙을 10칸 파면 완료!', goal: 10, reward: { type: 'score', amount: 300 }, rewardText: '+300점 · ♥+1' },
+    { id: 'trap', icon: '🕳️', title: '방해꾼 함정에 3번 빠뜨리기', desc: '구덩이에 방해꾼을 3번 빠뜨리면 완료!', goal: 3, reward: { type: 'heart', amount: 1 }, rewardText: '♥+2' }
   ];
   const ACHIEVEMENTS = [
     { id: 'firstGold',  icon: '🪙', title: '첫 황금 캐기', desc: '황금 1개 캐기', goal: 1, stat: p => p.totalGold || 0, reward: { type: 'score', amount: 300 }, rewardText: '+300점' },
@@ -4203,6 +4275,14 @@
     wk.best = Math.max(wk.best || 0, wk.score);
     return { text: `+${reward.amount}점 (주간 점수 반영)` };
   }
+  // 💖 일일 미션 완료 보너스: 어떤 미션이든 보상 수령 시 하트 +1을 함께 지급 (최대 5개)
+  function grantBonusHeart() {
+    refreshHearts();
+    if (profile.hearts >= MAX_HEARTS) return { granted: false, text: '하트 가득 5/5' };
+    profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+    if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+    return { granted: true, text: '♥ 하트 +1' };
+  }
   function msRowHtml(o, cur, done, claimed, kind) {
     const pct = Math.min(100, Math.round((cur / o.goal) * 100));
     const btnLabel = claimed ? '받음 ✓' : done ? '보상 받기' : '진행 중';
@@ -4220,7 +4300,8 @@
     const d = ensureDaily();
     ensureAchievements();
     const ach = profile.achievements;
-    let html = `<div class="ms-section-title">📅 오늘의 일일 미션 <small>매일 자정 초기화</small></div>`;
+    let html = `<div class="ms-section-title">📅 오늘의 일일 미션 <small>매일 자정 초기화</small></div>` +
+      `<div class="ms-bonus-note">🎁 일일 미션 보상을 받으면 ♥ 하트 +1도 함께 지급 (최대 5개)</div>`;
     for (const m of DAILY_MISSIONS) {
       const cur = Math.min(m.goal, d.progress[m.id] || 0);
       html += msRowHtml(m, cur, cur >= m.goal, !!d.claimed[m.id], 'daily');
@@ -4242,9 +4323,10 @@
       if (!m || d.claimed[id] || (d.progress[id] || 0) < m.goal) return;
       d.claimed[id] = true;
       const res = grantMissionReward(m.reward);
+      const hb = grantBonusHeart();   // 일일 미션 완료 보너스 ♥ +1 (최대 5)
       persist();
       SoundFX.play('bonus'); vibrate(20);
-      queueToast(`🎯 미션 보상 수령! ${res.text}`, 2400);
+      queueToast(`🎯 미션 보상 수령! ${res.text} · ${hb.text}`, 2600);
     } else {
       ensureAchievements();
       const a = ACHIEVEMENTS.find(x => x.id === id);
@@ -4384,6 +4466,14 @@
     lobbyProgFill.style.width = `${pct}%`;
     const ci = challengeStageIdx();
     lobbyStageBadgeTxt.textContent = `도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
+    if (lobbyStartCost) {
+      const freeRetry = isStageCleared(ci);
+      lobbyStartCost.classList.toggle('free', freeRetry);
+      lobbyStartCost.textContent = freeRetry ? '무료 재도전 · 하트 0' : '💖 -1 · 하트 1개 사용';
+      lobbyStartCost.title = freeRetry
+        ? '이미 클리어한 스테이지라 하트 없이 다시 도전할 수 있어요'
+        : '아직 클리어하지 않은 스테이지라 입장 시 하트 1개를 사용해요';
+    }
     if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
     renderLobbyRankList();
     renderLobbyFriendBar();
@@ -4611,6 +4701,16 @@
     }
     return nick ? cleanNick(nick) : '';
   }
+  // 🎉 정식 로그인(Google/이메일/카카오) 최초 1회 환영 보너스 — 하트 5/5 풀충전 + 황금 +20 (클라우드 진행도와 함께 저장)
+  const LOGIN_WELCOME_TEXT = `🎉 로그인 환영 보너스! ♥ 하트 5/5 풀충전 + 🪙 황금 +${LOGIN_WELCOME_GOLD}`;
+  function grantLoginWelcomeBonus() {
+    if (profile.loginWelcomeClaimed) return false;
+    profile.loginWelcomeClaimed = true;
+    profile.hearts = MAX_HEARTS;
+    profile.heartUpdatedAt = Date.now();
+    profile.totalGold = Math.max(0, profile.totalGold || 0) + LOGIN_WELCOME_GOLD;
+    return true;
+  }
   async function completeCloudLogin(user, opts = {}) {
     const uid = (user && user.id) || CLOUD.userId();
     setLoginMessage('☁️ 클라우드 기록을 불러오는 중…', 'info');
@@ -4621,20 +4721,28 @@
       if (Number.isFinite(Number(row.total_gold))) profile.totalGold = Math.max(profile.totalGold || 0, Math.max(0, Number(row.total_gold)));
       if (Number.isFinite(Number(row.best_score))) profile.bestScore = Math.max(profile.bestScore || 0, Math.max(0, Number(row.best_score)));
     }
+    const welcome = grantLoginWelcomeBonus();   // 🎉 정식 로그인 최초 1회: 하트 5/5 + 황금 +20
     CLOUD.markGuest(false);
     await GameStorage.save(profile);
     const saved = await CLOUD.saveProgressNow(profile);
     if (uid) CLOUD.updateProfileNickname(uid, profile.nickname);
     refreshHearts(); ensureWeekly(); ensureFriendship(); ensureDaily(); ensureAchievements();
     loginScreen.classList.add('hidden');
-    goLobby();
+    const visitMsg = goLobby({ silentVisit: true });   // 오늘 첫 로비 입장 보너스는 로그인 안내 뒤에 따로 띄운다
     updateAccountUI();
     pushRankingScore();
     if (RankingBackend.enabled) refreshRemoteRanking();
     const hadCloud = !!(row && row.data);
-    showToast(saved
-      ? (hadCloud ? `☁️ ${profile.nickname}님, 클라우드 기록을 불러왔어요` : `☁️ ${profile.nickname}님, 환영해요! 기록이 클라우드에 저장됩니다`)
-      : `✅ 로그인 완료 — ${profile.nickname}`, 2600);
+    if (welcome) {
+      showToast(LOGIN_WELCOME_TEXT, 3400);
+      SoundFX.unlock(); SoundFX.play('bonus'); vibrate([20, 30, 20]);
+      if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 3500);
+    } else {
+      showToast(saved
+        ? (hadCloud ? `☁️ ${profile.nickname}님, 클라우드 기록을 불러왔어요` : `☁️ ${profile.nickname}님, 환영해요! 기록이 클라우드에 저장됩니다`)
+        : `✅ 로그인 완료 — ${profile.nickname}`, 2600);
+      if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 2700);
+    }
   }
   async function logoutCloud(openLoginAfter) {
     if (!CLOUD.isSignedIn()) {
@@ -4768,7 +4876,21 @@
   }
 
   // ===== 화면 전환: 타이틀 ↔ 로비 ↔ 게임 =====
-  function goLobby() {
+  // 🎁 오늘 처음 로비에 들어올 때 하루 1회 접속 보너스 — 하트 +1 (이미 5개면 황금 +10 대체)
+  function claimDailyVisitBonus() {
+    const today = dayKeyOf();
+    if (profile.visitBonusDay === today) return null;
+    profile.visitBonusDay = today;
+    refreshHearts();
+    if (profile.hearts < MAX_HEARTS) {
+      profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+      if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+      return { kind: 'heart', text: `🎁 오늘 첫 접속 보너스! ♥ 하트 +1 (♥ ${profile.hearts}/${MAX_HEARTS})` };
+    }
+    profile.totalGold = (profile.totalGold || 0) + DAILY_VISIT_GOLD;
+    return { kind: 'gold', text: `🎁 오늘 첫 접속 보너스! 🪙 황금 +${DAILY_VISIT_GOLD} (하트 가득)` };
+  }
+  function goLobby(opts = {}) {
     running = false;
     finishing = false;
     endTutorial(false);
@@ -4780,11 +4902,21 @@
     loginScreen.classList.add('hidden');
     gameScreen.classList.add('hidden');
     lobbyScreen.classList.remove('hidden');
+    const visit = claimDailyVisitBonus();
+    const visitMsg = visit ? visit.text : '';
     persist();
     renderLobby();
     updateAccountUI();
     updateHeartUI();
     BGM.setTrack('lobby');   // 로비 BGM (멈춰 있었다면 이어서 재개)
+    if (visitMsg) {
+      SoundFX.unlock();
+      SoundFX.play('bonus');
+      vibrate(20);
+      // 로그인 직후 알림과 겹치지 않도록 잠깐 뒤에 띄운다 (silentVisit 이면 호출부가 직접 안내)
+      if (!opts.silentVisit) setTimeout(() => queueToast(visitMsg, 3000), 80);
+    }
+    return visitMsg;
   }
   async function startGameFromLobby() {
     return attemptStart(challengeStageIdx());
@@ -4877,6 +5009,7 @@
   let finishing = false;
   let starting = false;
   let pendingStartIdx = null;
+  let currentRunFree = false;       // 이번 판이 '클리어한 스테이지 무료 재도전'(하트 미차감)이었는지 — 클리어 시 하트 반환 여부에 쓴다
   let continuedThisStage = false;   // 보상형 '+15초 이어하기' 사용 여부 (스테이지당 1회)
   let reviveGrace = 0;              // 이어하기 직후 방해꾼에게 잡히지 않는 유예(초)
   let preResultProfile = null;      // 실패 기록 직전 프로필 스냅샷 (이어하기 시 되돌리기)
@@ -4952,7 +5085,24 @@
       stageSummary.textContent = `★ ${totalStars()}/${STAGES.length * 3} · ♥ ${h}/${MAX_HEARTS}` + (left ? ` (다음 ♥ ${left})` : '') + stageUnlockInfo();
     }
     if (running) updateHUDHeartOnly();
+    updateHeartChargeUI();
     updateLobbyLive();
+  }
+  // 하트 충전 버튼(🪙 황금 50개로 하트 +1 · 로비 🪙50→♥) 상태 갱신
+  function updateHeartChargeUI() {
+    const h = profile.hearts;
+    const gold = profile.totalGold || 0;
+    const can = gold >= GOLD_HEART_COST && h < MAX_HEARTS;
+    if (goldHeartBtn) {
+      goldHeartBtn.disabled = !can;
+      goldHeartBtn.setAttribute('aria-label', `황금 ${GOLD_HEART_COST}개로 하트 +1 충전 (보유 황금 ${fmt(gold)}개)`);
+    }
+    if (goldHeartHave) {
+      goldHeartHave.textContent = h >= MAX_HEARTS
+        ? `♥ 하트가 가득 차 있어요 (보유 황금 ${fmt(gold)}개)`
+        : `보유 황금 ${fmt(gold)}개 · 황금 ${GOLD_HEART_COST}개 = ♥ 하트 1개`;
+    }
+    if (lobbyHeartGold) lobbyHeartGold.classList.toggle('dim', !can);
   }
   function updateHUDHeartOnly() {
     heartMini.textContent = `${profile.hearts}/${MAX_HEARTS}`;
@@ -5760,14 +5910,18 @@
     starting = true;
     try {
       refreshHearts();
-      if (profile.hearts <= 0) {
-        pendingStartIdx = idx;
-        updateHeartUI();
-        openHeartModal();
-        return false;
+      const freeRetry = isStageCleared(idx);   // 💖 클리어한 판은 무료 재도전: 하트 차감 0, 하트 0개여도 입장 가능
+      if (!freeRetry) {
+        if (profile.hearts <= 0) {
+          pendingStartIdx = idx;
+          updateHeartUI();
+          openHeartModal();
+          return false;
+        }
+        if (profile.hearts === MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+        profile.hearts -= 1;
       }
-      if (profile.hearts === MAX_HEARTS) profile.heartUpdatedAt = Date.now();
-      profile.hearts -= 1;
+      currentRunFree = freeRetry;
       pendingStartIdx = null;
       await persist();
       updateHeartUI();
@@ -5805,10 +5959,13 @@
     const rec = stageRecord(r.stage);
     if (r.cleared) {
       const isLast = r.stage >= STAGES.length - 1;
+      const heartNote = currentRunFree
+        ? `무료 재도전 — 하트 소모 없음 (♥ ${profile.hearts}/${MAX_HEARTS})`
+        : `하트는 클리어 보상으로 돌려받았어요 (♥ ${profile.hearts}/${MAX_HEARTS})`;
       let html = `점수 <strong>${fmt(r.finalScore)}</strong>점 (남은 시간 보너스 +${fmt(r.timeBonus)})` +
         (r.doubled ? ` <span class="ov-ad-done">✓ 2배 적용</span>` : '') +
         `<br>별 <strong class="star-line">${starsHtml(r.stars)}</strong> · 최고 기록 ${fmt(rec.bestScore)}점<br>` +
-        `하트는 클리어 보상으로 돌려받았어요 (♥ ${profile.hearts}/${MAX_HEARTS})`;
+        heartNote;
       if (!isLast) {
         const next = STAGES[r.stage + 1];
         html += `<br>다음: ${next.name} · ${next.legend}`;
@@ -5817,7 +5974,8 @@
       }
       return html;
     }
-    return `${r.failReasonHtml || ''}<br>점수 <strong>${fmt(r.finalScore)}</strong>점 · 하트 1개 소모 (♥ ${profile.hearts}/${MAX_HEARTS})<br>하트는 10분마다 1개씩 회복됩니다`;
+    const costNote = currentRunFree ? '무료 재도전 (하트 소모 없음)' : '하트 1개 소모';
+    return `${r.failReasonHtml || ''}<br>점수 <strong>${fmt(r.finalScore)}</strong>점 · ${costNote} (♥ ${profile.hearts}/${MAX_HEARTS})<br>하트는 10분마다 1개씩 회복됩니다`;
   }
 
   // 결과 화면의 보상형 광고 버튼 (실패: +15초 이어하기 · 클리어: 점수 2배)
@@ -5857,7 +6015,7 @@
       finalScore += timeBonus;
       score = finalScore;
       stars = calcStars(true, timeAtEnd, finalScore);
-      await refundHeart(); // 클리어 시 사용한 하트 1개 반환 → 실질 소모 없음
+      if (!currentRunFree) await refundHeart(); // 클리어 시 사용한 하트 1개 반환 → 실질 소모 없음 (무료 재도전은 애초에 차감하지 않아 반환도 없다)
     }
     await recordResult({ stage: stageIdx, cleared, stars, finalScore });
     finishing = false;
@@ -6004,6 +6162,35 @@
     updateHeartUI();
     if (!lobbyScreen.classList.contains('hidden')) renderLobby();
     await resumePendingStart();   // 하트 0개로 시작하려던 참이었다면 바로 이어서 시작
+  }
+
+  // 🪙 황금 50개 → ♥ 하트 +1 충전 (로비 🪙50→♥ 버튼 · 하트 부족 안내 모달) — 황금 50개 이상 & 하트 5개 미만일 때
+  async function exchangeGoldForHeart() {
+    refreshHearts();
+    const gold = profile.totalGold || 0;
+    if (profile.hearts >= MAX_HEARTS) {
+      showToast('♥ 하트가 가득 차 있어요 (최대 5개)');
+      updateHeartChargeUI();
+      return false;
+    }
+    if (gold < GOLD_HEART_COST) {
+      showToast(`🪙 황금이 ${GOLD_HEART_COST - gold}개 부족해요 (보유 ${fmt(gold)}개 · 필요 ${GOLD_HEART_COST}개)`, 2400);
+      updateHeartChargeUI();
+      return false;
+    }
+    profile.totalGold = gold - GOLD_HEART_COST;
+    profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+    if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+    await persist();   // 로컬 저장 + 로그인 상태면 클라우드 동기화
+    SoundFX.unlock();
+    SoundFX.play('bonus');
+    vibrate(20);
+    showToast(`🪙 황금 ${GOLD_HEART_COST}개 → ♥ 하트 +1 충전 (♥ ${profile.hearts}/${MAX_HEARTS})`, 2400);
+    updateHeartUI();
+    updateHeartChargeUI();
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    await resumePendingStart();   // 하트 0개로 시작하려던 참이었다면 바로 이어서 시작
+    return true;
   }
 
   // ✏️ 닉네임 변경 모달
@@ -7654,9 +7841,14 @@
         btn.type = 'button';
         btn.className = 'stage-card' + (unlocked ? '' : ' locked') + (rec.clears > 0 ? ' cleared' : '') + (i === curMark ? ' current' : '');
         btn.dataset.idx = String(i);
+        const freeRetry = isStageCleared(i);
+        const costHtml = !unlocked ? '' : (freeRetry
+          ? `<span class="sc-cost free">무료 재도전</span>`
+          : `<span class="sc-cost cost">💖 -1</span>`);
         btn.innerHTML =
           `<span class="sc-name">${s.name}</span>` +
           `<span class="sc-stars">${starsHtml(rec.stars || 0)}</span>` +
+          costHtml +
           `<span class="sc-best">${unlocked ? (rec.bestScore ? '최고 ' + fmt(rec.bestScore) : '미도전') : '🔒 잠김'}</span>`;
         btn.addEventListener('click', () => onPickStage(i));
         grid.appendChild(btn);
@@ -7958,6 +8150,7 @@
     if (profile.hearts >= MAX_HEARTS) showToast('♥ 하트가 가득 차 있어요 (최대 5개)');
     else watchAdForHeart();   // 📺 광고 보고 ♥ +1 충전
   });
+  lobbyHeartGold.addEventListener('click', exchangeGoldForHeart);   // 🪙 황금 50개로 ♥ 하트 +1
   lobbyRankList.addEventListener('click', (e) => {
     const nickBtn = e.target.closest('.lb-nick');
     if (nickBtn) { openNickModal(); return; }
@@ -8019,6 +8212,7 @@
 
   // ===== 상용화: 광고 보상·테스트 모드·닉네임 이벤트 =====
   adHeartBtn.addEventListener('click', watchAdForHeart);
+  goldHeartBtn.addEventListener('click', exchangeGoldForHeart);   // 🪙 황금 50개로 ♥ 하트 +1
   ovAdActions.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-result-ad]');
     if (!btn || btn.disabled) return;
@@ -8162,30 +8356,44 @@
     }
     // 로비를 열어 둔 채 날짜가 바뀌면 '오늘 보낸 하트' 기록을 새로 그린다
     if (!lobbyScreen.classList.contains('hidden') && profile.friendship && profile.friendship.dayKey !== dayKeyOf()) renderLobby();
+    // 로비를 열어 둔 채 날짜가 바뀌면 오늘의 첫 접속 보너스도 바로 지급
+    if (!lobbyScreen.classList.contains('hidden')) {
+      const visit = claimDailyVisitBonus();
+      if (visit) {
+        persist();
+        SoundFX.play('bonus');
+        vibrate(20);
+        showToast(visit.text, 3000);
+        updateHeartUI();
+        renderLobby();
+      }
+    }
     updateHeartUI();
   }
 
   // ===== 초기화 =====
   // 저장된 세션이 있으면 시작 시 자동으로 클라우드 기록과 병합·동기화한다.
   async function syncCloudOnStart() {
-    if (!CLOUD.isSignedIn()) return;
+    if (!CLOUD.isSignedIn()) return false;
     const user = (await CLOUD.fetchUser()) || CLOUD.currentUser();
     const uid = (user && user.id) || CLOUD.userId();
-    if (!uid) return;
+    if (!uid) return false;
     const row = await CLOUD.loadProgress(uid);
     if (row && row.data) {
       const hint = deriveLoginNickname(user, row, '');
       profile = normalizeProfile(mergeProfiles(profile, row.data, { nickname: hint }));
-      await GameStorage.save(profile);
       refreshHearts(); ensureWeekly(); ensureFriendship(); ensureDaily(); ensureAchievements();
-      updateHeartUI();
-      updateMissionBadge();
     }
+    // 🎉 정식 로그인 상태로 시작했을 때(세션 복원·OAuth 리다이렉트 포함) 최초 1회 환영 보너스
+    const welcome = grantLoginWelcomeBonus();
+    refreshHearts(); updateHeartUI(); updateMissionBadge();
+    if (welcome || (row && row.data)) await GameStorage.save(profile);
     const saved = await CLOUD.saveProgressNow(profile);
     if (saved) CLOUD.updateProfileNickname(uid, profile.nickname);
     if (RankingBackend.enabled) refreshRemoteRanking();
     if (!lobbyScreen.classList.contains('hidden')) renderLobby();
     updateAccountUI();
+    return welcome;
   }
   // 앱을 닫거나 백그라운드로 갈 때 대기 중인 클라우드 저장을 밀어 넣는다.
   window.addEventListener('pagehide', () => { if (CLOUD.isSignedIn()) CLOUD.saveProgressNow(profile, { keepalive: true }); });
@@ -8210,12 +8418,15 @@
     loadStage(0);
     await persist();
     updateMissionBadge();
+    let welcomeGranted = false;
     if (CLOUD.isSignedIn()) {
-      try { await syncCloudOnStart(); } catch (err) { console.warn('[Cloud] 시작 동기화 실패:', err); }
+      try { welcomeGranted = await syncCloudOnStart(); } catch (err) { console.warn('[Cloud] 시작 동기화 실패:', err); }
     }
     updateAccountUI();
     if (cloudInit && cloudInit.error) {
       setTimeout(() => showToast('소셜 로그인에 실패했어요: ' + cloudInit.error, 2800), 600);
+    } else if (welcomeGranted) {
+      setTimeout(() => { showToast(LOGIN_WELCOME_TEXT, 3400); SoundFX.play('bonus'); vibrate([20, 30, 20]); }, 600);
     } else if (cloudInit && cloudInit.justSignedIn) {
       const cUser = CLOUD.currentUser();
       setTimeout(() => showToast(`☁️ ${loginProviderLabel(cUser && cUser.provider)} 완료 — START를 눌러 이어서 플레이하세요`, 2800), 600);

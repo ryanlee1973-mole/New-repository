@@ -451,7 +451,7 @@
   }
 
   /* 타이틀 화면: 새 일러스트(title-bg.jpg, 955x2048)를 화면에 꽉 차게 띄우고,
-     이미지 안에 그려진 START 버튼과 하단 4개 아이콘 위에 투명 핫스팟을 정확히 얹는다. */
+     이미지 안에 그려진 START 버튼 위에 투명 핫스팟을 정확히 얹는다. */
   .title-screen {
     position: fixed;
     inset: 0;
@@ -511,41 +511,8 @@
     outline: 3px solid rgba(255, 236, 160, 0.9);
     outline-offset: -3px;
   }
-  /* START / 게임 시작 버튼 (원본 이미지 955x2048 기준 x 255~742 · y 1612~1838) */
-  .hotspot-start { left: 26.70%; top: 78.71%; width: 51.00%; height: 11.05%; border-radius: 26px; }
-  /* 하단 동그란 아이콘: 1번째 톱니 = 스테이지 · 3번째 트로피 = 랭킹 · 4번째 카트 = 하트 충전/정보 */
-  .hotspot-icon { width: 12.15%; height: 5.66%; border-radius: 50%; }
-  .hotspot-stage { left: 20.73%; top: 91.80%; }
-  .hotspot-rank  { left: 51.57%; top: 91.80%; }
-  .hotspot-heart { left: 66.91%; top: 91.80%; }
-  /* 우상단 모서리의 작은 반투명 하트 배지 (일러스트를 가리지 않게) */
-  .title-heart-badge {
-    position: absolute;
-    z-index: 3;
-    top: 2.2%;
-    right: 3.2%;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border: 1px solid rgba(255, 212, 59, 0.42);
-    background: rgba(20, 12, 6, 0.58);
-    color: #ffe8a3;
-    font-family: inherit;
-    font-weight: 800;
-    font-size: clamp(10px, 3.1vw, 13px);
-    line-height: 1.1;
-    padding: 0.42em 0.78em;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .title-heart-badge:active { transform: translateY(1px); }
-  .title-heart-badge .heart-icon { color: var(--heart); font-size: 1.25em; line-height: 1; }
-  .title-heart-badge .heart-icon.empty { color: #7b6a5c; }
-  .title-heart-badge .heart-timer { color: #cbbba8; font-weight: 700; font-size: .85em; }
+  /* START 버튼 (원본 이미지 955x2048 기준 나무 프레임 x 230~728 · y 1610~1820) */
+  .hotspot-start { left: 24.50%; top: 78.70%; width: 51.50%; height: 10.30%; border-radius: 26px; }
 
   /* ===== 모달 (스테이지 선택 / 랭킹 / 하트) ===== */
   .modal {
@@ -958,6 +925,7 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.2px;
   }
+  .lh-timer.hidden { display: none; }
   .lh-plus {
     flex: none;
     width: 27px;
@@ -1034,6 +1002,7 @@
     text-shadow: 0 1px 0 rgba(130, 44, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.2);
     white-space: nowrap;
   }
+  .rank-banner-right { flex: none; display: inline-flex; align-items: center; gap: 5px; }
   .rank-deadline {
     font-size: 11px;
     font-weight: 800;
@@ -1045,6 +1014,22 @@
     white-space: nowrap;
     text-shadow: 0 1px 1px rgba(120, 40, 0, 0.45);
   }
+  .rank-detail-btn {
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    text-shadow: 0 1px 1px rgba(120, 40, 0, 0.45);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rank-detail-btn:active { transform: translateY(1px); background: rgba(255, 255, 255, 0.36); }
   .rank-list {
     flex: 1 1 auto;
     min-height: 0;
@@ -1218,7 +1203,7 @@
     100% { transform: scale(1); }
   }
 
-  /* 액션 영역: 도전 스테이지·진행률 + 크고 선명한 게임시작 + 하단 5버튼 */
+  /* 액션 영역: 도전 스테이지·진행률 + 크고 선명한 게임시작 + 하단 3버튼 */
   .lobby-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .lobby-stage-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
   .lobby-stage-badge {
@@ -1318,11 +1303,11 @@
     white-space: nowrap;
   }
   .lobby-start-cost.free { color: #2b8a3e; background: #ebfbee; border-color: #8ce99a; }
-  .lobby-start-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-stage-badge:focus-visible, .lh-plus:focus-visible, .lh-gold:focus-visible, .gold-heart-btn:focus-visible, .lb-vs:focus-visible, .lb-heart:focus-visible, .la-btn:focus-visible {
+  .lobby-start-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-stage-badge:focus-visible, .lh-plus:focus-visible, .lh-gold:focus-visible, .gold-heart-btn:focus-visible, .lb-vs:focus-visible, .lb-heart:focus-visible, .la-btn:focus-visible, .rank-detail-btn:focus-visible {
     outline: 3px solid #ff8a1e;
     outline-offset: 2px;
   }
-  .lobby-icon-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
+  .lobby-icon-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
   .lobby-icon-btn {
     position: relative;
     display: flex;
@@ -1929,13 +1914,7 @@
 <div class="title-screen" id="titleScreen">
   <div class="title-stage">
     <img src="title-bg.jpg" alt="황금 두더지 GOLDEN MOLE 타이틀 일러스트" draggable="false" />
-    <button class="title-heart-badge" id="titleHeartBtn" type="button" aria-label="하트 상태 보기">
-      <span class="heart-icon" id="titleHeartIcon">♥</span><span id="titleHeartNum">5/5</span><span class="heart-timer" id="titleHeartTimer"></span>
-    </button>
     <button class="title-hotspot hotspot-start" id="titleStartBtn" type="button" aria-label="게임 시작 (START)"></button>
-    <button class="title-hotspot hotspot-icon hotspot-stage" id="titleStageBtn" type="button" aria-label="스테이지 선택"></button>
-    <button class="title-hotspot hotspot-icon hotspot-rank" id="titleRankBtn" type="button" aria-label="랭킹"></button>
-    <button class="title-hotspot hotspot-icon hotspot-heart" id="titleHeartChargeBtn" type="button" aria-label="하트 충전 및 정보"></button>
   </div>
 </div>
 
@@ -1999,7 +1978,7 @@
       <div class="lobby-account" id="lobbyAccountBar">
         <span class="la-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
         <span class="la-info">
-          <b class="la-name" id="lobbyAccountName">게스트로 플레이 중</b>
+          <b class="la-name" id="lobbyAccountName">게스트</b>
           <span class="la-sub hidden" id="lobbyAccountSub"></span>
         </span>
         <button class="la-btn" id="lobbyAccountBtn" type="button" data-act="login">로그인</button>
@@ -2015,7 +1994,7 @@
             <span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span>
           </div>
           <div class="lh-side">
-            <span class="lh-timer" id="lobbyHeartTimer">♥ 가득 참</span>
+            <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
             <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전">🪙50→♥</button>
             <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
           </div>
@@ -2027,20 +2006,23 @@
     <section class="rank-card" aria-label="주간순위">
       <div class="rank-banner">
         <span class="rank-title">🏆 주간순위 <span class="test-badge hidden" id="lobbyTestBadge" title="개발자 테스트 모드: 31판 전체 해금">TEST</span></span>
-        <span class="rank-deadline" id="lobbyDeadline">⏰ 2일 후 마감</span>
+        <span class="rank-banner-right">
+          <span class="rank-deadline" id="lobbyDeadline">⏰ 2일 후 마감</span>
+          <button class="rank-detail-btn" id="lobbyRankDetailBtn" type="button" aria-label="상세 랭킹 보기" title="주간·스테이지 상세 랭킹">상세 ▸</button>
+        </span>
       </div>
       <div class="rank-list" id="lobbyRankList"></div>
       <div class="friend-bar" id="lobbyFriendBar">
         <span class="fb-label">우정점수</span>
         <div class="fb-track">
           <div class="fb-fill" id="lobbyFriendFill"></div>
-          <span class="fb-text" id="lobbyFriendText">0 / 100 · 하트 보내고 선물받기 🎁</span>
+          <span class="fb-text" id="lobbyFriendText">0 / 100</span>
         </div>
         <span class="fb-gift" aria-hidden="true">🎁</span>
       </div>
     </section>
 
-    <!-- 액션 영역: 도전 스테이지 · 진행률 · 게임시작 · 하단 5버튼 -->
+    <!-- 액션 영역: 도전 스테이지 · 진행률 · 게임시작 · 하단 3버튼 -->
     <div class="lobby-footer">
       <div class="lobby-stage-line">
         <button class="lobby-stage-badge" id="lobbyStageBadge" type="button" title="스테이지 선택">
@@ -2050,14 +2032,12 @@
       </div>
       <div class="lobby-prog-row">
         <div class="prog-track"><div class="prog-fill" id="lobbyProgFill"></div></div>
-        <b id="lobbyProgTxt">0/31 · 0%</b>
+        <b id="lobbyProgTxt">0%</b>
       </div>
       <button class="lobby-start-btn" id="lobbyStartBtn" type="button">게임시작</button>
-      <div class="lobby-start-cost" id="lobbyStartCost">💖 -1 · 하트 1개 사용</div>
+      <div class="lobby-start-cost" id="lobbyStartCost">♥ -1</div>
       <div class="lobby-icon-row">
         <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적"><span class="lib-ico" aria-hidden="true">🎯</span><span class="lib-label">미션·업적</span><span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span></button>
-        <button class="lobby-icon-btn" id="lobbyStageBtn" type="button"><span class="lib-ico" aria-hidden="true">🗺️</span><span class="lib-label">스테이지</span></button>
-        <button class="lobby-icon-btn" id="lobbyRankBtn" type="button"><span class="lib-ico" aria-hidden="true">🏆</span><span class="lib-label">상세 랭킹</span></button>
         <button class="lobby-icon-btn" id="lobbySoundBtn" type="button" aria-pressed="false"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span><span class="lib-label" id="lobbySoundLabel">사운드</span></button>
         <button class="lobby-icon-btn" id="lobbyTitleBtn" type="button"><span class="lib-ico" aria-hidden="true">🏠</span><span class="lib-label">타이틀</span></button>
       </div>
@@ -2401,13 +2381,6 @@
   const chaseBanner = document.getElementById('chaseBanner');
   const titleScreen = document.getElementById('titleScreen');
   const titleStartBtn = document.getElementById('titleStartBtn');
-  const titleHeartBtn = document.getElementById('titleHeartBtn');
-  const titleHeartIcon = document.getElementById('titleHeartIcon');
-  const titleHeartNum = document.getElementById('titleHeartNum');
-  const titleHeartTimer = document.getElementById('titleHeartTimer');
-  const titleStageBtn = document.getElementById('titleStageBtn');
-  const titleRankBtn = document.getElementById('titleRankBtn');
-  const titleHeartChargeBtn = document.getElementById('titleHeartChargeBtn');
 
   // 로비(주간순위) 화면
   const lobbyScreen = document.getElementById('lobbyScreen');
@@ -2428,8 +2401,7 @@
   const lobbyStageBadge = document.getElementById('lobbyStageBadge');
   const lobbyStageBadgeTxt = document.getElementById('lobbyStageBadgeTxt');
   const lobbyStartBtn = document.getElementById('lobbyStartBtn');
-  const lobbyStageBtn = document.getElementById('lobbyStageBtn');
-  const lobbyRankBtn = document.getElementById('lobbyRankBtn');
+  const lobbyRankDetailBtn = document.getElementById('lobbyRankDetailBtn');
   const lobbySoundBtn = document.getElementById('lobbySoundBtn');
   const lobbySoundIco = document.getElementById('lobbySoundIco');
   const lobbySoundLabel = document.getElementById('lobbySoundLabel');
@@ -4716,7 +4688,7 @@
   function renderLobbyFriendBar() {
     const f = ensureFriendship();
     lobbyFriendFill.style.width = `${f.gauge}%`;
-    lobbyFriendText.textContent = `${f.gauge} / 100 · 하트 보내고 선물받기 🎁`;
+    lobbyFriendText.textContent = `${f.gauge} / 100`;
   }
   // 1초마다 갱신하는 가벼운 부분(하트·타이머·마감일) — 누른 버튼을 다시 그리지 않는다
   function updateLobbyLive() {
@@ -4731,7 +4703,13 @@
       spans[i].classList.toggle('off', i >= h);
     }
     lobbyHeartRow.setAttribute('aria-label', `하트 ${h}/${MAX_HEARTS}`);
-    lobbyHeartTimer.textContent = h < MAX_HEARTS ? `다음 ♥ ${fmtMs(nextHeartInMs())}` : '♥ 가득 참';
+    if (h < MAX_HEARTS) {
+      lobbyHeartTimer.textContent = `다음 ♥ ${fmtMs(nextHeartInMs())}`;
+      lobbyHeartTimer.classList.remove('hidden');
+    } else {
+      lobbyHeartTimer.textContent = '';
+      lobbyHeartTimer.classList.add('hidden');
+    }
     const dl = lobbyDeadlineInfo();
     lobbyDeadline.textContent = `⏰ ${dl.days}일 후 마감`;
     lobbyDeadline.title = `이번 주 일요일 자정 마감 · ${weekInfo().rangeLabel}`;
@@ -4746,14 +4724,14 @@
     const pct = Math.round((cleared / STAGES.length) * 100);
     lobbyGold.textContent = fmt(profile.totalGold || 0);
     lobbyBest.textContent = fmt(profile.bestScore || 0);
-    lobbyProgTxt.textContent = `${cleared}/${STAGES.length} · ${pct}%`;
+    lobbyProgTxt.textContent = `${pct}%`;
     lobbyProgFill.style.width = `${pct}%`;
     const ci = challengeStageIdx();
     lobbyStageBadgeTxt.textContent = `도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
     if (lobbyStartCost) {
       const freeRetry = isStageCleared(ci);
       lobbyStartCost.classList.toggle('free', freeRetry);
-      lobbyStartCost.textContent = freeRetry ? '무료 재도전 · 하트 0' : '💖 -1 · 하트 1개 사용';
+      lobbyStartCost.textContent = freeRetry ? '무료 재도전' : '♥ -1';
       lobbyStartCost.title = freeRetry
         ? '이미 클리어한 스테이지라 하트 없이 다시 도전할 수 있어요'
         : '아직 클리어하지 않은 스테이지라 입장 시 하트 1개를 사용해요';
@@ -5085,9 +5063,9 @@
     } else {
       lobbyAccountBar.classList.remove('signed');
       lobbyAccountIco.textContent = '🎮';
-      lobbyAccountName.textContent = '게스트로 플레이 중';
-      lobbyAccountSub.textContent = CLOUD.configured ? '로그인하면 기록이 클라우드에 저장돼요' : '이 기기에만 기록이 저장돼요';
-      lobbyAccountSub.classList.remove('hidden');
+      lobbyAccountName.textContent = '게스트';
+      lobbyAccountSub.textContent = '';
+      lobbyAccountSub.classList.add('hidden');
       lobbyAccountBtn.textContent = '로그인';
       lobbyAccountBtn.dataset.act = 'login';
       lobbyAccountLogoutBtn.classList.add('hidden');
@@ -5366,9 +5344,6 @@
     refreshHearts();
     const h = profile.hearts;
     const left = h < MAX_HEARTS ? fmtMs(nextHeartInMs()) : '';
-    titleHeartNum.textContent = `${h}/${MAX_HEARTS}`;
-    titleHeartIcon.classList.toggle('empty', h <= 0);
-    titleHeartTimer.textContent = left ? `· ${left}` : '';
     heartMini.textContent = `${h}/${MAX_HEARTS}`;
     heartChip.classList.toggle('empty', h <= 0);
     heartBig.textContent = `♥ ${h}/${MAX_HEARTS}`;
@@ -8716,10 +8691,6 @@
   });
 
   titleStartBtn.addEventListener('click', startFromTitle);
-  titleStageBtn.addEventListener('click', openStageModal);
-  titleRankBtn.addEventListener('click', openRankModal);
-  titleHeartBtn.addEventListener('click', openHeartModal);
-  titleHeartChargeBtn.addEventListener('click', openHeartModal);
 
   // ===== 🔐 로그인 화면 버튼 =====
   loginBackBtn.addEventListener('click', closeLoginScreen);
@@ -8743,8 +8714,7 @@
   // ===== 로비(주간순위) 버튼 =====
   lobbyStartBtn.addEventListener('click', startGameFromLobby);
   lobbyStageBadge.addEventListener('click', openStageModal);
-  lobbyStageBtn.addEventListener('click', openStageModal);
-  lobbyRankBtn.addEventListener('click', openRankModal);
+  if (lobbyRankDetailBtn) lobbyRankDetailBtn.addEventListener('click', openRankModal);
   lobbyTitleBtn.addEventListener('click', goTitle);
   lobbyMissionBtn.addEventListener('click', openMissionModal);
   missionCloseBtn.addEventListener('click', () => closeModal(missionModal));

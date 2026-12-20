@@ -114,8 +114,8 @@
   - **볼륨·주파수 분리**: BGM은 Web Audio `MediaElementAudioSourceNode → BiquadFilterNode → GainNode` 경로로 재생하며(한 AudioContext를 SFX와 공유, 실패 시 `HTMLAudioElement` 폴백), 게인 0.24~0.26으로 SFX보다 충분히 낮고 1.1kHz 부근 −3dB · 2.8kHz 이상 −6dB로 황금 획득·경고·땅 파기 SFX 대역을 비워 둡니다.
   - **모바일 자동재생 정책**: 첫 터치·클릭·키 입력 전에는 재생하지 않고 원하는 트랙만 기억해 두었다가, 첫 제스처(`unlock`)에서 자연스럽게 시작합니다. 기존 🔊/🔇 사운드 토글(`goldenMole.sound.v1`) 하나로 BGM과 SFX가 함께 꺼지고 켜집니다.
 
-### 11) 3단계 화면 흐름 — 타이틀 → 주간순위 로비 → 게임
-- **1단계 타이틀(`#titleScreen`)**: 이미지 속 `START / 게임 시작`을 누르면 바로 게임이 아니라 **2단계 주간순위 로비(`#lobbyScreen`)** 로 이동합니다. 타이틀 하단의 스테이지 · 랭킹 · 하트 아이콘 핫스팟은 그대로 모달로 열리고, 스테이지 모달에서 판을 고르면 도전 스테이지를 정해 로비로 들어갑니다.
+### 11) 3단계 화면 흐름 — 타이틀 → (로그인) → 주간순위 로비 → 게임
+- **1단계 타이틀(`#titleScreen`)**: 이미지 속 `START / 게임 시작`을 누르면 **유효한 로그인 세션(또는 이전에 ‘게스트로 바로 시작’을 고른 기록)이 있으면 바로 2단계 로비**, 없으면 **로그인 화면(`#loginScreen`)** 으로 이동합니다. 타이틀 하단의 스테이지 · 랭킹 · 하트 아이콘 핫스팟은 그대로 모달로 열리고, 스테이지 모달에서 판을 고르면 도전 스테이지를 정해 로비로 들어갑니다.
 - **2단계 로비(`#lobbyScreen`)** — 390×844 한 화면에 스크롤 없이 들어가는 카드형 UI:
   - **상단 재화·진행도 바**: 누적 황금 수(지금까지 모은 황금) · 최고 점수 · `스테이지 진행 N/31 · %` 게이지 바.
   - **하트(행동력) 바**: ♥ 5개(채움/빈칸) + 다음 하트 회복 타이머(부족할 때 `다음 ♥ M:SS`) + `+` 버튼(하트 회복 안내 토스트).
@@ -155,6 +155,23 @@
   - **구덩이에 빠졌을 때 바둥거리는 모션**: 구덩이 속에서 몸을 좌우로 기울이며(±0.13rad, 탈출 1.2초 전부터는 ±0.20rad) 통통 튀어 오르려 하고, 앞턱 가장자리에서 흙 부스러기가 0.4초(임박 시 0.24초)마다 툭툭 튀며, 눈을 감았다 뜹니다. 머리를 밟혀 가라앉을 때는 기존 스쿼시가 겹칩니다.
   - **포식 모드(지렁이) 허둥대는 떨림**: 방해꾼이 더 빠르게(34~38Hz) 떨며 제자리에서 바운스하고, 기존 파란 틴트 깜빡임과 함께 겁먹은 모션이 재생됩니다.
 
+### 15) 🔐 로그인 화면 · Supabase Auth · 클라우드 저장 · 실시간 랭킹
+- **로그인 화면(`#loginScreen`)**: 황금 두더지 동굴·석재·금색·아이보리 키캡 톤에 맞춘 390×844 한 화면 맞춤 UI. `로그인 / 회원가입` 탭(이메일·비밀번호, 회원가입 시 닉네임) · **`Google로 계속하기`**(Supabase OAuth `provider=google`) · **`게스트로 바로 시작`** 버튼이 있고, 뒤로 가기(←)로 타이틀/로비로 돌아갑니다. 서버 키가 비어 있으면 “서버 연결 준비 중” 안내와 함께 게스트로 즉시 플레이할 수 있습니다.
+- **로비 계정 상태 바**: 로비 맨 위에 현재 상태 배지가 있어 **게스트로 플레이 중 → `로그인`** / **로그인됨(닉네임 + 이메일) → `계정 전환` · `로그아웃`** 이 가능합니다. 로그아웃 시 클라우드에 먼저 저장한 뒤(실패하면 로그아웃 보류) 이 기기의 로컬 프로필을 새 게스트 프로필로 초기화해 계정 간 기록이 섞이지 않습니다.
+- **Supabase 설정 (`window.SUPABASE_CONFIG`)**: `index.html` 상단의
+  ```js
+  window.SUPABASE_CONFIG = { url: '', anonKey: '' };
+  ```
+  에 Project URL 과 anon public key 두 개만 채우면 즉시 실서버 모드로 전환됩니다. 비어 있으면 네트워크 요청이 전혀 없고 게스트 모드로 안전하게 동작합니다.
+- **외부 CDN 없이 경량 REST/Auth 호출**: `@supabase/supabase-js` CDN을 쓰지 않고 표준 `fetch` 로 Supabase GoTrue(Auth)와 PostgREST를 직접 호출하므로 CDN 차단·오프라인에서도 게스트 모드가 깨지지 않습니다. 구현 기능: 이메일 회원가입/로그인, Google OAuth 리다이렉트(`/auth/v1/authorize?provider=google`)와 `#access_token` 해시 세션 복원, 자동 토큰 리프레시(`refresh_token`), 로그아웃, 세션 로컬 저장(`goldenMole.supabase.session.v1`), 게스트 선택 기록(`goldenMole.guest.v1`).
+- **클라우드 진행도 (`player_progress`)**: 로그인 성공(또는 저장된 세션으로 시작) 시 서버의 `player_progress.data`(게임 프로필 JSON)를 불러와 로컬 기록과 병합합니다 — 스테이지별 별·최고 점수는 최대값, 해금 단계·누적 황금·최고 점수·누적 클리어는 최대값, 일일 미션/업적/우정점수는 합집합·최대값, 주간 점수는 더 최근 주 우선(같은 주면 높은 점수), 하트는 더 많은 쪽 유지. 이후 스테이지 클리어·하트·미션 변동(`persist()`)마다 1.2초 디바운스로 자동 동기화하고, `pagehide`/백그라운드 전환 시 `keepalive` 로 밀어 넣습니다.
+- **실시간 랭킹 (`scores` 테이블)**: 기존 `RankingBackend` 가 Supabase의 `scores` 테이블과 연결되어 **주간 랭킹**(`kind='weekly'`, `week_key=월요일 날짜`, `score=주간 누적`)과 **스테이지 랭킹**(`kind='stage'`, `scope_key='stage:<idx>'`, `score=스테이지 최고점`)을 조회(`select`, 공개 읽기)·제출(`upsert`, `on_conflict=kind,scope_key,nickname`)합니다. 로그인 사용자는 `user_id`로, 게스트는 `user_id=null`로 기록되며, 1주 미만 사용자도 서버 랭킹을 읽을 수 있습니다. 키가 비어 있거나 요청이 실패하면 기존 로컬+더미 라이벌 랭킹으로 매끄럽게 폴백합니다. 랭킹 모달의 ‘스테이지 최고 기록’ 탭도 서버 기록이 있으면 실시간 순위를 보여 줍니다.
+- **Supabase 설정 순서** (처음 한 번만):
+  1. [supabase.com](https://supabase.com) → 새 프로젝트 생성 → **Project URL** · **anon public key** 복사 → `index.html` 상단 `SUPABASE_CONFIG` 에 입력.
+  2. **SQL Editor** 에 저장소 루트의 **`supabase-schema.sql`** 을 통째로 붙여넣고 실행 (→ `profiles` · `player_progress` · `scores` 테이블, RLS 정책, `handle_new_user` 트리거, `weekly_leaderboard` 뷰, 인덱스·권한이 한 번에 세팅).
+  3. Google 로그인을 쓰려면 **Authentication → Providers → Google** 활성화 + Google Cloud OAuth 클라이언트 ID/Secret 입력, **Authentication → URL Configuration → Redirect URLs** 에 `https://ryanlee1973-mole.github.io/New-repository/` 추가.
+  4. 이메일 회원가입은 기본적으로 확인 메일 후 로그인됩니다(게임에 “가입 확인 메일을 보냈어요” 안내 표시). 바로 로그인되게 하려면 **Authentication → Providers → Email → Confirm email** 을 끄면 됩니다.
+
 ## 🗺️ 스테이지 구성 (총 31 스테이지)
 
 | 구분 | 판 수 | 등장하는 방해꾼 |
@@ -183,7 +200,8 @@
 
 ## 📁 파일
 
-- `index.html` — 게임 본체 (단일 HTML 파일, GitHub Pages에서 바로 실행)
+- `index.html` — 게임 본체 (단일 HTML 파일, GitHub Pages에서 바로 실행. 상단 `SUPABASE_CONFIG` 에 URL·anon key를 넣으면 로그인·클라우드 저장·실시간 랭킹 활성화)
+- `supabase-schema.sql` — Supabase SQL Editor에 한 번 붙여넣어 실행하는 스키마 (`profiles` · `player_progress` · `scores` 테이블, RLS 정책, 가입 트리거, `weekly_leaderboard` 뷰)
 - `title-bg.jpg` — 타이틀 화면 일러스트 (955×2048 세로형. 이미지 안의 `START / 게임 시작` 버튼과 하단 아이콘 위에 투명 핫스팟을 얹어 누르면 각각 로비(주간순위) · 스테이지 · 랭킹 · 하트 정보가 열립니다)
 - `sprite-mole.png` · `sprite-cat.png` · `sprite-badger.png` · `sprite-fox.png` — 캔버스에 그리는 도트 캐릭터 스프라이트 (두더지·고양이·오소리·여우 4종을 각각 96×96 정사각 투명 PNG로 추출. 흰 배경은 외곽 연결 영역만 제거해 눈·이빨·무늬 등 내부 흰색은 그대로 보존했고, 두더지는 오른쪽·나머지 셋은 왼쪽을 바라보는 원본 그림이라 이동 방향에 맞게 좌우 반전해 그립니다)
 - `sprite-mole-walk.png` · `sprite-cat-walk.png` · `sprite-badger-walk.png` · `sprite-fox-walk.png` — 걷기 내디딤 프레임(96×96 투명 PNG). 각 원본과 2프레임으로 교대(약 155ms · 추격 중 115ms)하며 바운스·스쿼시 & 스트레치·좌우 기울기·발밑 흙먼지가 붙습니다.

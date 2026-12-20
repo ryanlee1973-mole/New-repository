@@ -789,6 +789,7 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
   }
+  .lobby-screen:not(.hidden) .lobby-account,
   .lobby-screen:not(.hidden) .lobby-top,
   .lobby-screen:not(.hidden) .lobby-hearts,
   .lobby-screen:not(.hidden) .rank-card,
@@ -1434,8 +1435,185 @@
   .nick-body .btn { width: 100%; }
   .heart-copy .btn-ad { max-width: 320px; }
 
+  /* ===== 🔐 로그인 / 회원가입 화면 (석재·금색·아이보리 키캡 톤) ===== */
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    background:
+      radial-gradient(120% 55% at 50% -8%, rgba(255, 176, 66, 0.36) 0%, rgba(255, 176, 66, 0) 62%),
+      radial-gradient(90% 42% at 50% 108%, rgba(120, 70, 30, 0.5) 0%, rgba(120, 70, 30, 0) 72%),
+      linear-gradient(180deg, #2a1e15 0%, #1b130d 55%, #110c08 100%);
+    padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .login-screen.hidden { display: none; }
+  .login-screen::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255, 220, 150, 0.07) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.25));
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), rgba(0,0,0,.25));
+  }
+  .login-inner {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .login-top { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+  .login-back {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid #5b432c;
+    background: #33261d; color: #ffe8a3; font-size: 16px; font-weight: 900; line-height: 1;
+    display: grid; place-items: center; cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .login-back:active { transform: translateY(1px); }
+  .login-brand {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 900; color: var(--gold); letter-spacing: -0.2px;
+    text-shadow: 0 1px 0 rgba(0,0,0,.5);
+  }
+  .login-brand-ico {
+    width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+    font-size: 13px; background: radial-gradient(circle at 35% 25%, #4a3727, #201710);
+    border: 1px solid #6b5238;
+  }
+  .login-top-sp { width: 34px; height: 34px; }
+  .login-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+  .login-emblem {
+    width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+    font-size: 28px; line-height: 1;
+    background: radial-gradient(circle at 35% 25%, #5a4127 0%, #2a1d13 70%);
+    border: 2px solid #7a5a2c;
+    box-shadow: 0 4px 0 #150e08, 0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,226,170,.3);
+  }
+  .login-title { margin: 2px 0 0; font-size: 19px; font-weight: 900; color: #ffe8a3; letter-spacing: -0.3px; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
+  .login-sub { margin: 0; font-size: 11.5px; line-height: 1.5; color: #cbbba8; }
+  .login-card {
+    display: flex; flex-direction: column; gap: 9px;
+    padding: 12px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #34261d 0%, #281d15 100%);
+    border: 2px solid #5b432c;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.14), 0 10px 22px rgba(0, 0, 0, 0.42);
+  }
+  .login-tabs {
+    display: flex; gap: 5px; padding: 4px;
+    background: #1c140e; border: 1px solid #4a372a; border-radius: 12px;
+  }
+  .login-tab {
+    flex: 1; padding: 8px 6px; border-radius: 9px; border: none; background: transparent;
+    color: #cbbba8; font-weight: 800; font-size: 12.5px; cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s;
+  }
+  .login-tab.active {
+    background: linear-gradient(180deg, #ffd43b, #f08c00); color: #24180c;
+    box-shadow: 0 2px 0 #9c5700, inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .login-form { display: flex; flex-direction: column; gap: 8px; }
+  .login-field { display: flex; flex-direction: column; gap: 3px; }
+  .login-field.hidden { display: none; }
+  .login-label { font-size: 10.5px; font-weight: 800; color: #e6d3b3; padding-left: 3px; letter-spacing: -0.1px; }
+  .login-input {
+    width: 100%; border: 1.5px solid #5b432c; border-radius: 10px; background: #1c140e; color: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 700; padding: 10px 12px; outline: none;
+    -webkit-user-select: text; user-select: text; touch-action: manipulation;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.35);
+  }
+  .login-input::placeholder { color: #7d6c5c; font-weight: 600; font-size: 13px; }
+  .login-input:focus { border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.22), inset 0 2px 4px rgba(0,0,0,.35); }
+  .login-msg {
+    min-height: 17px; margin: -1px 2px -2px; font-size: 11.5px; font-weight: 700; line-height: 1.4;
+    color: #ffe8a3; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .login-msg:empty { display: none; }
+  .login-msg.error { color: #ff9b9b; }
+  .login-msg.ok { color: #a8e6a1; }
+  .login-msg.warn { color: #ffd166; }
+  .login-msg.info { color: #ffe8a3; }
+  .login-submit { width: 100%; padding: 11px 14px; font-size: 14.5px; border-radius: 12px; }
+  .login-or { display: flex; align-items: center; gap: 8px; color: #8f7d6b; font-size: 10.5px; font-weight: 700; }
+  .login-or::before, .login-or::after { content: ""; flex: 1; height: 1px; background: #4a372a; }
+  .login-google {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 11px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 13.5px; font-weight: 900; color: #2b211a; letter-spacing: -0.1px;
+    background: linear-gradient(180deg, #fffaf0 0%, #f1e4cc 100%);
+    border: 1.5px solid #d9c7a8; box-shadow: 0 3px 0 #a8906d, 0 5px 10px rgba(0,0,0,.28), inset 0 1px 0 #fff;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .login-google svg { width: 17px; height: 17px; flex: none; display: block; }
+  .login-google:active { transform: translateY(2px); box-shadow: 0 1px 0 #a8906d, 0 3px 6px rgba(0,0,0,.25); }
+  .login-google:disabled { opacity: .55; }
+  .login-guest-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .login-guest {
+    width: 100%; padding: 12px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 14px; font-weight: 900; color: #ffe8a3; letter-spacing: -0.1px;
+    background: linear-gradient(180deg, #4a3a2c 0%, #33261d 100%);
+    border: 1.5px solid rgba(255, 212, 59, 0.55);
+    box-shadow: 0 3px 0 #1a120c, 0 5px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,226,170,.2);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .login-guest:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a120c, 0 3px 6px rgba(0,0,0,.25); }
+  .login-guest.pulse { animation: loginGuestPulse .5s ease; }
+  @keyframes loginGuestPulse {
+    0%, 100% { box-shadow: 0 3px 0 #1a120c, 0 5px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,226,170,.2); }
+    50% { box-shadow: 0 3px 0 #1a120c, 0 0 0 4px rgba(255, 212, 59, 0.45), 0 5px 10px rgba(0,0,0,.3); }
+  }
+  .login-guest-note { margin: 0; font-size: 10.5px; font-weight: 700; color: #a8957f; line-height: 1.45; text-align: center; word-break: keep-all; }
+  .login-guest-note.warn { color: #ffd166; }
+
+  /* ===== 로비 계정 상태 바 (게스트 / 로그인 · 로그아웃 · 계정 전환) ===== */
+  .lobby-account {
+    display: flex; align-items: center; gap: 7px;
+    padding: 4px 6px 4px 8px; border-radius: 999px;
+    background: rgba(34, 25, 18, 0.86); border: 1px solid #4e3a2a;
+    min-height: 34px;
+  }
+  .lobby-account.signed {
+    border-color: rgba(255, 212, 59, 0.42);
+    background: linear-gradient(180deg, #36281d, #2a2018);
+  }
+  .la-ico {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 13px; line-height: 1;
+    background: radial-gradient(circle at 35% 25%, #4a3727, #201710);
+  }
+  .la-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .la-name { font-size: 11.5px; font-weight: 800; color: #ffe8a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .la-sub { font-size: 9.5px; font-weight: 600; color: #b8a593; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .la-sub.hidden { display: none; }
+  .la-btn {
+    flex: none; border: 1px solid rgba(255, 212, 59, 0.55);
+    background: linear-gradient(180deg, #ffe08a, #f5a623); color: #24180c;
+    font-family: inherit; font-size: 11px; font-weight: 900; border-radius: 999px;
+    padding: 6px 11px; cursor: pointer; box-shadow: 0 2px 0 #9c5700;
+    -webkit-tap-highlight-color: transparent; white-space: nowrap;
+  }
+  .la-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #9c5700; }
+  .la-btn.ghost { background: #33261d; color: #cbbba8; border-color: #5b432c; box-shadow: none; }
+  .la-btn.hidden { display: none; }
+  .la-btn:disabled { opacity: .55; }
+
   @media (max-height: 700px) {
     .lobby-inner { gap: 7px; }
+    .login-inner { gap: 7px; }
+    .login-emblem { width: 44px; height: 44px; font-size: 24px; }
+    .login-title { font-size: 17px; }
+    .login-card { padding: 10px; gap: 7px; }
+    .login-input { padding: 8px 11px; }
     .lobby-start-btn { height: 56px; font-size: 22px; }
     .lobby-icon-btn { height: 46px; }
     .lb-avatar { width: 34px; height: 34px; }
@@ -1459,9 +1637,65 @@
   </div>
 </div>
 
+<!-- 🔐 로그인 / 회원가입 화면 (타이틀 START → 세션·게스트 기록이 없을 때 진입) -->
+<div class="login-screen hidden" id="loginScreen">
+  <div class="login-inner">
+    <div class="login-top">
+      <button class="login-back" id="loginBackBtn" type="button" aria-label="타이틀로 돌아가기">←</button>
+      <span class="login-brand"><span class="login-brand-ico" aria-hidden="true">⛏️</span>황금 두더지</span>
+      <span class="login-top-sp" aria-hidden="true"></span>
+    </div>
+    <div class="login-hero">
+      <div class="login-emblem" aria-hidden="true">🐹</div>
+      <h2 class="login-title">광산 기록 저장 &amp; 실시간 랭킹</h2>
+      <p class="login-sub">로그인하면 스테이지 별·황금이 클라우드에 저장되고<br>실시간 주간 순위에 도전할 수 있어요.</p>
+    </div>
+    <div class="login-card">
+      <div class="login-tabs" role="tablist" aria-label="로그인 모드">
+        <button class="login-tab active" id="loginTabLogin" type="button" role="tab" aria-selected="true">로그인</button>
+        <button class="login-tab" id="loginTabSignup" type="button" role="tab" aria-selected="false">회원가입</button>
+      </div>
+      <form class="login-form" id="loginForm" novalidate>
+        <label class="login-field hidden" id="loginNickRow">
+          <span class="login-label">닉네임</span>
+          <input class="login-input" id="loginNickInput" type="text" maxlength="12" placeholder="랭킹에 표시될 닉네임 (1~12자)" autocomplete="nickname" />
+        </label>
+        <label class="login-field">
+          <span class="login-label">이메일</span>
+          <input class="login-input" id="loginEmailInput" type="email" placeholder="mole@example.com" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" />
+        </label>
+        <label class="login-field">
+          <span class="login-label">비밀번호</span>
+          <input class="login-input" id="loginPwInput" type="password" placeholder="6자 이상" autocomplete="current-password" />
+        </label>
+        <div class="login-msg" id="loginMsg" role="status" aria-live="polite"></div>
+        <button class="btn login-submit" id="loginSubmitBtn" type="submit">로그인</button>
+      </form>
+      <div class="login-or"><span>또는</span></div>
+      <button class="login-google" id="loginGoogleBtn" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C37 38.9 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        <span>Google로 계속하기</span>
+      </button>
+    </div>
+    <div class="login-guest-wrap">
+      <button class="login-guest" id="loginGuestBtn" type="button">게스트로 바로 시작</button>
+      <p class="login-guest-note" id="loginServerNote">계정 없이 이 기기에 기록을 저장해요</p>
+    </div>
+  </div>
+</div>
+
 <!-- 2단계: 주간순위 로비 -->
 <div class="lobby-screen hidden" id="lobbyScreen">
   <div class="lobby-inner">
+    <div class="lobby-account" id="lobbyAccountBar">
+      <span class="la-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
+      <span class="la-info">
+        <b class="la-name" id="lobbyAccountName">게스트로 플레이 중</b>
+        <span class="la-sub hidden" id="lobbyAccountSub"></span>
+      </span>
+      <button class="la-btn" id="lobbyAccountBtn" type="button" data-act="login">로그인</button>
+      <button class="la-btn ghost hidden" id="lobbyAccountLogoutBtn" type="button">로그아웃</button>
+    </div>
     <div class="lobby-top">
       <div class="res-chip gold" title="지금까지 모은 황금">
         <span class="res-ico" aria-hidden="true">🪙</span>
@@ -1735,11 +1969,20 @@
     interstitial: 'ca-app-pub-3940256099942544/1033173712',  // 전면 광고
     testMode: true                                           // true = 네이티브에서도 테스트 광고 요청 (출시 시 false)
   };
+  /* ===== 🔐 Supabase 설정 — 발급받은 값 두 개만 여기에 넣으면 즉시 실서버 모드로 전환됩니다 =====
+     · 비어 있으면 네트워크 요청을 전혀 하지 않고 '게스트 모드'로 안전하게 동작합니다.
+     · SQL 스키마는 저장소 루트의 supabase-schema.sql 을 Supabase SQL Editor에 한 번 붙여넣어 실행하세요.
+     · Google 로그인을 쓰려면 Supabase Dashboard → Authentication → Providers → Google 을 켜고,
+       Authentication → URL Configuration → Redirect URLs 에 이 페이지 주소(https://ryanlee1973-mole.github.io/New-repository/)를 추가하세요. */
+  window.SUPABASE_CONFIG = {
+    url: '',        // 예) https://<프로젝트ID>.supabase.co
+    anonKey: ''     // Supabase anon public key (Project Settings → API)
+  };
   window.RANKING_CONFIG = {
     provider: 'supabase',   // 'supabase' | 'firebase'
-    url: '',                // 예) https://<project>.supabase.co  /  https://<project>.firebaseio.com
-    anonKey: '',            // Supabase anon key (firebase 는 비워도 됨)
-    table: 'weekly_rankings'
+    url: '',                // 비워 두면 위 SUPABASE_CONFIG.url 을 사용합니다 (Firebase 를 쓸 때만 직접 입력)
+    anonKey: '',            // 비워 두면 위 SUPABASE_CONFIG.anonKey 를 사용합니다
+    table: 'scores'         // Supabase 랭킹 테이블 (주간 랭킹 + 스테이지 랭킹)
   };
 </script>
 
@@ -1841,6 +2084,28 @@
   const lobbyMissionDot = document.getElementById('lobbyMissionDot');
   const lobbyGift = document.getElementById('lobbyGift');
   const lobbyGiftTxt = document.getElementById('lobbyGiftTxt');
+  // 🔐 로그인 화면 · 로비 계정 상태 바
+  const loginScreen = document.getElementById('loginScreen');
+  const loginBackBtn = document.getElementById('loginBackBtn');
+  const loginTabLogin = document.getElementById('loginTabLogin');
+  const loginTabSignup = document.getElementById('loginTabSignup');
+  const loginForm = document.getElementById('loginForm');
+  const loginNickRow = document.getElementById('loginNickRow');
+  const loginNickInput = document.getElementById('loginNickInput');
+  const loginEmailInput = document.getElementById('loginEmailInput');
+  const loginPwInput = document.getElementById('loginPwInput');
+  const loginMsg = document.getElementById('loginMsg');
+  const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+  const loginGoogleBtn = document.getElementById('loginGoogleBtn');
+  const loginGuestBtn = document.getElementById('loginGuestBtn');
+  const loginServerNote = document.getElementById('loginServerNote');
+  const lobbyAccountBar = document.getElementById('lobbyAccountBar');
+  const lobbyAccountIco = document.getElementById('lobbyAccountIco');
+  const lobbyAccountName = document.getElementById('lobbyAccountName');
+  const lobbyAccountSub = document.getElementById('lobbyAccountSub');
+  const lobbyAccountBtn = document.getElementById('lobbyAccountBtn');
+  const lobbyAccountLogoutBtn = document.getElementById('lobbyAccountLogoutBtn');
+  const ovLobbyBtn = document.getElementById('ovLobbyBtn');
   const vsModal = document.getElementById('vsModal');
   const vsCloseBtn = document.getElementById('vsCloseBtn');
   const vsCloseGhost = document.getElementById('vsCloseGhost');
@@ -3028,7 +3293,460 @@
     return p;
   }
   let profile = defaultProfile();
-  async function persist() { await GameStorage.save(profile); }
+  async function persist() {
+    const ok = await GameStorage.save(profile);
+    // ☁️ 로그인 상태면 클라우드(player_progress)에도 자동 동기화 (짧게 디바운스해서 저장)
+    if (CLOUD.isSignedIn()) CLOUD.scheduleSave();
+    return ok;
+  }
+
+  // ===== ☁️ 로컬 ↔ 클라우드 진행도 병합 =====
+  function cleanNick(v) {
+    const s = String(v == null ? '' : v).trim().replace(/\s+/g, ' ').slice(0, 12);
+    return s || '나';
+  }
+  /**
+   * 로그인 시 로컬 기록과 클라우드(player_progress.data) 기록을 합친다.
+   * 원칙: 더 좋은 쪽을 유지 — 스테이지별 별·최고점수는 최대값, 해금 단계·누적 황금·최고점수·누적 클리어는 최대값,
+   * 일일 미션/업적/우정점수는 합집합·최대값, 주간 점수는 더 최근 주 우선(같은 주면 높은 점수), 하트는 더 많은 쪽.
+   */
+  function mergeProfiles(localRaw, cloudRaw, opts = {}) {
+    const local = normalizeProfile(localRaw);
+    if (!cloudRaw || typeof cloudRaw !== 'object') {
+      if (opts.nickname) local.nickname = cleanNick(opts.nickname);
+      return local;
+    }
+    const cloud = normalizeProfile(cloudRaw);
+    const out = normalizeProfile(local);
+    const ls = local.stages || {};
+    const cs = cloud.stages || {};
+    out.stages = {};
+    Array.from(new Set(Object.keys(ls).concat(Object.keys(cs)))).forEach(k => {
+      if (!Number.isInteger(Number(k))) return;
+      const a = ls[k] || {};
+      const b = cs[k] || {};
+      out.stages[k] = {
+        stars: Math.max(a.stars || 0, b.stars || 0),
+        bestScore: Math.max(a.bestScore || 0, b.bestScore || 0),
+        clears: Math.max(a.clears || 0, b.clears || 0),
+        plays: Math.max(a.plays || 0, b.plays || 0)
+      };
+    });
+    out.totalGold = Math.max(local.totalGold || 0, cloud.totalGold || 0);
+    out.bestScore = Math.max(local.bestScore || 0, cloud.bestScore || 0);
+    out.unlockedStage = Math.max(local.unlockedStage || 0, cloud.unlockedStage || 0);
+    out.totalClears = Math.max(local.totalClears || 0, cloud.totalClears || 0);
+    out.lastStage = local.lastStage;
+    out.selectedStage = local.selectedStage;
+    out.stats = {
+      digs: Math.max(local.stats.digs || 0, cloud.stats.digs || 0),
+      traps: Math.max(local.stats.traps || 0, cloud.stats.traps || 0),
+      buriedGold: Math.max(local.stats.buriedGold || 0, cloud.stats.buriedGold || 0)
+    };
+    // 주간 기록: 더 최근 주 우선, 같은 주면 점수 최대값
+    const lw = local.weekly || {};
+    const cw = cloud.weekly || {};
+    if ((cw.weekKey || '') > (lw.weekKey || '')) out.weekly = cloud.weekly;
+    else if ((cw.weekKey || '') === (lw.weekKey || '')) {
+      out.weekly = { weekKey: lw.weekKey, score: Math.max(lw.score || 0, cw.score || 0), best: Math.max(lw.best || 0, cw.best || 0) };
+    } else out.weekly = local.weekly;
+    // 일일 미션: 더 최근 날짜 우선, 같은 날이면 진행도 최대·수령 OR
+    const ld = local.daily || {};
+    const cd = cloud.daily || {};
+    if ((cd.dayKey || '') > (ld.dayKey || '')) out.daily = cloud.daily;
+    else if ((cd.dayKey || '') === (ld.dayKey || '')) {
+      const lp = ld.progress || {}; const cp = cd.progress || {};
+      const lc = ld.claimed || {}; const cc = cd.claimed || {};
+      out.daily = {
+        dayKey: ld.dayKey || '',
+        progress: { play: Math.max(lp.play || 0, cp.play || 0), dig: Math.max(lp.dig || 0, cp.dig || 0), trap: Math.max(lp.trap || 0, cp.trap || 0) },
+        claimed: { play: !!(lc.play || cc.play), dig: !!(lc.dig || cc.dig), trap: !!(lc.trap || cc.trap) }
+      };
+    } else out.daily = local.daily;
+    // 업적: 합집합 (둘 중 하나라도 열렸으면 열림, 수령도 OR)
+    out.achievements = Object.assign({}, local.achievements);
+    Object.keys(cloud.achievements || {}).forEach(k => {
+      const c = cloud.achievements[k];
+      const l = out.achievements[k];
+      if (!l) out.achievements[k] = { unlocked: true, claimed: !!(c && c.claimed), at: (c && c.at) || 0 };
+      else out.achievements[k] = { unlocked: true, claimed: !!(l.claimed || (c && c.claimed)), at: Math.max(l.at || 0, (c && c.at) || 0) };
+    });
+    // 우정점수: 더 최근 날짜 우선, 같은 날이면 게이지 최대 + 보낸 목록 합집합
+    const lf = local.friendship || {};
+    const cf = cloud.friendship || {};
+    if ((cf.dayKey || '') > (lf.dayKey || '')) out.friendship = cloud.friendship;
+    else if ((cf.dayKey || '') === (lf.dayKey || '')) {
+      out.friendship = {
+        gauge: Math.max(lf.gauge || 0, cf.gauge || 0),
+        dayKey: lf.dayKey || '',
+        sent: Array.from(new Set((lf.sent || []).concat(cf.sent || [])))
+      };
+    } else out.friendship = local.friendship;
+    // 하트: 더 많은 쪽 (같으면 회복 시각이 더 늦은 쪽)
+    if ((cloud.hearts || 0) > (local.hearts || 0)) {
+      out.hearts = cloud.hearts;
+      out.heartUpdatedAt = Math.min(cloud.heartUpdatedAt || Date.now(), Date.now());
+    } else if ((cloud.hearts || 0) === (local.hearts || 0)) {
+      out.hearts = local.hearts;
+      out.heartUpdatedAt = Math.max(local.heartUpdatedAt || 0, cloud.heartUpdatedAt || 0);
+    } else {
+      out.hearts = local.hearts;
+      out.heartUpdatedAt = local.heartUpdatedAt;
+    }
+    // 닉네임: 로그인 계정 닉네임(hint) > 클라우드 닉네임 > 로컬 닉네임
+    const hint = opts.nickname ? cleanNick(opts.nickname) : '';
+    const cloudNick = (cloudRaw.nickname && cloudRaw.nickname !== '나') ? cleanNick(cloudRaw.nickname) : '';
+    if (hint) out.nickname = hint;
+    else if (cloudNick) out.nickname = cloudNick;
+    else out.nickname = local.nickname;
+    out.version = 4;
+    return out;
+  }
+
+  // ===== ☁️ Supabase Auth · 클라우드 저장 · 랭킹 REST 어댑터 =====
+  //  외부 CDN(supabase-js) 없이 GoTrue(Auth) + PostgREST 를 표준 fetch 로 호출한다.
+  //  → CDN 차단·오프라인·키 미설정 상태에서도 게스트 모드가 전혀 깨지지 않는다.
+  //  · Auth: /auth/v1/signup · /auth/v1/token?grant_type=password · /auth/v1/token?grant_type=refresh_token
+  //          /auth/v1/authorize?provider=google (OAuth 리다이렉트) · /auth/v1/logout · /auth/v1/user
+  //  · DB:   /rest/v1/player_progress (내 진행도) · /rest/v1/scores (주간·스테이지 랭킹) · /rest/v1/profiles
+  const CLOUD = (() => {
+    const cfg = window.SUPABASE_CONFIG || {};
+    const baseUrl = String(cfg.url || '').trim().replace(/\/+$/, '');
+    const anonKey = String(cfg.anonKey || '').trim();
+    const configured = !!(baseUrl && anonKey);
+    const SESSION_KEY = 'goldenMole.supabase.session.v1';
+    const GUEST_KEY = 'goldenMole.guest.v1';
+    let session = null;
+    let saveTimer = 0;
+    let saving = Promise.resolve();
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        return (s && typeof s === 'object' && s.access_token) ? s : null;
+      } catch (err) { return null; }
+    }
+    function storeSession(s) {
+      session = s || null;
+      try {
+        if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (err) { /* 저장소가 막혀 있으면 메모리 세션만 유지 */ }
+    }
+    function jwtPayload(token) {
+      try {
+        const part = String(token || '').split('.')[1];
+        if (!part) return null;
+        const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = b64 + '==='.slice((b64.length + 3) % 4);
+        return JSON.parse(decodeURIComponent(escape(atob(padded))));
+      } catch (err) { return null; }
+    }
+    function normalizeUser(u) {
+      if (!u || !u.id) return null;
+      return {
+        id: u.id,
+        email: u.email || '',
+        user_metadata: (u.user_metadata && typeof u.user_metadata === 'object') ? u.user_metadata : {}
+      };
+    }
+    function sessionUser() {
+      if (!session) return null;
+      if (session.user && session.user.id) return normalizeUser(session.user);
+      const p = jwtPayload(session.access_token);
+      if (p && p.sub) {
+        session.user = normalizeUser({ id: p.sub, email: p.email || '', user_metadata: p.user_metadata || {} });
+        return session.user;
+      }
+      return null;
+    }
+    function userId() { const u = sessionUser(); return u ? u.id : null; }
+    function currentUser() { return sessionUser(); }
+    function hasValidSession() {
+      if (!configured || !session || !session.access_token) return false;
+      const now = Math.floor(Date.now() / 1000);
+      if (!session.expires_at || session.expires_at > now + 30) return true;
+      return !!session.refresh_token;
+    }
+    function isSignedIn() { return configured && hasValidSession(); }
+    function isGuest() { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (err) { return false; } }
+    function markGuest(on = true) {
+      try {
+        if (on) localStorage.setItem(GUEST_KEY, '1');
+        else localStorage.removeItem(GUEST_KEY);
+      } catch (err) { /* 무시 */ }
+    }
+    function parseHashSession() {
+      const hash = (() => { try { return location.hash || ''; } catch (err) { return ''; } })();
+      if (!hash || hash.length < 2) return null;
+      const p = new URLSearchParams(hash.slice(1));
+      const errDesc = p.get('error_description') || p.get('error');
+      const hasToken = !!p.get('access_token');
+      if (!hasToken && !errDesc) return null;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* 무시 */ }
+      if (hasToken) {
+        return {
+          session: {
+            access_token: p.get('access_token'),
+            refresh_token: p.get('refresh_token') || '',
+            expires_at: Math.floor(Date.now() / 1000) + (Number(p.get('expires_in')) || 3600),
+            user: null
+          }
+        };
+      }
+      return { error: errDesc };
+    }
+    async function request(path, { method = 'GET', headers = {}, body, token, keepalive } = {}) {
+      if (!configured) throw new Error('Supabase가 설정되지 않았어요');
+      const authToken = token === false ? anonKey : (token || (session && session.access_token) || anonKey);
+      const h = Object.assign({ apikey: anonKey, Authorization: `Bearer ${authToken}`, Accept: 'application/json' }, headers);
+      if (body !== undefined && !h['Content-Type']) h['Content-Type'] = 'application/json';
+      const res = await fetch(baseUrl + path, {
+        method,
+        headers: h,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        keepalive: !!keepalive
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (err) { data = text; }
+      if (!res.ok) {
+        const msg = (data && (data.error_description || data.msg || data.message || data.error)) || ('HTTP ' + res.status);
+        const e = new Error(msg);
+        e.status = res.status;
+        e.code = data && (data.error_code || data.code);
+        throw e;
+      }
+      return data;
+    }
+    async function refreshSession() {
+      if (!session || !session.refresh_token) return false;
+      try {
+        const data = await request('/auth/v1/token?grant_type=refresh_token', {
+          method: 'POST', body: { refresh_token: session.refresh_token }, token: false
+        });
+        if (!data || !data.access_token) return false;
+        storeSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || session.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + (Number(data.expires_in) || 3600),
+          user: normalizeUser(data.user) || session.user || null
+        });
+        return true;
+      } catch (err) {
+        if (err && (err.status === 400 || err.status === 401 || err.status === 403)) storeSession(null);
+        return false;
+      }
+    }
+    async function getAccessToken() {
+      if (!session) return null;
+      const now = Math.floor(Date.now() / 1000);
+      if (session.expires_at && session.expires_at <= now + 30) {
+        const ok = await refreshSession();
+        if (!ok && !session) return null;
+      }
+      return session ? session.access_token : null;
+    }
+    function absorbAuthPayload(payload) {
+      if (payload && payload.access_token) {
+        const u = normalizeUser(payload.user);
+        storeSession({
+          access_token: payload.access_token,
+          refresh_token: payload.refresh_token || '',
+          expires_at: Math.floor(Date.now() / 1000) + (Number(payload.expires_in) || 3600),
+          user: u || null
+        });
+        return u || sessionUser();
+      }
+      return normalizeUser(payload && payload.user ? payload.user : payload);
+    }
+    async function signUp(email, password, nickname) {
+      const data = await request('/auth/v1/signup', {
+        method: 'POST', body: { email, password, data: { nickname } }, token: false
+      });
+      const user = absorbAuthPayload(data);
+      return { user, hasSession: !!(data && data.access_token) };
+    }
+    async function signInWithPassword(email, password) {
+      const data = await request('/auth/v1/token?grant_type=password', {
+        method: 'POST', body: { email, password }, token: false
+      });
+      const user = absorbAuthPayload(data);
+      if (!data || !data.access_token || !user) throw new Error('로그인 응답을 해석할 수 없어요');
+      return user;
+    }
+    function signInWithOAuth(provider = 'google') {
+      const redirect = location.origin + location.pathname;
+      location.href = `${baseUrl}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(redirect)}`;
+    }
+    async function signOut() {
+      try {
+        if (configured && session && session.access_token) await request('/auth/v1/logout', { method: 'POST' });
+      } catch (err) { /* 서버 로그아웃이 실패해도 로컬 세션은 정리 */ }
+      storeSession(null);
+    }
+    async function fetchUser() {
+      if (!configured || !session) return null;
+      const token = await getAccessToken();
+      if (!token) return null;
+      try {
+        const u = await request('/auth/v1/user', {});
+        if (u && u.id) {
+          session.user = normalizeUser(u);
+          storeSession(session);
+          return session.user;
+        }
+      } catch (err) {
+        if (err && err.status === 401) await refreshSession();
+      }
+      return sessionUser();
+    }
+    async function loadProgress(uid) {
+      if (!configured || !uid) return null;
+      try {
+        const rows = await request(`/rest/v1/player_progress?select=user_id,nickname,total_gold,best_score,hearts,data,updated_at&user_id=eq.${encodeURIComponent(uid)}&limit=1`, {});
+        return Array.isArray(rows) && rows[0] ? rows[0] : null;
+      } catch (err) {
+        console.warn('[Cloud] 클라우드 진행도 불러오기 실패:', err);
+        return null;
+      }
+    }
+    async function saveProgressNow(prof, opts = {}) {
+      if (!configured || !session) return false;
+      const uid = userId();
+      if (!uid) return false;
+      const token = await getAccessToken();
+      if (!token) return false;
+      const body = {
+        user_id: uid,
+        nickname: prof.nickname || '나',
+        total_gold: Number(prof.totalGold) || 0,
+        best_score: Number(prof.bestScore) || 0,
+        hearts: Number(prof.hearts) || 0,
+        data: prof,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        await request('/rest/v1/player_progress?on_conflict=user_id', {
+          method: 'POST', body,
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          keepalive: !!opts.keepalive
+        });
+        return true;
+      } catch (err) {
+        console.warn('[Cloud] 클라우드 저장 실패:', err);
+        return false;
+      }
+    }
+    function scheduleSave() {
+      if (!configured || !session) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saving = saving.then(() => saveProgressNow(profile)).catch(() => {});
+      }, 1200);
+    }
+    async function flushSave(prof) {
+      clearTimeout(saveTimer);
+      if (!configured || !session) return false;
+      try { await saving; } catch (err) { /* 무시 */ }
+      return saveProgressNow(prof || profile);
+    }
+    async function updateProfileNickname(uid, nickname) {
+      if (!configured || !session || !uid) return false;
+      try {
+        await request('/rest/v1/profiles?on_conflict=id', {
+          method: 'POST',
+          body: { id: uid, nickname: cleanNick(nickname), updated_at: new Date().toISOString() },
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }
+        });
+        return true;
+      } catch (err) { return false; }
+    }
+    // --- 랭킹(scores 테이블) ---
+    async function submitScore(row) {
+      if (!configured) return false;
+      try {
+        const token = await getAccessToken();
+        const body = Object.assign({
+          user_id: (session && userId()) || null,
+          updated_at: new Date().toISOString()
+        }, row);
+        await request('/rest/v1/scores?on_conflict=kind,scope_key,nickname', {
+          method: 'POST', body,
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          token: token || false
+        });
+        return true;
+      } catch (err) {
+        console.warn('[RankingBackend] 점수 제출 실패:', err);
+        return false;
+      }
+    }
+    async function loadWeekly(weekKey) {
+      if (!configured) return null;
+      try {
+        const rows = await request(`/rest/v1/scores?select=user_id,nickname,score,best_score,stage,updated_at&kind=eq.weekly&week_key=eq.${encodeURIComponent(weekKey)}&order=score.desc&limit=50`, {});
+        if (!Array.isArray(rows)) return [];
+        return rows.map(v => ({
+          name: String(v.nickname || '?'),
+          score: Number(v.score) || 0,
+          stage: Number(v.stage) || 0,
+          userId: v.user_id || null
+        }));
+      } catch (err) {
+        console.warn('[RankingBackend] 주간 랭킹 불러오기 실패 → 로컬/더미로 대체:', err);
+        return null;
+      }
+    }
+    async function loadStage(idx) {
+      if (!configured) return null;
+      try {
+        const scope = encodeURIComponent('stage:' + idx);
+        const rows = await request(`/rest/v1/scores?select=user_id,nickname,score,updated_at&kind=eq.stage&scope_key=eq.${scope}&order=score.desc&limit=50`, {});
+        if (!Array.isArray(rows)) return [];
+        return rows.map(v => ({
+          name: String(v.nickname || '?'),
+          score: Number(v.score) || 0,
+          stage: idx,
+          userId: v.user_id || null
+        }));
+      } catch (err) {
+        console.warn('[RankingBackend] 스테이지 랭킹 불러오기 실패 → 로컬/더미로 대체:', err);
+        return null;
+      }
+    }
+    async function init() {
+      const out = { error: '', justSignedIn: false };
+      session = configured ? loadSession() : null;
+      if (configured) {
+        const hash = parseHashSession();
+        if (hash && hash.error) out.error = hash.error;
+        else if (hash && hash.session) {
+          storeSession(Object.assign({}, session || {}, hash.session));
+          markGuest(false);
+          out.justSignedIn = true;
+        }
+        if (session && hasValidSession()) {
+          await getAccessToken();
+          await fetchUser();
+          if (!session || !hasValidSession()) storeSession(null);
+        } else if (session) {
+          storeSession(null);
+        }
+      }
+      return out;
+    }
+    return {
+      configured, baseUrl,
+      init, hasValidSession, isSignedIn, isGuest, markGuest,
+      userId, currentUser,
+      signUp, signInWithPassword, signInWithOAuth, signOut, fetchUser,
+      loadProgress, saveProgressNow, scheduleSave, flushSave, updateProfileNickname,
+      submitScore, loadWeekly, loadStage
+    };
+  })();
 
   // 하트 자동 회복: 10분마다 1개. 가득 차면 타이머 정지.
   function refreshHearts(now = Date.now()) {
@@ -3113,7 +3831,7 @@
     wk.best = Math.max(wk.best || 0, finalScore || 0);
     checkAchievements();   // 🏆 첫 3별 클리어 등 (별·기록 갱신 직후 판정)
     await persist();
-    pushRankingScore();   // RANKING_CONFIG 설정 시에만 주간 랭킹 서버로 동기화
+    pushRankingScore(stage);   // RANKING_CONFIG/SUPABASE_CONFIG 설정 시에만 주간·스테이지 랭킹 서버로 동기화
   }
 
   // ===== 랭킹용 더미 라이벌 =====
@@ -3132,40 +3850,36 @@
     return { name: STAGE_RIVAL_NAMES[idx % STAGE_RIVAL_NAMES.length], score: base + ((idx * 137) % 240) };
   }
 
-  // ===== 실유저 주간순위 백엔드 어댑터 (RankingBackend) =====
-  //  window.RANKING_CONFIG 가 비어 있으면 아무 네트워크 요청도 하지 않고 기존 로컬+더미 라이벌로 동작한다.
-  //  · Supabase: table(weekly_rankings) 컬럼 예 — nickname(text), week_key(text), score(int), stage(int), best_score(int)
-  //              primary key (nickname, week_key), RLS select/insert/update 정책 필요 (상세: PLAY_STORE_GUIDE.md)
+  // ===== 실유저 주간·스테이지 랭킹 백엔드 어댑터 (RankingBackend) =====
+  //  window.SUPABASE_CONFIG(또는 RANKING_CONFIG)가 비어 있으면 아무 네트워크 요청도 하지 않고 기존 로컬+더미 라이벌로 동작한다.
+  //  · Supabase(scores 테이블): kind='weekly' | 'stage', scope_key(주간=주차키, 스테이지='stage:<idx>'), nickname, score, best_score, stage, user_id
+  //      unique (kind, scope_key, nickname) → on_conflict 업서트, RLS 정책은 supabase-schema.sql 참조
   //  · Firebase: {url}/weekly/{weekKey}/{nickname}.json 에 { name, score, stage, bestScore } 저장
   let remoteWeekly = null;          // 백엔드에서 받아온 이번 주 순위 (null → 로컬/더미 사용)
   let remoteRankingBusy = false;
+  let remoteStage = null;           // 백엔드에서 받아온 스테이지별 최고 기록 (null → 로컬/더미 사용)
+  let remoteStageIdx = -1;
+  let remoteStageBusy = false;
   const RankingBackend = (() => {
     const cfg = window.RANKING_CONFIG || {};
     const provider = cfg.provider === 'firebase' ? 'firebase' : 'supabase';
     const baseUrl = String(cfg.url || '').replace(/\/+$/, '');
     const apiKey = cfg.anonKey || cfg.key || '';
-    const table = cfg.table || 'weekly_rankings';
-    const enabled = !!(baseUrl && (provider === 'firebase' || apiKey));
+    const supabaseEnabled = provider === 'supabase' && CLOUD.configured;
+    const firebaseEnabled = provider === 'firebase' && !!baseUrl;
+    const enabled = supabaseEnabled || firebaseEnabled;
     async function loadWeekly(weekKey) {
       if (!enabled) return null;
+      if (supabaseEnabled) return CLOUD.loadWeekly(weekKey);
       try {
-        if (provider === 'firebase') {
-          const res = await fetch(`${baseUrl}/weekly/${encodeURIComponent(weekKey)}.json`);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (!data || typeof data !== 'object') return [];
-          return Object.keys(data).map(k => {
-            const v = data[k] || {};
-            return { name: String(v.name || v.nickname || k), score: Number(v.score) || 0, stage: Number(v.stage) || 0 };
-          }).sort((a, b) => b.score - a.score).slice(0, 50);
-        }
-        const url = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?select=nickname,score,stage,best_score&week_key=eq.${encodeURIComponent(weekKey)}&order=score.desc&limit=50`;
-        const res = await fetch(url, { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, Accept: 'application/json' } });
+        const res = await fetch(`${baseUrl}/weekly/${encodeURIComponent(weekKey)}.json`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rows = await res.json();
-        if (!Array.isArray(rows)) return [];
-        return rows.map(v => ({ name: String(v.nickname || '?'), score: Number(v.score) || 0, stage: Number(v.stage) || 0 }))
-          .sort((a, b) => b.score - a.score).slice(0, 50);
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return [];
+        return Object.keys(data).map(k => {
+          const v = data[k] || {};
+          return { name: String(v.name || v.nickname || k), score: Number(v.score) || 0, stage: Number(v.stage) || 0 };
+        }).sort((a, b) => b.score - a.score).slice(0, 50);
       } catch (err) {
         console.warn('[RankingBackend] 주간 랭킹 불러오기 실패 → 로컬/더미로 대체:', err);
         return null;
@@ -3173,21 +3887,22 @@
     }
     async function submitWeekly(payload) {
       if (!enabled) return false;
+      if (supabaseEnabled) {
+        return CLOUD.submitScore({
+          nickname: payload.nickname,
+          kind: 'weekly',
+          scope_key: payload.weekKey,
+          week_key: payload.weekKey,
+          stage: payload.stage,
+          score: payload.score,
+          best_score: payload.bestScore
+        });
+      }
       try {
-        if (provider === 'firebase') {
-          const url = `${baseUrl}/weekly/${encodeURIComponent(payload.weekKey)}/${encodeURIComponent(payload.nickname)}.json`;
-          const res = await fetch(url, {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: payload.nickname, score: payload.score, stage: payload.stage, bestScore: payload.bestScore, updatedAt: Date.now() })
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return true;
-        }
-        const url = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=nickname,week_key`;
+        const url = `${baseUrl}/weekly/${encodeURIComponent(payload.weekKey)}/${encodeURIComponent(payload.nickname)}.json`;
         const res = await fetch(url, {
-          method: 'POST',
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify([{ nickname: payload.nickname, week_key: payload.weekKey, score: payload.score, stage: payload.stage, best_score: payload.bestScore, updated_at: new Date().toISOString() }])
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: payload.nickname, score: payload.score, stage: payload.stage, bestScore: payload.bestScore, updatedAt: Date.now() })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return true;
@@ -3196,8 +3911,32 @@
         return false;
       }
     }
-    return { enabled, provider, loadWeekly, submitWeekly };
+    async function loadStage(idx) {
+      if (!supabaseEnabled) return null;
+      return CLOUD.loadStage(idx);
+    }
+    async function submitStage(payload) {
+      if (!supabaseEnabled) return false;
+      return CLOUD.submitScore({
+        nickname: payload.nickname,
+        kind: 'stage',
+        scope_key: 'stage:' + payload.stage,
+        week_key: '',
+        stage: payload.stage,
+        score: payload.score,
+        best_score: payload.score
+      });
+    }
+    return { enabled, provider, supabase: supabaseEnabled, loadWeekly, submitWeekly, loadStage, submitStage };
   })();
+
+  // 실서버 랭킹에서 '내 기록' 찾기 — 로그인 중이면 user_id, 아니면 닉네임으로 판별
+  function isMyRemoteEntry(r) {
+    if (!r) return false;
+    const uid = CLOUD.userId();
+    if (uid && r.userId && r.userId === uid) return true;
+    return r.name === (profile.nickname || '나');
+  }
 
   function maxClearedStageNo() {
     let max = -1;
@@ -3207,13 +3946,21 @@
     }
     return max + 1;
   }
-  function pushRankingScore() {
+  function pushRankingScore(stageArg) {
     if (!RankingBackend.enabled) return;
     const wk = ensureWeekly();
     RankingBackend.submitWeekly({
       weekKey: wk.weekKey, nickname: profile.nickname || '나', score: wk.score,
       stage: maxClearedStageNo(), bestScore: profile.bestScore || 0
     }).then(ok => { if (ok) refreshRemoteRanking(); });
+    // 스테이지 최고 기록도 scores(kind='stage')로 제출
+    if (typeof stageArg === 'number' && stageArg >= 0 && stageArg < STAGES.length) {
+      const rec = stageRecord(stageArg);
+      if (rec && rec.bestScore > 0) {
+        RankingBackend.submitStage({ stage: stageArg, nickname: profile.nickname || '나', score: rec.bestScore })
+          .then(ok => { if (ok) refreshRemoteStage(stageIdx); });
+      }
+    }
   }
   async function refreshRemoteRanking() {
     if (!RankingBackend.enabled || remoteRankingBusy) return;
@@ -3224,6 +3971,16 @@
     } finally { remoteRankingBusy = false; }
     if (!lobbyScreen.classList.contains('hidden')) renderLobbyRankList();
     if (!rankModal.classList.contains('hidden')) renderRankWeek();
+  }
+  async function refreshRemoteStage(idx) {
+    if (!RankingBackend.enabled || !RankingBackend.supabase || remoteStageBusy) return;
+    if (!Number.isInteger(idx) || idx < 0 || idx >= STAGES.length) return;
+    remoteStageBusy = true;
+    try {
+      const rows = await RankingBackend.loadStage(idx);
+      if (Array.isArray(rows)) { remoteStage = rows; remoteStageIdx = idx; }
+    } finally { remoteStageBusy = false; }
+    if (!rankModal.classList.contains('hidden')) renderRankStages();
   }
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3466,9 +4223,9 @@
     const wk = ensureWeekly();
     const myName = profile.nickname || '나';
     if (RankingBackend.enabled && Array.isArray(remoteWeekly)) {
-      const rows = remoteWeekly.map((r, i) => ({ id: 'r' + i, name: r.name, title: '', score: r.score, sprite: 'sprite-mole.png', remote: true, me: r.name === myName }));
+      const rows = remoteWeekly.map((r, i) => ({ id: 'r' + i, name: r.name, title: '', score: r.score, sprite: 'sprite-mole.png', remote: true, userId: r.userId || null, me: isMyRemoteEntry(r) }));
       const mine = rows.find(r => r.me);
-      if (mine) mine.score = Math.max(mine.score, wk.score);
+      if (mine) { mine.score = Math.max(mine.score, wk.score); mine.name = myName; }
       else rows.push({ id: 'me', name: myName, title: '', score: wk.score, sprite: 'sprite-mole.png', me: true });
       rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
       return rows.map((r, i) => Object.assign(r, { pos: i + 1 }));
@@ -3553,6 +4310,7 @@
     applyMuteUI();
     updateLobbyLive();
     updateMissionBadge();
+    updateAccountUI();
   }
 
   // ♥ 하트 보내기 — 라이벌당 하루 1회, 우정점수 +25. 100을 채우면 선물!
@@ -3624,6 +4382,238 @@
     openModal(vsModal);
   }
 
+  // ===== 🔐 로그인 / 회원가입 화면 · 로비 계정 상태 =====
+  let loginMode = 'login';
+  let loginFrom = 'title';
+  let loginBusy = false;
+
+  function setLoginMessage(text, kind = 'info') {
+    loginMsg.textContent = text || '';
+    loginMsg.className = 'login-msg' + (text ? ' ' + kind : '');
+  }
+  function updateLoginNotice() {
+    if (CLOUD.configured) {
+      loginServerNote.textContent = '계정 없이 이 기기에 기록을 저장해요 · 로그인하면 클라우드에 백업돼요';
+      loginServerNote.classList.remove('warn');
+    } else {
+      loginServerNote.textContent = '⚙️ 서버 연결 준비 중 — 지금은 게스트로 바로 플레이할 수 있어요';
+      loginServerNote.classList.add('warn');
+    }
+  }
+  function renderLoginUI() {
+    const isLogin = loginMode === 'login';
+    loginTabLogin.classList.toggle('active', isLogin);
+    loginTabSignup.classList.toggle('active', !isLogin);
+    loginTabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+    loginTabSignup.setAttribute('aria-selected', isLogin ? 'false' : 'true');
+    loginNickRow.classList.toggle('hidden', isLogin);
+    loginSubmitBtn.textContent = loginBusy
+      ? (isLogin ? '로그인 중…' : '가입 중…')
+      : (isLogin ? '로그인' : '회원가입');
+    loginPwInput.autocomplete = isLogin ? 'current-password' : 'new-password';
+    loginSubmitBtn.disabled = loginBusy;
+    loginGoogleBtn.disabled = loginBusy;
+    loginTabLogin.disabled = loginBusy;
+    loginTabSignup.disabled = loginBusy;
+  }
+  function setLoginMode(mode) {
+    if (loginBusy) return;
+    loginMode = mode === 'signup' ? 'signup' : 'login';
+    setLoginMessage('');
+    renderLoginUI();
+  }
+  function openLoginScreen(from = 'title') {
+    loginFrom = from === 'lobby' ? 'lobby' : 'title';
+    loginBusy = false;
+    loginMode = 'login';
+    try { loginForm.reset(); } catch (err) { /* 무시 */ }
+    setLoginMessage('');
+    updateLoginNotice();
+    renderLoginUI();
+    titleScreen.classList.add('hidden');
+    lobbyScreen.classList.add('hidden');
+    gameScreen.classList.add('hidden');
+    loginScreen.classList.remove('hidden');
+    try { loginScreen.scrollTop = 0; } catch (err) { /* 무시 */ }
+    loginBackBtn.setAttribute('aria-label', loginFrom === 'lobby' ? '로비로 돌아가기' : '타이틀로 돌아가기');
+    BGM.setTrack('lobby');
+  }
+  function closeLoginScreen() {
+    loginScreen.classList.add('hidden');
+    if (loginFrom === 'lobby') {
+      lobbyScreen.classList.remove('hidden');
+      renderLobby();
+      updateAccountUI();
+    } else {
+      titleScreen.classList.remove('hidden');
+      updateHeartUI();
+    }
+    BGM.setTrack('lobby');
+  }
+  function loginErrorMessage(err) {
+    const msg = String((err && err.message) || err || '');
+    const code = String((err && err.code) || '');
+    if (/Invalid login credentials/i.test(msg) || code === 'invalid_credentials') return '이메일 또는 비밀번호가 올바르지 않아요.';
+    if (/Email not confirmed/i.test(msg) || code === 'email_not_confirmed') return '이메일 인증을 먼저 완료해 주세요. 받은 편지함의 인증 링크를 눌러 주세요.';
+    if (/User already registered/i.test(msg) || code === 'user_already_exists') return '이미 가입된 이메일이에요. 로그인 탭에서 로그인해 주세요.';
+    if (/Password should be at least/i.test(msg)) return '비밀번호는 6자 이상으로 만들어 주세요.';
+    if (err && err.status === 429) return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg) || (err && err.status === 0)) return '네트워크에 연결할 수 없어요. 연결을 확인한 뒤 다시 시도해 주세요.';
+    if (/rate limit|too many/i.test(msg)) return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.';
+    return '로그인에 실패했어요: ' + (msg || '알 수 없는 오류');
+  }
+  function requireServerConfigured() {
+    if (CLOUD.configured) return true;
+    setLoginMessage('⚙️ 아직 서버(Supabase) 설정 전이에요. 아래 “게스트로 바로 시작”으로 플레이해 주세요.', 'warn');
+    loginGuestBtn.classList.remove('pulse');
+    void loginGuestBtn.offsetWidth;
+    loginGuestBtn.classList.add('pulse');
+    return false;
+  }
+  function deriveLoginNickname(user, row, override) {
+    const meta = (user && user.user_metadata) || {};
+    const rowNick = row && row.nickname && row.nickname !== '나' ? row.nickname : '';
+    const metaNick = meta.nickname || meta.display_name || meta.full_name || meta.name || '';
+    let nick = override || rowNick || metaNick || '';
+    if (!nick && (profile.nickname || '나') === '나' && user && user.email) nick = String(user.email).split('@')[0];
+    return nick ? cleanNick(nick) : '';
+  }
+  async function completeCloudLogin(user, opts = {}) {
+    const uid = (user && user.id) || CLOUD.userId();
+    setLoginMessage('☁️ 클라우드 기록을 불러오는 중…', 'info');
+    const row = uid ? await CLOUD.loadProgress(uid) : null;
+    const hint = deriveLoginNickname(user, row, opts.nickname);
+    profile = normalizeProfile(mergeProfiles(profile, row && row.data ? row.data : null, { nickname: hint }));
+    if (row) {
+      if (Number.isFinite(Number(row.total_gold))) profile.totalGold = Math.max(profile.totalGold || 0, Math.max(0, Number(row.total_gold)));
+      if (Number.isFinite(Number(row.best_score))) profile.bestScore = Math.max(profile.bestScore || 0, Math.max(0, Number(row.best_score)));
+    }
+    CLOUD.markGuest(false);
+    await GameStorage.save(profile);
+    const saved = await CLOUD.saveProgressNow(profile);
+    if (uid) CLOUD.updateProfileNickname(uid, profile.nickname);
+    refreshHearts(); ensureWeekly(); ensureFriendship(); ensureDaily(); ensureAchievements();
+    loginScreen.classList.add('hidden');
+    goLobby();
+    updateAccountUI();
+    pushRankingScore();
+    if (RankingBackend.enabled) refreshRemoteRanking();
+    const hadCloud = !!(row && row.data);
+    showToast(saved
+      ? (hadCloud ? `☁️ ${profile.nickname}님, 클라우드 기록을 불러왔어요` : `☁️ ${profile.nickname}님, 환영해요! 기록이 클라우드에 저장됩니다`)
+      : `✅ 로그인 완료 — ${profile.nickname}`, 2600);
+  }
+  async function logoutCloud(openLoginAfter) {
+    if (!CLOUD.isSignedIn()) {
+      if (openLoginAfter) openLoginScreen('lobby');
+      return;
+    }
+    lobbyAccountBtn.disabled = true;
+    lobbyAccountLogoutBtn.disabled = true;
+    try {
+      const ok = await CLOUD.flushSave(profile);
+      if (!ok) {
+        showToast('⚠️ 클라우드에 기록을 저장하지 못해 로그아웃을 보류했어요. 잠시 후 다시 시도해 주세요', 2600);
+        return;
+      }
+      await CLOUD.signOut();
+      CLOUD.markGuest(true);
+      // 다른 계정과 기록이 섞이지 않도록 이 기기의 로컬 프로필은 새 게스트 프로필로 초기화
+      profile = defaultProfile();
+      await GameStorage.save(profile);
+      remoteWeekly = null;
+      remoteStage = null;
+      remoteStageIdx = -1;
+      refreshHearts(); ensureWeekly(); ensureFriendship(); ensureDaily(); ensureAchievements();
+      updateHeartUI();
+      updateAccountUI();
+      if (openLoginAfter) {
+        openLoginScreen('lobby');
+        showToast('🔄 계정을 전환할 수 있어요', 2000);
+      } else {
+        if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+        showToast('👋 로그아웃했어요. 게스트로 이어서 플레이합니다', 2400);
+      }
+    } finally {
+      lobbyAccountBtn.disabled = false;
+      lobbyAccountLogoutBtn.disabled = false;
+    }
+  }
+  function updateAccountUI() {
+    if (!lobbyAccountBar) return;
+    if (CLOUD.isSignedIn()) {
+      const u = CLOUD.currentUser() || {};
+      lobbyAccountBar.classList.add('signed');
+      lobbyAccountIco.textContent = '👤';
+      lobbyAccountName.textContent = (profile.nickname || '나') + '님';
+      lobbyAccountSub.textContent = u.email || '클라우드 동기화 중';
+      lobbyAccountSub.classList.remove('hidden');
+      lobbyAccountBtn.textContent = '계정 전환';
+      lobbyAccountBtn.dataset.act = 'switch';
+      lobbyAccountLogoutBtn.classList.remove('hidden');
+    } else {
+      lobbyAccountBar.classList.remove('signed');
+      lobbyAccountIco.textContent = '🎮';
+      lobbyAccountName.textContent = '게스트로 플레이 중';
+      lobbyAccountSub.textContent = CLOUD.configured ? '로그인하면 기록이 클라우드에 저장돼요' : '이 기기에만 기록이 저장돼요';
+      lobbyAccountSub.classList.remove('hidden');
+      lobbyAccountBtn.textContent = '로그인';
+      lobbyAccountBtn.dataset.act = 'login';
+      lobbyAccountLogoutBtn.classList.add('hidden');
+    }
+  }
+  async function onLoginSubmit(e) {
+    if (e) e.preventDefault();
+    if (loginBusy) return;
+    if (!requireServerConfigured()) return;
+    const email = String(loginEmailInput.value || '').trim();
+    const pw = String(loginPwInput.value || '');
+    const isSignup = loginMode === 'signup';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setLoginMessage('이메일 형식을 확인해 주세요.', 'error'); try { loginEmailInput.focus(); } catch (err) { /* 무시 */ } return; }
+    if (pw.length < 6) { setLoginMessage('비밀번호는 6자 이상 입력해 주세요.', 'error'); try { loginPwInput.focus(); } catch (err) { /* 무시 */ } return; }
+    if (isSignup && !String(loginNickInput.value || '').trim()) { setLoginMessage('회원가입 시 랭킹에 표시할 닉네임을 입력해 주세요.', 'error'); try { loginNickInput.focus(); } catch (err) { /* 무시 */ } return; }
+    loginBusy = true;
+    renderLoginUI();
+    setLoginMessage(isSignup ? '계정을 만드는 중…' : '로그인 중…', 'info');
+    try {
+      if (isSignup) {
+        const nick = cleanNick(loginNickInput.value);
+        const res = await CLOUD.signUp(email, pw, nick);
+        if (res.hasSession && res.user) {
+          await completeCloudLogin(res.user, { nickname: nick });
+        } else {
+          loginMode = 'login';
+          loginNickInput.value = '';
+          renderLoginUI();
+          setLoginMessage('✉️ 가입 확인 메일을 보냈어요. 메일의 인증 링크를 누른 뒤 로그인해 주세요.', 'ok');
+        }
+      } else {
+        const user = await CLOUD.signInWithPassword(email, pw);
+        await completeCloudLogin(user, {});
+      }
+    } catch (err) {
+      setLoginMessage(loginErrorMessage(err), 'error');
+    } finally {
+      loginBusy = false;
+      renderLoginUI();
+    }
+  }
+  function onGoogleLogin() {
+    if (loginBusy) return;
+    if (!requireServerConfigured()) return;
+    setLoginMessage('Google 로그인 페이지로 이동합니다…', 'info');
+    try { CLOUD.signInWithOAuth('google'); }
+    catch (err) { setLoginMessage('Google 로그인을 시작하지 못했어요: ' + ((err && err.message) || err), 'error'); }
+  }
+  function startAsGuest() {
+    CLOUD.markGuest(true);
+    loginScreen.classList.add('hidden');
+    goLobby();
+    showToast(CLOUD.configured
+      ? '🎮 게스트로 시작합니다 — 로비에서 로그인하면 기록이 클라우드에 저장돼요'
+      : '🎮 게스트로 시작합니다', 2200);
+  }
+
   // ===== 화면 전환: 타이틀 ↔ 로비 ↔ 게임 =====
   function goLobby() {
     running = false;
@@ -3634,10 +4624,12 @@
     dragDir = { x: 0, y: 0 };
     overlay.classList.add('hidden');
     titleScreen.classList.add('hidden');
+    loginScreen.classList.add('hidden');
     gameScreen.classList.add('hidden');
     lobbyScreen.classList.remove('hidden');
     persist();
     renderLobby();
+    updateAccountUI();
     updateHeartUI();
     BGM.setTrack('lobby');   // 로비 BGM (멈춰 있었다면 이어서 재개)
   }
@@ -4872,9 +5864,10 @@
     if (!v) { showToast('닉네임을 1자 이상 입력해 주세요'); return; }
     profile.nickname = v;
     await persist();
+    if (CLOUD.isSignedIn() && CLOUD.userId()) CLOUD.updateProfileNickname(CLOUD.userId(), v);
     closeModal(nickModal);
     showToast(`✏️ 닉네임을 '${v}'(으)로 변경했어요`);
-    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    if (!lobbyScreen.classList.contains('hidden')) { renderLobby(); updateAccountUI(); }
     if (!rankModal.classList.contains('hidden')) { renderRankWeek(); renderRankStages(); }
     pushRankingScore();
   }
@@ -6559,9 +7552,9 @@
     let live = false;
     if (RankingBackend.enabled && Array.isArray(remoteWeekly)) {
       live = true;
-      rows = remoteWeekly.map(r => ({ name: r.name, score: r.score, me: r.name === myName }));
+      rows = remoteWeekly.map(r => ({ name: r.name, score: r.score, me: isMyRemoteEntry(r) }));
       const mine = rows.find(r => r.me);
-      if (mine) mine.score = Math.max(mine.score, wk.score);
+      if (mine) { mine.score = Math.max(mine.score, wk.score); mine.name = myName; }
       else rows.push({ name: myName, score: wk.score, me: true });
       rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
     } else {
@@ -6587,18 +7580,28 @@
     const cur = stageIdx;
     const recCur = stageRecord(cur);
     const rival = rivalStageBest(cur);
-    const rows = [
-      { name: profile.nickname || '나', score: recCur.bestScore || 0, me: true },
-      { name: rival.name, score: rival.score, dummy: true }
-    ].sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    const liveStage = RankingBackend.enabled && Array.isArray(remoteStage) && remoteStageIdx === cur;
+    let rows;
+    if (liveStage) {
+      rows = remoteStage.map(r => ({ name: r.name, score: r.score, me: isMyRemoteEntry(r) }));
+      const mine = rows.find(r => r.me);
+      if (mine) { mine.score = Math.max(mine.score, recCur.bestScore || 0); mine.name = profile.nickname || '나'; }
+      else rows.push({ name: profile.nickname || '나', score: recCur.bestScore || 0, me: true });
+      rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    } else {
+      rows = [
+        { name: profile.nickname || '나', score: recCur.bestScore || 0, me: true },
+        { name: rival.name, score: rival.score, dummy: true }
+      ].sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
+    }
 
     let html = `<div class="rank-section-title">📍 현재 스테이지 · ${STAGES[cur].name}</div>`;
-    html += `<div class="rank-meta">이 스테이지 최고 점수 (내 기기 기록 기준)</div>`;
+    html += `<div class="rank-meta">${liveStage ? '실시간 스테이지 최고 점수 (서버 기록)' : '이 스테이지 최고 점수 (내 기기 기록 기준)'}</div>`;
     rows.forEach((r, i) => {
       const posLabel = i === 0 ? '🥇' : i === 1 ? '🥈' : String(i + 1);
       html += rankRowHtml(posLabel, r);
     });
-    if (recCur.clears > 0 && (recCur.bestScore || 0) > rival.score) {
+    if (!liveStage && recCur.clears > 0 && (recCur.bestScore || 0) > rival.score) {
       html += `<div class="rank-meta">🎉 내 최고 기록이 더미 라이벌을 앞서고 있어요!</div>`;
     }
     html += `<div class="rank-section-title" style="margin-top:14px">📋 전체 스테이지 최고 기록</div>`;
@@ -6612,7 +7615,9 @@
         `<span class="sr-best">${unlocked ? (rec.bestScore ? fmt(rec.bestScore) + '점' : '기록 없음') : '🔒'}</span></div>`;
     });
     html += `</div>`;
-    html += `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 더미 라이벌은 화면 구성용 기본 데이터이며, 서버 연동(Firebase/Supabase) 시 친구·전 세계 기록과 실시간으로 합산됩니다.</p>`;
+    html += liveStage
+      ? `<p class="rank-note">실시간 랭킹 서버(RankingBackend)와 동기화된 스테이지 순위입니다.</p>`
+      : `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 더미 라이벌은 화면 구성용 기본 데이터이며, 서버 연동(Supabase) 시 친구·전 세계 기록과 실시간으로 합산됩니다.</p>`;
     rankStagesPane.innerHTML = html;
   }
   function openRankModal() {
@@ -6620,7 +7625,7 @@
     renderRankWeek();
     renderRankStages();
     openModal(rankModal);
-    if (RankingBackend.enabled) refreshRemoteRanking();
+    if (RankingBackend.enabled) { refreshRemoteRanking(); refreshRemoteStage(stageIdx); }
   }
   function setRankTab(which) {
     const isWeek = which === 'week';
@@ -6699,17 +7704,23 @@
   }
 
   // ===== 타이틀 시작 / 종료 화면 버튼 =====
-  // 타이틀의 START / 게임 시작 → 바로 게임이 아니라 2단계 주간순위 로비로 들어간다
+  // 타이틀 START → 유효한 로그인 세션(또는 이전에 '게스트로 시작'을 고른 기록)이 있으면 로비,
+  // 없으면 로그인 화면(#loginScreen)으로 들어간다.
   function startFromTitle() {
     refreshHearts();
     updateHeartUI();
-    goLobby();
+    if (CLOUD.isSignedIn() || CLOUD.isGuest()) {
+      goLobby();
+      return;
+    }
+    openLoginScreen('title');
   }
   function goTitle() {
     running = false;
     finishing = false;
     endTutorial(false);
     overlay.classList.add('hidden');
+    loginScreen.classList.add('hidden');
     lobbyScreen.classList.add('hidden');
     gameScreen.classList.add('hidden');
     titleScreen.classList.remove('hidden');
@@ -6739,6 +7750,24 @@
   titleRankBtn.addEventListener('click', openRankModal);
   titleHeartBtn.addEventListener('click', openHeartModal);
   titleHeartChargeBtn.addEventListener('click', openHeartModal);
+
+  // ===== 🔐 로그인 화면 버튼 =====
+  loginBackBtn.addEventListener('click', closeLoginScreen);
+  loginTabLogin.addEventListener('click', () => setLoginMode('login'));
+  loginTabSignup.addEventListener('click', () => setLoginMode('signup'));
+  loginForm.addEventListener('submit', onLoginSubmit);
+  loginGoogleBtn.addEventListener('click', onGoogleLogin);
+  loginGuestBtn.addEventListener('click', startAsGuest);
+  [loginEmailInput, loginPwInput, loginNickInput].forEach(inp => {
+    inp.addEventListener('input', () => { if (loginMsg.textContent) setLoginMessage(''); });
+  });
+
+  // ===== 로비 계정 상태 바 =====
+  lobbyAccountBtn.addEventListener('click', () => {
+    if (lobbyAccountBtn.dataset.act === 'switch') logoutCloud(true);
+    else openLoginScreen('lobby');
+  });
+  lobbyAccountLogoutBtn.addEventListener('click', () => logoutCloud(false));
 
   // ===== 로비(주간순위) 버튼 =====
   lobbyStartBtn.addEventListener('click', startGameFromLobby);
@@ -6983,10 +8012,38 @@
   }
 
   // ===== 초기화 =====
+  // 저장된 세션이 있으면 시작 시 자동으로 클라우드 기록과 병합·동기화한다.
+  async function syncCloudOnStart() {
+    if (!CLOUD.isSignedIn()) return;
+    const user = (await CLOUD.fetchUser()) || CLOUD.currentUser();
+    const uid = (user && user.id) || CLOUD.userId();
+    if (!uid) return;
+    const row = await CLOUD.loadProgress(uid);
+    if (row && row.data) {
+      const hint = deriveLoginNickname(user, row, '');
+      profile = normalizeProfile(mergeProfiles(profile, row.data, { nickname: hint }));
+      await GameStorage.save(profile);
+      refreshHearts(); ensureWeekly(); ensureFriendship(); ensureDaily(); ensureAchievements();
+      updateHeartUI();
+      updateMissionBadge();
+    }
+    const saved = await CLOUD.saveProgressNow(profile);
+    if (saved) CLOUD.updateProfileNickname(uid, profile.nickname);
+    if (RankingBackend.enabled) refreshRemoteRanking();
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    updateAccountUI();
+  }
+  // 앱을 닫거나 백그라운드로 갈 때 대기 중인 클라우드 저장을 밀어 넣는다.
+  window.addEventListener('pagehide', () => { if (CLOUD.isSignedIn()) CLOUD.saveProgressNow(profile, { keepalive: true }); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && CLOUD.isSignedIn()) CLOUD.saveProgressNow(profile, { keepalive: true });
+  });
+
   async function init() {
     applyMuteUI();
     syncTestUI();
     BGM.setTrack('lobby');   // 타이틀·로비 BGM — 모바일 자동재생 정책상 실제 재생은 첫 터치·클릭·키 입력(unlock)부터
+    const cloudInit = await CLOUD.init();   // OAuth 리다이렉트(#access_token) 복원 · 토큰 갱신
     const raw = await GameStorage.load();
     profile = normalizeProfile(raw);
     ensureWeekly();   // 주가 바뀌었으면 주간 기록 초기화
@@ -6999,7 +8056,16 @@
     loadStage(0);
     await persist();
     updateMissionBadge();
-    if (RankingBackend.enabled) refreshRemoteRanking();   // RANKING_CONFIG 설정 시에만 실서버 동기화
+    if (CLOUD.isSignedIn()) {
+      try { await syncCloudOnStart(); } catch (err) { console.warn('[Cloud] 시작 동기화 실패:', err); }
+    }
+    updateAccountUI();
+    if (cloudInit && cloudInit.error) {
+      setTimeout(() => showToast('Google 로그인에 실패했어요: ' + cloudInit.error, 2800), 600);
+    } else if (cloudInit && cloudInit.justSignedIn) {
+      setTimeout(() => showToast('☁️ Google 로그인 완료 — START를 눌러 이어서 플레이하세요', 2800), 600);
+    }
+    if (RankingBackend.enabled) refreshRemoteRanking();   // SUPABASE_CONFIG/RANKING_CONFIG 설정 시에만 실서버 동기화
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);
   }

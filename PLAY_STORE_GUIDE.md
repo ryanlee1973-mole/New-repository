@@ -272,40 +272,21 @@ npm run android:open   # Android Studio가 android/ 를 엽니다 → Run ▶
 
 기본 상태에서는 랭킹이 **내 기기 기록 + 더미 라이벌**로 돕니다. 실제 이용자끼리 주간 순위를 겨루게 하려면 아래 중 하나를 준비해 `index.html` 의 `window.RANKING_CONFIG` 만 채우면 됩니다(게임 코드는 자동으로 서버 동기화로 전환).
 
-### 9-1. Supabase (무료 플랜로 시작 가능)
+### 9-1. Supabase (무료 플랜로 시작 가능) — 로그인·클라우드 저장·실시간 랭킹
 
 1. [supabase.com](https://supabase.com) → 새 프로젝트 생성 → **Project URL** 과 **anon public key** 복사.
-2. **SQL Editor** 에서 아래 실행:
-
-```sql
-create table if not exists public.weekly_rankings (
-  nickname   text not null,
-  week_key   text not null,
-  score      integer not null default 0,
-  stage      integer not null default 0,
-  best_score integer not null default 0,
-  updated_at timestamptz not null default now(),
-  primary key (nickname, week_key)
-);
-
-alter table public.weekly_rankings enable row level security;
-
--- 프로토타입용 공개 읽기/쓰기 정책 (악용 방지를 위해 출시 후 Edge Function 등으로 강화 권장)
-create policy "weekly_read"   on public.weekly_rankings for select using (true);
-create policy "weekly_insert" on public.weekly_rankings for insert with check (true);
-create policy "weekly_update" on public.weekly_rankings for update using (true) with check (true);
-```
-
-3. `index.html` 상단을 아래처럼 수정:
+2. **SQL Editor** 에 저장소 루트의 **`supabase-schema.sql`** 을 통째로 붙여넣고 실행 (`profiles` · `player_progress` · `scores` 테이블, RLS 정책, `handle_new_user` 트리거, `weekly_leaderboard` 뷰까지 한 번에 세팅).
+3. `index.html` 상단의 `SUPABASE_CONFIG` 에 값을 넣으면 로그인 화면·클라우드 저장·주간/스테이지 랭킹이 즉시 실서버로 전환됩니다:
 
 ```js
-window.RANKING_CONFIG = {
-  provider: 'supabase',
+window.SUPABASE_CONFIG = {
   url: 'https://<프로젝트ID>.supabase.co',
-  anonKey: '<anon public key>',
-  table: 'weekly_rankings'
+  anonKey: '<anon public key>'
 };
 ```
+
+4. Google 로그인은 **Authentication → Providers → Google** 활성화 후 **Authentication → URL Configuration → Redirect URLs** 에 게임 주소(`https://ryanlee1973-mole.github.io/New-repository/`)를 추가하세요.
+5. 키를 비워 두면 네트워크 요청 없이 기존 로컬+더미 랭킹으로 안전하게 동작합니다. 상세한 화면·동기화 규칙은 `README.md` 15항 참조.
 
 ### 9-2. Firebase Realtime Database
 

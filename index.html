@@ -288,124 +288,141 @@
   .controls {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
   }
+  /* 하단 안내문: 1줄 산뜻한 요약 */
   .hint {
-    background: linear-gradient(180deg, #30251d, #251c15);
-    border: 1px solid rgba(255, 196, 92, 0.16);
-    border-radius: 12px;
-    padding: 7px 10px 8px;
+    text-align: center;
     font-size: 10.5px;
-    color: #cbbba8;
-    line-height: 1.5;
-    box-shadow: inset 0 1px 0 rgba(255, 224, 166, 0.08), 0 2px 6px rgba(0, 0, 0, 0.25);
+    line-height: 1.35;
+    color: #c9b8a2;
+    letter-spacing: -0.15px;
+    padding: 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
   }
-  .hint-line { display: flex; align-items: flex-start; gap: 5px; }
-  .hint-line + .hint-line { margin-top: 1px; }
-  .hint-tag {
-    flex: none;
-    display: inline-block;
-    margin-top: 1px;
-    padding: 0 5px;
-    border-radius: 5px;
-    font-size: 9.5px;
-    font-weight: 800;
-    line-height: 1.45;
-    letter-spacing: -0.2px;
-    color: #2a1504;
-    background: linear-gradient(180deg, #ffe08a, #f5a623);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  /* 동굴 하단 바: 어두운 석재 판 + 얇은 금색 이중 프레임 (주사위형 키캡 3개가 나란히) */
+  .dig-bar {
+    position: relative;
+    padding: 9px 8px 12px;
+    border: 1.5px solid #b08f58;
+    border-radius: 11px;
+    background:
+      radial-gradient(120% 150% at 50% -20%, rgba(255, 235, 190, 0.10) 0%, rgba(255, 235, 190, 0) 55%),
+      linear-gradient(112deg, rgba(0,0,0,0) 0 46%, rgba(0,0,0,0.24) 46% 47.2%, rgba(0,0,0,0) 47.2% 100%),
+      linear-gradient(68deg, rgba(0,0,0,0) 0 72%, rgba(0,0,0,0.20) 72% 73.2%, rgba(0,0,0,0) 73.2% 100%),
+      linear-gradient(180deg, #47403a 0%, #39332d 46%, #2c2621 100%);
+    box-shadow:
+      inset 0 0 0 2px #201a14,
+      inset 0 0 0 3px rgba(196, 158, 96, 0.55),
+      inset 0 2px 7px rgba(0, 0, 0, 0.45),
+      0 5px 12px rgba(0, 0, 0, 0.5);
   }
-  .hint-tag.tag-rule { background: linear-gradient(180deg, #6b5745, #4c3c2e); color: #f1e3cf; }
-  .hint b.t-dirt { color: #d19a66; }
-  .hint b.t-rock { color: #adb5bd; }
+  .dig-bar::after {   /* 프레임 모서리 금 장식 점 4개 */
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 7px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) 2px 2px / 6px 6px no-repeat,
+      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) right 2px top 2px / 6px 6px no-repeat,
+      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) left 2px bottom 2px / 6px 6px no-repeat,
+      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) right 2px bottom 2px / 6px 6px no-repeat;
+  }
   .dig-row {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding: 2px 3px 8px;
+    gap: 13px;
+    padding: 0 9px;
   }
+  /* 주사위형 키캡 버튼: 매트 아이보리 캡 + 입체 베벨 + 하단 두께감 */
   .dig-btn {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 1px;
     width: 100%;
-    min-height: 76px;
-    padding: 8px 4px 9px;
-    border: 2px solid #6b2c06;
-    border-radius: 16px;
+    aspect-ratio: 1 / 0.94;
+    padding: 5px 4px 8px;
+    border: 2.5px solid #6f6552;
+    border-radius: 14px;
     font-family: inherit;
     font-weight: 900;
-    color: #fff;
-    background:
-      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 58%),
-      linear-gradient(180deg, #ffbe55 0%, #f78a1e 48%, #cf5209 100%);
+    color: #3d2f1c;
+    background: linear-gradient(180deg, #ddd1b9 0%, #c9bca2 55%, #a8987c 100%);
     box-shadow:
-      inset 0 2px 0 rgba(255, 240, 200, 0.85),
-      inset 0 -4px 0 rgba(110, 38, 4, 0.5),
-      0 6px 0 #5c2405,
-      0 10px 14px rgba(0, 0, 0, 0.45);
+      inset 0 1.5px 0 rgba(255, 252, 240, 0.85),
+      inset 0 -5px 0 #8f8168,
+      inset 2px 0 0 rgba(255, 250, 236, 0.4),
+      inset -2px 0 0 rgba(92, 80, 60, 0.45),
+      0 4px 0 #463a29,
+      0 7px 9px rgba(0, 0, 0, 0.55);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 70ms ease, box-shadow 70ms ease, filter 70ms ease;
+    transition: transform 65ms ease, box-shadow 65ms ease, filter 65ms ease;
     will-change: transform;
   }
-  .dig-btn::after {
+  /* 키캡 윗면(밝은 면) — 살짝 도드라진 베벨 */
+  .dig-btn::before {
     content: "";
     position: absolute;
-    left: 7px; right: 7px; top: 3px; height: 42%;
-    border-radius: 11px 11px 60% 60% / 11px 11px 100% 100%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+    inset: 3px 3px 5px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #fbf6e8 0%, #f0e8d4 48%, #e3d7be 100%);
+    box-shadow:
+      inset 0 1px 0 #fffef7,
+      inset 0 -2px 0 rgba(133, 117, 90, 0.35),
+      inset 1px 0 0 rgba(255, 255, 255, 0.55),
+      0 1.5px 2px rgba(40, 30, 15, 0.3);
     pointer-events: none;
   }
   .dig-btn > * { position: relative; z-index: 1; }
   .dig-btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
   .dig-btn .dig-ico {
-    width: 36px; height: 36px;
-    display: grid; place-items: center;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 25%, #6a3c13 0%, #3b1d06 72%);
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 205, 130, 0.28), 0 1px 0 rgba(255, 225, 170, 0.5);
-    transition: transform 70ms ease;
+    width: 37px;
+    height: 37px;
+    display: grid;
+    place-items: center;
   }
-  .dig-btn .dig-ico svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)); }
+  .dig-btn .dig-ico svg {
+    width: 35px;
+    height: 35px;
+    display: block;
+    filter: drop-shadow(0 1px 0 rgba(255, 250, 230, 0.65));
+  }
   .dig-btn .dig-label {
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.1;
-    letter-spacing: -0.3px;
-    text-shadow: 0 1px 0 rgba(90, 30, 0, 0.75), 0 2px 3px rgba(0, 0, 0, 0.35);
-  }
-  .dig-btn .dig-key {
-    position: absolute;
-    top: 5px; right: 6px;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 19px; height: 18px;
-    padding: 0 5px;
-    font-size: 10.5px; line-height: 1; font-weight: 900;
-    color: #5a2600;
-    background: linear-gradient(180deg, #fff8e3, #ffd98a);
-    border: 1px solid #8a4a0c;
-    border-radius: 6px;
-    box-shadow: 0 2px 0 #7a3a08, 0 3px 4px rgba(0, 0, 0, 0.35);
-    text-shadow: none;
+    letter-spacing: -0.4px;
+    color: #3b2d1a;
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.75);
   }
   .dig-btn:active, .dig-btn.pressed {
-    transform: translateY(5px);
-    filter: brightness(1.08) saturate(1.06);
+    transform: translateY(4px);
+    filter: brightness(1.03);
     box-shadow:
-      inset 0 2px 0 rgba(255, 240, 200, 0.6),
-      inset 0 -2px 0 rgba(110, 38, 4, 0.5),
-      0 1px 0 #5c2405,
-      0 3px 5px rgba(0, 0, 0, 0.45);
+      inset 0 1.5px 0 rgba(255, 252, 240, 0.7),
+      inset 0 -2px 0 #8f8168,
+      inset 2px 0 0 rgba(255, 250, 236, 0.35),
+      inset -2px 0 0 rgba(92, 80, 60, 0.4),
+      0 0 0 #463a29,
+      0 2px 4px rgba(0, 0, 0, 0.5);
   }
-  .dig-btn:active .dig-ico, .dig-btn.pressed .dig-ico { transform: scale(0.92); }
+  .dig-btn:active::before, .dig-btn.pressed::before {
+    inset: 4px 3px 4px;
+    box-shadow:
+      inset 0 1px 2px rgba(60, 45, 25, 0.35),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .dig-btn:active .dig-ico, .dig-btn.pressed .dig-ico { transform: translateY(1px) scale(0.96); }
   @media (max-height: 700px) {
     body { padding: 6px 8px 10px; }
     .wrap { width: 88vw; gap: 6px; }
@@ -413,14 +430,24 @@
     .stats { gap: 4px; }
     .stat { padding: 3px 5px; }
     .stat strong { font-size: 13px; }
-    .dig-row { gap: 8px; padding: 1px 3px 5px; }
-    .dig-btn { min-height: 58px; padding: 5px 4px; gap: 1px; border-radius: 13px; box-shadow: inset 0 2px 0 rgba(255, 240, 200, 0.85), inset 0 -3px 0 rgba(110, 38, 4, 0.5), 0 4px 0 #5c2405, 0 6px 8px rgba(0, 0, 0, 0.4); }
-    .dig-btn .dig-ico { width: 28px; height: 28px; }
-    .dig-btn .dig-ico svg { width: 19px; height: 19px; }
-    .dig-btn .dig-label { font-size: 12.5px; }
-    .dig-btn .dig-key { top: 3px; right: 4px; min-width: 16px; height: 15px; padding: 0 4px; font-size: 9px; border-radius: 5px; }
-    .hint { padding: 5px 8px; font-size: 10px; line-height: 1.4; }
-    .hint .hint-extra { display: none; }
+    .hint { font-size: 9.5px; }
+    .dig-bar { padding: 6px 6px 8px; }
+    .dig-row { gap: 10px; padding: 0 8px; }
+    .dig-btn {
+      border-radius: 11px;
+      padding: 3px 4px 5px;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 252, 240, 0.85),
+        inset 0 -3px 0 #8f8168,
+        inset 2px 0 0 rgba(255, 250, 236, 0.4),
+        inset -2px 0 0 rgba(92, 80, 60, 0.45),
+        0 3px 0 #463a29,
+        0 5px 6px rgba(0, 0, 0, 0.5);
+    }
+    .dig-btn::before { inset: 2px 2px 4px; border-radius: 7px; }
+    .dig-btn .dig-ico { width: 27px; height: 27px; }
+    .dig-btn .dig-ico svg { width: 25px; height: 25px; }
+    .dig-btn .dig-label { font-size: 11px; }
   }
 
   /* 타이틀 화면: 새 일러스트(title-bg.jpg, 955x2048)를 화면에 꽉 차게 띄우고,
@@ -1549,27 +1576,22 @@
   </div>
 
   <div class="controls">
-    <div class="hint">
-      <div class="hint-line"><span class="hint-tag">이동</span><span>화면 어디나 드래그·A/D · 사다리에서만 ↑↓</span></div>
-      <div class="hint-line"><span class="hint-tag">파기</span><span>아래 3버튼 / Z X C · ↓ 파면 아래층으로 낙하</span></div>
-      <div class="hint-line hint-extra"><span class="hint-tag tag-rule">규칙</span><span><b class="t-dirt">갈색 흙</b>=파기 · <b class="t-rock">회색 암반</b>=못 팜 · <b class="t-hard">금 간 돌흙</b>=2번 파기 · <b class="t-one">→← 발판</b>=한 방향 · 빠진 적 밟고 통과 · 여우 6칸 시야 · 30초 추격 · 3개→🐛/🐌</span></div>
-    </div>
-    <div class="dig-row" id="digRow">
-      <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌하단 파기 (Z)">
-        <span class="dig-key" aria-hidden="true">Z</span>
-        <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="rotate(45 16 16)"><path d="M16 26.5 L7.2 16.8 H12.4 V6 H19.6 V16.8 H24.8 Z" fill="#ffe08a" stroke="#2a1202" stroke-width="1.9" stroke-linejoin="round"/><path d="M14.2 8.6 V15.8" stroke="#fff6d2" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></g></svg></span>
-        <span class="dig-label">좌하단</span>
-      </button>
-      <button class="dig-btn" id="digDownBtn" type="button" aria-label="하단 파기 (X)">
-        <span class="dig-key" aria-hidden="true">X</span>
-        <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g><path d="M16 26.5 L7.2 16.8 H12.4 V6 H19.6 V16.8 H24.8 Z" fill="#ffe08a" stroke="#2a1202" stroke-width="1.9" stroke-linejoin="round"/><path d="M14.2 8.6 V15.8" stroke="#fff6d2" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></g></svg></span>
-        <span class="dig-label">하단</span>
-      </button>
-      <button class="dig-btn" id="digRightBtn" type="button" aria-label="우하단 파기 (C)">
-        <span class="dig-key" aria-hidden="true">C</span>
-        <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="rotate(-45 16 16)"><path d="M16 26.5 L7.2 16.8 H12.4 V6 H19.6 V16.8 H24.8 Z" fill="#ffe08a" stroke="#2a1202" stroke-width="1.9" stroke-linejoin="round"/><path d="M14.2 8.6 V15.8" stroke="#fff6d2" stroke-width="1.3" stroke-linecap="round" opacity=".85"/></g></svg></span>
-        <span class="dig-label">우하단</span>
-      </button>
+    <div class="hint">화면 드래그 이동 · 사다리 ↑↓ · 아래 3버튼 파기</div>
+    <div class="dig-bar">
+      <div class="dig-row" id="digRow">
+        <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌파기 (Z)">
+          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="rotate(45 16 16)"><path d="M16 29 L5.4 18.4 H10.8 V4.5 H21.2 V18.4 H26.6 Z" fill="#d9a441" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.6 7.4 V17.4" fill="none" stroke="#ffe9a8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg></span>
+          <span class="dig-label">좌파기</span>
+        </button>
+        <button class="dig-btn" id="digDownBtn" type="button" aria-label="아래파기 (X)">
+          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g><path d="M16 29 L5.4 18.4 H10.8 V4.5 H21.2 V18.4 H26.6 Z" fill="#d9a441" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.6 7.4 V17.4" fill="none" stroke="#ffe9a8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg></span>
+          <span class="dig-label">아래파기</span>
+        </button>
+        <button class="dig-btn" id="digRightBtn" type="button" aria-label="우파기 (C)">
+          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="rotate(-45 16 16)"><path d="M16 29 L5.4 18.4 H10.8 V4.5 H21.2 V18.4 H26.6 Z" fill="#d9a441" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.6 7.4 V17.4" fill="none" stroke="#ffe9a8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg></span>
+          <span class="dig-label">우파기</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -2550,8 +2572,8 @@
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
   // ===== 걷기 · 파기 애니메이션 =====
-  const WALK_FRAME_SEC = 0.19;        // 걷기 스프라이트 프레임 교대 간격(초) — 약 190ms마다 서기 ↔ 걷기 프레임
-  const WALK_CHASE_FRAME_SEC = 0.16;  // 추격 중 방해꾼은 발놀림을 조금 더 빠르게
+  const WALK_FRAME_SEC = 0.155;       // 걷기 스프라이트 프레임 교대 간격(초) — 약 155ms마다 서기 ↔ 걷기 프레임(생동감 있게 촘촘히)
+  const WALK_CHASE_FRAME_SEC = 0.115; // 추격 중 방해꾼은 발놀림을 더 빠르게 (역동적인 질주 리듬)
   const DIG_ANIM_TIME = 0.26;         // 두더지 땅 파기 모션 길이(초) — 들어올림 → 내려치기
   const DIG_STRIKE_AT = 0.42;         // 진행도(0~1)가 이 값을 넘으면 내려치는(strike) 프레임으로 교체
   const DIG_HIT_AT = 0.40;            // 진행도가 이 값에 이르면 곡괭이 타격 스파크·흙 파편이 터진다
@@ -3884,6 +3906,35 @@
       });
     }
   }
+  // 발밑 흙먼지 톡톡 — 걷는 캐릭터의 발 뒤로 작은 먼지 뭉치와 흙부스러기가 튀어 오른다 (GIF처럼 생동감 있는 보행 연출)
+  function spawnFootDust(cx, cy, dirX, opts = {}) {
+    const n = opts.count == null ? 2 : opts.count;
+    const col = opts.color || 'rgba(206, 170, 126, 1)';
+    for (let i = 0; i < n; i++) {
+      const back = (opts.back == null ? 5 : opts.back) * (Math.random() * 0.7 + 0.5);
+      pushParticle({
+        kind: 'dust',
+        x: cx - (dirX || 0) * back + (Math.random() - 0.5) * 6,
+        y: cy + (Math.random() - 0.5) * 3,
+        vx: -(dirX || 0) * (8 + Math.random() * 14) + (Math.random() - 0.5) * 12,
+        vy: -4 - Math.random() * 10, g: 0,
+        life: 0.22 + Math.random() * 0.14, maxLife: 0.36,
+        r: (opts.r || 4.2) + Math.random() * 2.4, color: col
+      });
+    }
+    const specks = opts.specks == null ? 1 : opts.specks;
+    for (let i = 0; i < specks; i++) {
+      pushParticle({
+        kind: 'dirt',
+        x: cx - (dirX || 0) * 4 + (Math.random() - 0.5) * 6, y: cy - 1,
+        vx: -(dirX || 0) * (18 + Math.random() * 26) + (Math.random() - 0.5) * 16,
+        vy: -26 - Math.random() * 26, g: 220,
+        life: 0.22 + Math.random() * 0.12, maxLife: 0.34,
+        size: 1.6 + Math.random() * 1.8, rot: Math.random() * 3, vr: (Math.random() - 0.5) * 14,
+        color: opts.speckColor || '#a9744a'
+      });
+    }
+  }
   // 땅 파기: 굵은 흙덩이 + 잘게 부서진 흙가루 + 돌가루 + 먼지 링 (중력·회전·크기를 차등해 팍 튀는 손맛)
   function spawnDirt(gx, gy, opts = {}) {
     const cx = gx * TILE + TILE / 2;
@@ -4230,6 +4281,7 @@
     e.climbFx = 0;
     e.alert = false;
     e.trapFx = TRAP_SQUASH_T;   // 떨어지는 순간 찌그러졌다가 풀리는 스쿼시
+    e.struggleT = 0;            // 구덩이 속 발버둥 흙먼지 타이머
     score += 50;
     const cx = e.x * TILE + TILE / 2;
     const cy = e.y * TILE + TILE / 2;
@@ -4993,11 +5045,13 @@
     // (아래 칸이 흙·강철·사다리 꼭대기·빠진 방해꾼의 머리가 아니면 낙하)
     // 드래그를 계속 쥐고 있어도 발밑이 열리면 이동보다 낙하가 먼저 일어나야 하므로
     // 이동 쿨다운(moveCd)과 낙하 쿨다운(fallCd)을 따로 둔다(빈 구덩이 위를 눌러서 건너질 수 없음).
+    let fellDown = false;
     if (!isLadder(player.x, player.y) && player.y < ROWS - 1 && !playerFooted(player.x, player.y) && player.fallCd <= 0) {
       player.y += 1;
       player.fallCd = 0.11;
       player.moveCd = Math.max(player.moveCd, 0.11);
       walked = true;
+      fellDown = true;
     }
 
     // 걷기 모션: 한 칸 내디딘 뒤 잠시(0.18초) 걷기 자세를 유지하고, 멈추면 서기 자세로 되돌아간다.
@@ -5006,6 +5060,12 @@
     if (walked) player.walkTimer = 0.18;
     player.walking = player.walkTimer > 0;
     player.walkPhase = player.walking ? player.walkPhase + dt / WALK_FRAME_SEC : 0;
+    // 걸을 때(낙하 제외) 발밑에서 흙먼지 톡톡 — 보행이 살아 움직이게
+    if (walked && !fellDown) {
+      spawnFootDust(player.x * TILE + TILE / 2, player.y * TILE + TILE * 0.86, player.dir, {
+        count: 2, r: 3.8, color: 'rgba(216, 178, 132, 1)'
+      });
+    }
 
     // 📖 온보딩 튜토리얼: 1단계는 실제로 이동하면 자동으로 다음 단계, 3단계는 잠시 후 자동 종료
     if (tutorial.active) {
@@ -5067,6 +5127,22 @@
       // --- 구덩이에 빠진 방해꾼: 시간이 될 때까지 꼼짝 못 하고, 두더지를 해치지도 못한다 ---
       if (e.trapped > 0) {
         e.trapped -= dt;
+        // 구덩이 속 발버둥: 가장자리에서 흙 부스러기가 툭툭 튀고, 곧 기어 나올 때는 더 부산해진다
+        e.struggleT = (e.struggleT || 0) + dt;
+        if (e.struggleT >= (e.trapped < 1.2 ? 0.24 : 0.4)) {
+          e.struggleT = 0;
+          const scx = e.x * TILE + TILE / 2;
+          const scy = e.y * TILE + TILE * 0.7;
+          for (let k = 0; k < 2; k++) {
+            pushParticle({
+              kind: 'dirt', x: scx + (Math.random() - 0.5) * (TILE - 12), y: scy + Math.random() * 4,
+              vx: (Math.random() - 0.5) * 38, vy: -24 - Math.random() * 30, g: 260,
+              life: 0.28 + Math.random() * 0.16, maxLife: 0.44,
+              size: 1.6 + Math.random() * 1.8, rot: Math.random() * 3, vr: (Math.random() - 0.5) * 12,
+              color: e.trapped < 1.2 ? '#c08a4d' : '#9a6a3f'
+            });
+          }
+        }
         if (e.trapped <= 0) climbOutOfPit(e);
         continue;
       }
@@ -5110,6 +5186,11 @@
             e.x = step.x;
             e.y = step.y;
             if (step.dir) e.dir = step.dir;
+            // 발걸음마다 발밑 흙먼지 톡톡 — 방해꾼 종류별 흙빛
+            spawnFootDust(e.x * TILE + TILE / 2 - e.dir * 2, e.y * TILE + TILE * 0.86, e.dir, {
+              count: 2, r: 3.5, specks: isChasing ? 2 : 1, back: isChasing ? 6 : 4.5,
+              color: e.type === 'badger' ? 'rgba(198, 202, 208, 1)' : e.type === 'fox' ? 'rgba(228, 168, 108, 1)' : 'rgba(206, 172, 138, 1)'
+            });
             if (isPit(e.x, e.y)) trapEnemy(e);
           }
         }
@@ -5163,14 +5244,21 @@
     badger: 'sprite-badger.png',
     badgerWalk: 'sprite-badger-walk.png',
     fox: 'sprite-fox.png',
-    foxWalk: 'sprite-fox-walk.png'
+    foxWalk: 'sprite-fox-walk.png',
+    // 눈 깜빡임 프레임 (원본 도트 스프라이트의 눈 부분만 감은 표정으로 편집한 96×96 PNG)
+    moleBlink: 'sprite-mole-blink.png',
+    catBlink: 'sprite-cat-blink.png',
+    badgerBlink: 'sprite-badger-blink.png',
+    foxBlink: 'sprite-fox-blink.png'
   };
   const WALK_KEY = { mole: 'moleWalk', cat: 'catWalk', badger: 'badgerWalk', fox: 'foxWalk' };
+  const BLINK_KEY = { mole: 'moleBlink', cat: 'catBlink', badger: 'badgerBlink', fox: 'foxBlink' };
   // 원본 그림이 바라보는 방향: 두더지는 오른쪽(+1), 고양이·오소리·여우는 왼쪽(-1).
   // dig 스프라이트는 곡괭이를 왼쪽 아래로 내려치도록 그린 그림이라 왼쪽(-1)이 기준이다.
   const SPRITE_NATIVE_DIR = {
     mole: 1, moleWalk: 1, moleDig: -1, moleDigRaise: -1,
-    cat: -1, catWalk: -1, badger: -1, badgerWalk: -1, fox: -1, foxWalk: -1
+    cat: -1, catWalk: -1, badger: -1, badgerWalk: -1, fox: -1, foxWalk: -1,
+    moleBlink: 1, catBlink: -1, badgerBlink: -1, foxBlink: -1
   };
   const SPRITE_SIZE = 44;      // 캔버스(360×440, TILE 40)에 그리는 한 변 — 타일보다 살짝 크게
   const sprites = {};          // 로드가 끝난 이미지만 담는다 (없으면 기존 도형 fallback)
@@ -5245,13 +5333,65 @@
     return true;
   }
 
+  // ===== 생동감 있는 캐릭터 모션 (GIF처럼 살아 움직이는 연출) =====
+  // 개체마다 박자가 다른 주기적 눈 깜빡임 — (now + seed) 주기 안의 짧은 순간에만 true
+  function isBlinking(now, seed, period = 2.8) {
+    return ((now + seed) % period) < 0.14;
+  }
+  // 발밑 그림자 — 바운스 높이(k: 0~1)에 따라 작아지고 옅어진다
+  function drawCharShadow(cx, footY, halfW, k = 0) {
+    const s = Math.max(0.35, 1 - k * 0.42);
+    ctx.save();
+    ctx.fillStyle = `rgba(0, 0, 0, ${(0.36 - k * 0.16).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(cx, footY, halfW * s, halfW * 0.32 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  // 두더지 안전모 랜턴 반짝임 — 헬멧 램프(스프라이트 96px 기준 46.5, 13.3)에 은은한 빛무리 + 주기적 별빛 글린트
+  function drawMoleLamp(cx, cy, size, facing, rot, pivotDy, now, alphaScale = 1) {
+    const flip = (facing || 1) * SPRITE_NATIVE_DIR.mole < 0 ? -1 : 1;
+    const lx = ((46.5 - 48) / 96) * size * flip;
+    const ly = ((13.3 - 48) / 96) * size;
+    const r = rot || 0;
+    const c = Math.cos(r), s = Math.sin(r);
+    const py0 = ly - pivotDy;
+    const gx = cx + lx * c - py0 * s;
+    const gy = cy + lx * s + py0 * c + pivotDy;
+    const flick = 0.55 + 0.45 * Math.sin(now * 6.2 + Math.sin(now * 1.7) * 1.2);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const rad = 3.4 + 1.2 * flick;
+    const grad = ctx.createRadialGradient(gx, gy, 0.2, gx, gy, rad + 4.5);
+    grad.addColorStop(0, `rgba(255, 247, 205, ${(0.82 * (0.55 + 0.45 * flick) * alphaScale).toFixed(3)})`);
+    grad.addColorStop(0.35, `rgba(255, 224, 130, ${(0.46 * flick * alphaScale).toFixed(3)})`);
+    grad.addColorStop(1, 'rgba(255, 210, 90, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(gx, gy, rad + 4.5, 0, Math.PI * 2); ctx.fill();
+    // 주기적으로 반짝이는 별빛 글린트 (헬멧 램프 위에서 톡)
+    const gt = (now + 0.4) % 2.9;
+    if (gt < 0.42) {
+      const k = Math.sin((gt / 0.42) * Math.PI);
+      ctx.strokeStyle = `rgba(255, 252, 224, ${(0.95 * k * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.lineCap = 'round';
+      const rr = 3.2 + 3.2 * k;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - rr); ctx.lineTo(gx, gy + rr);
+      ctx.moveTo(gx - rr, gy); ctx.lineTo(gx + rr, gy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // 구덩이에 빠진 방해꾼: 구덩이 위쪽에 머리만 내밀고 발버둥치는 모습
   // (아래는 흙 앞턱에 가려져 '구덩이 속에 갇혔다'는 게 바로 읽힌다)
   function drawTrappedEnemy(e, now) {
     const spec = ENEMY_TYPES[e.type];
     const cx = e.x * TILE + TILE / 2;
     const cy = e.y * TILE + TILE / 2;
-    const shake = Math.sin(now * 26 + e.x * 2.3) * 1.6;
+    const frantic = e.trapped < 1.2;                       // 곧 기어 나올 때는 더 부산하게 발버둥
+    const shake = Math.sin(now * (frantic ? 34 : 26) + e.x * 2.3) * (frantic ? 2.1 : 1.6);
     const stomped = player.overTrap === e;   // 두더지가 머리를 밟고 있는 순간
     const sinking = stomped || e.squash > 0;
     // 구덩이 속 어둠 (깊이감)
@@ -5269,17 +5409,23 @@
     const entCy = cy + 1 + sink;
     // 떨어지거나 밟힌 직후의 찌그러짐(squash) — 가로로 퍼지고 세로로 눌렸다가 풀린다
     const sqK = e.trapFx > 0 ? Math.min(1, e.trapFx / TRAP_SQUASH_T) : 0;
+    // 발버둥 모션: 구덩이 속에서 몸을 좌우로 기울이며 통통 튀어 오르려 하고, 주기적으로 눈을 감는다
+    const wiggleRot = Math.sin(now * (frantic ? 19 : 14) + e.x * 1.7 + e.y * 0.9) * (frantic ? 0.20 : 0.13);
+    const wiggleBob = Math.sin(now * (frantic ? 16 : 11) + e.x * 1.1) * (frantic ? 1.9 : 1.1);
+    const wiggleSq = Math.sin(now * 13 + e.x * 0.7);
+    const trapKey = isBlinking(now, 0.5 + e.x * 0.6 + e.y * 0.4 + (e.type === 'badger' ? 0.9 : 0), 2.1) ? BLINK_KEY[e.type] : e.type;
     ctx.save();
     ctx.translate(cx, entCy);
-    ctx.scale(1 + 0.28 * sqK, 1 - 0.32 * sqK);
+    ctx.scale(1 + 0.28 * sqK + 0.035 * wiggleSq, 1 - 0.32 * sqK - 0.04 * wiggleSq);
     ctx.translate(-cx, -entCy);
-    if (drawSprite(e.type, cx, entCy, trapSize, e.dir, 1, shake)) {
+    const trapCy = entCy + wiggleBob;
+    if (drawSprite(trapKey, cx, trapCy, trapSize, e.dir, 1, shake, wiggleRot, trapSize * 0.42)) {
       if (feastTimer > 0) {
         const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
-        drawSpriteTint(e.type, cx, entCy, trapSize, e.dir, blink, shake);
+        drawSpriteTint(trapKey, cx, trapCy, trapSize, e.dir, blink, shake, undefined, wiggleRot, trapSize * 0.42);
       } else if (e.trapped < 1.2) {
         // 기존 노란 상자 색이 바뀌던 '곧 기어 나옴' 연출 — 노란 틴트로 깜빡인다
-        drawSpriteTint(e.type, cx, entCy, trapSize, e.dir, 0.32 + 0.28 * Math.sin(now * 18 + e.x), shake, 'rgba(255, 212, 59, 0.60)');
+        drawSpriteTint(trapKey, cx, trapCy, trapSize, e.dir, 0.32 + 0.28 * Math.sin(now * 18 + e.x), shake, 'rgba(255, 212, 59, 0.60)', wiggleRot, trapSize * 0.42);
       }
     } else {
       ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
@@ -5928,19 +6074,40 @@
       const cy = e.y * TILE + TILE / 2;
       const scared = feastTimer > 0;
       const jitter = scared ? Math.sin(now * 38 + e.x * 2.1) * 1.4 : 0;
-      // 걷기 2프레임(서기 ↔ 내디딤) 교대 + 발걸음 바운스(1.5px) + 미세한 좌우 기울기
+      // 걷기/대기 리듬: 2프레임 교대 + 통통 튀는 바운스 + 스쿼시·스트레치 + 좌우 기울기 (추격·발견 때는 더 빠르고 역동적)
       const ePhase = e.walkPhase || 0;
       const eStride = Math.floor(ePhase) % 2 === 1;
-      const eKey = eStride ? (WALK_KEY[e.type] || e.type) : e.type;
-      const eBob = -Math.abs(Math.sin(ePhase * Math.PI)) * 1.5;
-      const eRot = Math.sin(ePhase * Math.PI * 2) * 0.04;
+      const chaseNow = running && (chaseActive || e.alert === true);
+      const lift = Math.abs(Math.sin(ePhase * Math.PI));          // 0(딛음) → 1(공중)
+      const eBob = -lift * (chaseNow ? 2.7 : 2.0);
+      const eSq = Math.cos(ePhase * Math.PI * 2);                  // +1 = 착지(찌그러짐) · -1 = 정점(늘어남)
+      let eSx = 1 + 0.055 * eSq;
+      let eSy = 1 - 0.065 * eSq;
+      let eRot = Math.sin(ePhase * Math.PI * 2) * (chaseNow ? 0.11 : 0.06) + (chaseNow ? e.dir * 0.04 : 0);
+      let eJitY = 0;
+      if (scared) {
+        // 포식 모드: 벌벌 떨며 허둥대는 모션
+        eJitY = Math.sin(now * 30 + e.x * 1.3) * 0.9;
+        eRot += Math.sin(now * 32 + e.x) * 0.05;
+        eSx += Math.sin(now * 36 + e.x * 2.1) * 0.04;
+      }
+      // 개체마다 박자가 다른 주기적 눈 깜빡임
+      const eBlink = isBlinking(now, 0.7 + e.x * 0.43 + e.y * 0.29 + (e.type === 'badger' ? 0.9 : e.type === 'fox' ? 1.6 : 0), e.type === 'cat' ? 2.4 : 3.0);
+      const eKey = eBlink ? BLINK_KEY[e.type] : (eStride ? (WALK_KEY[e.type] || e.type) : e.type);
       const ePivot = SPRITE_SIZE * 0.42;
-      const eCy = cy + eBob;
+      const eCy = cy + eBob + eJitY;
+      const eFootY = cy + TILE * 0.46;
+      // 발밑 그림자 + 스쿼시·스트레치(발밑 축) — GIF처럼 말랑하게 살아 움직인다
+      drawCharShadow(cx, eFootY, 11.5, lift * 0.8);
+      ctx.save();
+      ctx.translate(cx, eFootY);
+      ctx.scale(eSx, eSy);
+      ctx.translate(-cx, -eFootY);
       if (drawSprite(eKey, cx, eCy, SPRITE_SIZE, e.dir, 1, jitter, eRot, ePivot)) {
         if (scared) {
           // 포식 모드: 적이 겁먹고 파란 틴트로 깜빡이며 떨린다
-          const blink = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
-          drawSpriteTint(eKey, cx, eCy, SPRITE_SIZE, e.dir, blink, jitter, undefined, eRot, ePivot);
+          const blinkT = 0.45 + 0.35 * Math.sin(now * 10 + e.x);
+          drawSpriteTint(eKey, cx, eCy, SPRITE_SIZE, e.dir, blinkT, jitter, undefined, eRot, ePivot);
         }
       } else {
         ctx.fillStyle = scared ? '#74c0fc' : spec.color;
@@ -5950,6 +6117,7 @@
         ctx.font = '18px sans-serif';
         ctx.fillText(spec.emoji, cx, cy + 1);
       }
+      ctx.restore();
       if (e.climbFx > 0) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, e.climbFx * 2.4);
@@ -6028,7 +6196,10 @@
     let moleKey = 'mole';
     let moleFacing = player.dir;
     let moleRot = 0, moleBob = 0;
+    let moleLift = 0;                        // 바운스 높이(0~1) — 발밑 그림자 크기 조절용
+    let moleSx = 1, moleSy = 1;
     const molePivot = SPRITE_SIZE * 0.42;   // 발밑을 축으로 기운다
+    const moleBlink = isBlinking(now, 0.9, 3.2);
     if (digAnimTimer > 0) {
       // 땅 파기: 곡괭이 들어올림 → 내려치기 2프레임 + 파는 방향으로 몸을 숙이는 틸트
       const dp = 1 - digAnimTimer / DIG_ANIM_TIME;   // 0(들어올림 시작) → 1(내려침 끝)
@@ -6041,22 +6212,42 @@
         const k = Math.min(1, (dp - DIG_STRIKE_AT) / 0.3);   // 내려치는 순간 더 깊이 숙였다가 천천히 회복
         moleRot = moleFacing * (0.07 + 0.11 * k);
         moleBob = 1.2 + 1.4 * k;
+        moleSy = 1 - 0.05 * k; moleSx = 1 + 0.04 * k;        // 내려칠 때 살짝 눌리는 탄성
       } else {
         moleRot = moleFacing * -0.08;   // 들어올릴 땐 반대로 살짝 젖힘
         moleBob = -0.8;
+        moleSy = 1.04; moleSx = 0.97;                        // 들어올릴 땐 살짝 늘어난다
       }
     } else if (player.walking) {
-      // 걷기: 서기 ↔ 내디딤 프레임 교대 + 걸음 바운스(1.7px) + 미세한 좌우 기울기
-      const stride = Math.floor(player.walkPhase) % 2 === 1;
-      moleKey = stride ? 'moleWalk' : 'mole';
-      moleBob = -Math.abs(Math.sin(player.walkPhase * Math.PI)) * 1.7;
-      moleRot = Math.sin(player.walkPhase * Math.PI * 2) * 0.04;
+      // 걷기: 서기 ↔ 내디딤 프레임 교대 + 통통 튀는 바운스 + 스쿼시·스트레치 + 좌우 기울기
+      const wPhase = player.walkPhase;
+      const stride = Math.floor(wPhase) % 2 === 1;
+      const wLift = Math.abs(Math.sin(wPhase * Math.PI));   // 0(딛음) → 1(공중)
+      moleKey = stride ? 'moleWalk' : (moleBlink ? 'moleBlink' : 'mole');
+      moleBob = -wLift * 2.4;
+      moleLift = wLift;
+      const wSq = Math.cos(wPhase * Math.PI * 2);            // +1 = 착지(찌그러짐) · -1 = 정점(늘어남)
+      moleSx *= 1 + 0.05 * wSq;
+      moleSy *= 1 - 0.06 * wSq;
+      moleRot = Math.sin(wPhase * Math.PI * 2) * (chaseActive ? 0.085 : 0.055);
     } else {
-      // 서 있을 때 미세한 숨쉬기 바운스
-      moleBob = Math.sin(now * 2.6) * 0.9;
+      // 서 있을 때: 잔잔한 숨쉬기 + 가끔 콩 하고 튀는 대기 모션 + 주기적 눈 깜빡임
+      moleKey = moleBlink ? 'moleBlink' : 'mole';
+      const idleT = now * 2.5;
+      moleBob = Math.sin(idleT) * 0.9;
+      moleSy *= 1 + Math.sin(idleT) * 0.022;
+      moleSx *= 1 - Math.sin(idleT) * 0.012;
+      const hopT = (now + 0.25) % 4.8;
+      if (hopT < 0.34) {
+        const hk = Math.sin((hopT / 0.34) * Math.PI);
+        moleBob -= hk * 2.0;
+        moleLift = hk;
+        moleSy *= 1 + 0.05 * hk;
+        moleSx *= 1 - 0.035 * hk;
+      }
     }
     // 머리 밟기 직후 통통 튀는 탄성(스쿼시 & 스트레치 + 위로 튀는 반동)
-    let moleSx = 1, moleSy = 1, bounceY = 0;
+    let bounceY = 0;
     if (player.stompBounce > 0) {
       const b = Math.min(1, player.stompBounce / STOMP_BOUNCE_T);
       const ph = (1 - b) * Math.PI * 3;
@@ -6064,10 +6255,10 @@
       bounceY = Math.abs(Math.sin(ph)) * 7 * b;
       moleSx = 1 + 0.16 * wob;
       moleSy = 1 - 0.18 * wob;
-    } else if (digAnimTimer <= 0 && !player.walking) {
-      moleSy *= 1 + Math.sin(now * 2.6) * 0.018;   // 숨쉬는 미세한 세로 신축
+      moleLift = Math.max(moleLift, Math.min(1, bounceY / 7));
     }
     const moleCy = py + stompDrop + moleBob - bounceY;
+    drawCharShadow(px, py + stompDrop + TILE * 0.46, 12, moleLift * 0.85);
     ctx.save();
     ctx.translate(px, moleCy);
     ctx.scale(moleSx, moleSy);
@@ -6086,6 +6277,11 @@
       ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+
+    // 안전모 랜턴 반짝임 — 헬멧 램프가 은은하게 일렁이고 주기적으로 별빛 글린트가 톡 튄다 (파기 프레임 제외)
+    if (moleKey !== 'moleDig' && moleKey !== 'moleDigRaise') {
+      drawMoleLamp(px, moleCy, SPRITE_SIZE, moleFacing, moleRot, molePivot, now, 1);
+    }
 
     // 30초 추격 모드: 두더지 땀방울 + 긴장 이모티콘 💦
     if (chaseActive && running) {

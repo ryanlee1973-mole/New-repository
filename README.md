@@ -213,6 +213,7 @@
 - `sprite-mole-dig-raise.png` · `sprite-mole-dig.png` — 두더지 땅 파기 2프레임(곡괭이 들어올림 → 내려치는 타격, 각 96×96 투명 PNG). 파기 모션 0.26초 동안 재생되며 내려치는 순간 곡괭이 궤적 호·노란 스파크·흙 파편이 함께 터집니다.
 - `bgm-lobby.mp3` · `bgm-phase1.mp3` · `bgm-phase2.mp3` — 게임 전용 배경음악 3트랙(레트로 8비트 칩튠, 가사 없는 instrumental, 44.1kHz 스테레오 96kbps MP3, 앞뒤 무음 제거·짧은 페이드로 루프 이음새 최소화, 파일당 362~420KB)
 - `privacy.html` — 개인정보처리방침 (한국어, AdMob 광고 식별자(AAID) 수집 안내 · 로컬 저장 및 랭킹 닉네임 처리 · 문의처). GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/privacy.html
+- `terms.html` — 이용약관 (한국어, 서비스 내용 · 이용자 의무 · 광고·유료 서비스 · 책임 제한 · 준거법). 첫 실행 동의 팝업의 ‘이용약관’ 링크로 열립니다. GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/terms.html
 - `package.json` · `capacitor.config.json` · `scripts/prepare-web.mjs` — Capacitor 안드로이드 패키징 설정 (앱 ID `com.ryanlee1973.goldenmole`, `webDir: www`, 루트 정적 파일을 `www/`로 복사하는 스크립트). 루트의 웹 게임 파일은 그대로 두어 GitHub Pages가 깨지지 않습니다.
 - `PLAY_STORE_GUIDE.md` — 구글플레이 출시 단계별 가이드 (Capacitor `.aab` 빌드, AdMob 앱 ID/광고 단위 ID 넣는 위치, 개인정보처리방침 URL 연결, 비공개 테스트 12명·14일 절차, 랭킹 서버 연결)
 - `.gitignore` — `node_modules/`, `www/`, `android/`, 서명 키(`*.keystore`, `*.jks`) 등 빌드 산출물 제외

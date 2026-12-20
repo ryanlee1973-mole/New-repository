@@ -1686,6 +1686,178 @@
     .lb-row { padding: 3px 6px; }
     .lh-heart { font-size: 20px; }
   }
+
+  /* ===== 📜 첫 실행 이용약관 동의 · ↩️ 뒤로가기 종료 확인 팝업 (캐주얼 팝업 스타일) ===== */
+  .gm-popup {
+    background: rgba(12, 8, 4, 0.74);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    padding: 34px 18px 22px;
+  }
+  #consentModal { z-index: 210; }
+  #exitConfirmModal { z-index: 230; }
+  .gm-pop {
+    position: relative;
+    width: 100%;
+    max-width: 332px;
+    padding: 40px 0 0;
+    border-radius: 34px;
+    background: linear-gradient(180deg, #fff8e9 0%, #ffefd4 100%);
+    border: 5px solid #e0a63b;
+    box-shadow:
+      0 0 0 3px #7c4a12,
+      inset 0 0 0 4px #fff4dd,
+      0 24px 48px rgba(0, 0, 0, 0.6);
+    animation: gmPopIn .18s ease-out;
+  }
+  @keyframes gmPopIn {
+    from { transform: scale(.88) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .gm-ribbon {
+    position: absolute;
+    left: 50%;
+    top: -26px;
+    transform: translateX(-50%);
+    min-width: 58%;
+    padding: 9px 28px 11px;
+    text-align: center;
+    border-radius: 19px 19px 15px 15px;
+    background: linear-gradient(180deg, #ffe98c 0%, #ffc93c 52%, #eb9a12 100%);
+    border: 3px solid #7c4a12;
+    box-shadow: 0 5px 0 #7c4a12, inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    color: #4a2a08;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-indent: 5px;
+    line-height: 1.15;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+  }
+  .gm-pop-body {
+    padding: 16px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .gm-consent-text {
+    margin: 4px 0 0;
+    color: #6b4527;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.78;
+    letter-spacing: -0.25px;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .gm-consent-text b { color: #a15312; font-weight: 900; }
+  .gm-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    margin: 22px 0 24px;
+  }
+  .gm-link {
+    color: #8a4b12;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    text-decoration: underline;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 5px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gm-link:active { color: #b8611a; background: rgba(224, 166, 59, 0.16); }
+  .gm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 58px;
+    padding: 0 26px 3px;
+    border-radius: 22px;
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #fff;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 0 3px rgba(0, 0, 0, 0.25);
+    transition: transform .06s, box-shadow .06s, filter .06s;
+  }
+  .gm-btn:active { transform: translateY(4px); filter: brightness(1.04); }
+  .gm-btn-green {
+    width: 78%;
+    max-width: 236px;
+    background: linear-gradient(180deg, #a6e957 0%, #63cb1e 52%, #41a60b 100%);
+    border: 3px solid #2b7506;
+    box-shadow: 0 6px 0 #2b7506, inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+  }
+  .gm-btn-green:active { box-shadow: 0 2px 0 #2b7506, inset 0 3px 0 rgba(255, 255, 255, 0.5); }
+  .gm-btn-teal {
+    background: linear-gradient(180deg, #7be7e3 0%, #2dbcc0 52%, #128c94 100%);
+    border: 3px solid #0c646b;
+    box-shadow: 0 6px 0 #0c646b, inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+  }
+  .gm-btn-teal:active { box-shadow: 0 2px 0 #0c646b, inset 0 3px 0 rgba(255, 255, 255, 0.5); }
+  .gm-exit-msg {
+    margin: 22px 0 30px;
+    color: #6b4527;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.55;
+    letter-spacing: -0.3px;
+    text-align: center;
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+  .gm-btn-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+  }
+  .gm-btn-row .gm-btn {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 150px;
+    padding: 0 10px 3px;
+    font-size: 23px;
+  }
+  .gm-x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 3px solid #8a3f0a;
+    background: linear-gradient(180deg, #ffd08a 0%, #ff9f2e 100%);
+    box-shadow: 0 3px 0 #8a3f0a, inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    color: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gm-x:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a3f0a; }
+  @media (max-height: 640px) {
+    .gm-consent-text { font-size: 13.5px; line-height: 1.65; }
+    .gm-links { margin: 14px 0 16px; gap: 4px; }
+    .gm-pop-body { padding-top: 10px; padding-bottom: 18px; }
+    .gm-btn { height: 50px; font-size: 21px; }
+    .gm-btn-row .gm-btn { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -2033,6 +2205,41 @@
   </div>
 </div>
 
+<!-- 📜 첫 실행 이용약관 · 개인정보 안내 동의 팝업 -->
+<div class="modal gm-popup hidden" id="consentModal" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+  <div class="gm-pop">
+    <div class="gm-ribbon" id="consentTitle">공지</div>
+    <div class="gm-pop-body">
+      <p class="gm-consent-text">
+        황금 두더지에 오신 것을 환영합니다!<br>
+        이용자의 권리와 이익을 소중히 여깁니다. <b>이용약관</b> 및 <b>개인정보 안내</b>를 읽고 동의해 주세요.
+        게임 이용에 관한 약관과 개인정보의 수집·이용·보호 방법이 안내되어 있습니다.
+        <b>“동의”</b> 버튼을 누르면 위의 모든 약관을 읽고 이해했으며, 이에 동의한 것으로 간주합니다.
+      </p>
+      <div class="gm-links">
+        <a class="gm-link" id="consentTermsLink" href="terms.html" target="_blank" rel="noopener">이용약관</a>
+        <a class="gm-link" id="consentPrivacyLink" href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a>
+      </div>
+      <button class="gm-btn gm-btn-green" id="consentAgreeBtn" type="button">동의</button>
+    </div>
+  </div>
+</div>
+
+<!-- ↩️ 뒤로가기 종료 / 나가기 확인 팝업 -->
+<div class="modal gm-popup hidden" id="exitConfirmModal" role="dialog" aria-modal="true" aria-labelledby="exitConfirmTitle">
+  <div class="gm-pop">
+    <div class="gm-ribbon" id="exitConfirmTitle">종료</div>
+    <button class="gm-x" id="exitConfirmCloseBtn" type="button" aria-label="닫기">✕</button>
+    <div class="gm-pop-body">
+      <p class="gm-exit-msg" id="exitConfirmMsg">정말로 게임을 종료하시겠습니까?</p>
+      <div class="gm-btn-row">
+        <button class="gm-btn gm-btn-teal" id="exitConfirmOkBtn" type="button">확인</button>
+        <button class="gm-btn gm-btn-green" id="exitConfirmCancelBtn" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -2084,6 +2291,7 @@
   const SOUND_KEY = 'goldenMole.sound.v1';   // 효과음 음소거 상태 저장 키
   const TEST_KEY = 'goldenMole.testmode.v1'; // 개발자 테스트 모드(31판 전체 해금) 저장 키
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
+  const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🧩 신규 타일 =====
   const TILE_HARD = 7;    // 단단한 흙(금 간 돌흙) — 1번 파면 금이 가고 2번째에 구덩이로 뚫린다
   const TILE_ONE_L = 8;   // ← 일방통행 발판 — 왼쪽으로만 들어가고 나갈 수 있다
@@ -2253,6 +2461,15 @@
   const missionCloseBtn = document.getElementById('missionCloseBtn');
   const missionSub = document.getElementById('missionSub');
   const missionBody = document.getElementById('missionBody');
+
+  // 📜 첫 실행 이용약관 동의 · ↩️ 뒤로가기 종료 확인 팝업
+  const consentModal = document.getElementById('consentModal');
+  const consentAgreeBtn = document.getElementById('consentAgreeBtn');
+  const exitConfirmModal = document.getElementById('exitConfirmModal');
+  const exitConfirmMsg = document.getElementById('exitConfirmMsg');
+  const exitConfirmOkBtn = document.getElementById('exitConfirmOkBtn');
+  const exitConfirmCancelBtn = document.getElementById('exitConfirmCancelBtn');
+  const exitConfirmCloseBtn = document.getElementById('exitConfirmCloseBtn');
 
   // ===== 효과음 합성 (Web Audio API · 외부 파일 없음) + 진동 =====
   // ① 땅 파기 ② 황금 획득(콤보 시 피치 상승) ③ 적 함정 빠짐 ④ 보너스 ⑤ 30초 추격 경고 ⑥ 클리어 팡파르 ⑦ 피격/실패
@@ -6257,7 +6474,7 @@
   function update(dt) {
     // 타격감 타이머(흔들림·플래시·링)는 히트스톱 중에도, 스테이지가 끝난 뒤에도 계속 흐른다
     updateFeel(dt);
-    if (!running) return;
+    if (!running || exitHoldGame) return;
 
     if (hitstopT > 0) {
       hitstopT = Math.max(0, hitstopT - dt);   // 짧은 히트스톱 — 게임 로직을 잠깐 멈춰 타격이 '박히는' 느낌을 준다
@@ -7806,6 +8023,116 @@
     pendingStartIdx = null;
   }
 
+  // ===== 📜 첫 실행 이용약관·개인정보 안내 동의 팝업 =====
+  //  · 로컬 저장(goldenMole.consent.v1)에 동의 기록이 없으면 타이틀 진입 시 팝업을 띄운다.
+  //  · '동의'를 누르면 기록을 저장해 이후 방문에는 다시 뜨지 않는다.
+  function hasConsent() {
+    try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch (err) { return false; }
+  }
+  function grantConsent() {
+    try { localStorage.setItem(CONSENT_KEY, '1'); } catch (err) { /* 저장소가 막혀 있으면 이번 방문에서만 유지 */ }
+  }
+  function openConsentModal() {
+    if (!consentModal.classList.contains('hidden')) return;
+    openModal(consentModal);
+    try { consentAgreeBtn.focus(); } catch (err) { /* 무시 */ }
+  }
+  function onConsentAgree() {
+    grantConsent();
+    closeModal(consentModal);
+    SoundFX.unlock();
+    SoundFX.play('bonus');
+    vibrate(15);
+    showToast('이용약관 및 개인정보 안내에 동의했어요. 즐거운 모험 되세요! ⛏️', 2200);
+  }
+
+  // ===== ↩️ 뒤로가기 종료 / 나가기 확인 팝업 (popstate 히스토리 가드) =====
+  //  · 게임 플레이 중 뒤로가기 → "현재 판을 종료하고 로비로 돌아가시겠습니까?" (확인: 로비 / 취소: 이어하기)
+  //  · 타이틀·로비 등에서 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 나가기 / 취소: 유지)
+  let exitMode = null;            // 'game' | 'app'
+  let exitHoldGame = false;       // 게임 중 종료 확인 팝업이 열려 있는 동안 판 진행(시간·방해꾼)을 잠시 멈춘다
+  let historyGuardArmed = false;  // 현재 히스토리 항목이 뒤로가기를 가로채는 가드 항목인지
+  let leavingConfirmed = false;   // 사용자가 '확인'으로 종료를 확정 → 다음 popstate 는 확인 없이 통과
+  let pageLeft = false;           // 페이지를 실제로 벗어났는지 (pagehide)
+
+  function pushHistoryGuard() {
+    try {
+      history.pushState({ goldenMoleGuard: true }, '', location.href);
+      historyGuardArmed = true;
+    } catch (err) { historyGuardArmed = false; }
+  }
+  function openExitConfirm(mode) {
+    exitMode = mode;
+    exitHoldGame = mode === 'game' && running;
+    exitConfirmMsg.textContent = mode === 'game'
+      ? '현재 판을 종료하고\n로비로 돌아가시겠습니까?'
+      : '정말로 게임을 종료하시겠습니까?';
+    openModal(exitConfirmModal);
+    try { exitConfirmCancelBtn.focus(); } catch (err) { /* 무시 */ }
+  }
+  function closeExitConfirm() {
+    closeModal(exitConfirmModal);
+    exitHoldGame = false;
+    exitMode = null;
+  }
+  function confirmExit() {
+    const mode = exitMode;
+    closeExitConfirm();
+    if (mode === 'game') {
+      goLobby();
+      showToast('로비로 돌아왔어요', 1800);
+      return;
+    }
+    // 앱 나가기: 가드 항목에서 페이지 항목으로 돌아온 뒤, 다음 popstate 에서 페이지를 벗어난다
+    leavingConfirmed = true;
+    try { history.back(); } catch (err) { leavingConfirmed = false; }
+  }
+  function onBackPressed() {
+    // 종료 확인 팝업이 떠 있을 때 뒤로가기 = 취소
+    if (!exitConfirmModal.classList.contains('hidden')) { closeExitConfirm(); return; }
+    // 다른 모달이 열려 있으면 뒤로가기로 그 모달부터 닫는다
+    if (!stageModal.classList.contains('hidden')) { closeModal(stageModal); return; }
+    if (!rankModal.classList.contains('hidden')) { closeModal(rankModal); return; }
+    if (!nickModal.classList.contains('hidden')) { closeModal(nickModal); return; }
+    if (!missionModal.classList.contains('hidden')) { closeModal(missionModal); return; }
+    if (!vsModal.classList.contains('hidden')) { vsRivalId = null; closeModal(vsModal); return; }
+    if (!heartModal.classList.contains('hidden')) { pendingStartIdx = null; closeModal(heartModal); return; }
+    if (!loginScreen.classList.contains('hidden')) { closeLoginScreen(); return; }
+    // 게임 화면(플레이 중·결과 화면)이면 '로비로 돌아가기', 그 외(타이틀·로비·동의 팝업)는 '게임 종료'
+    openExitConfirm(!gameScreen.classList.contains('hidden') ? 'game' : 'app');
+  }
+  window.addEventListener('popstate', () => {
+    historyGuardArmed = false;
+    if (leavingConfirmed) {
+      leavingConfirmed = false;
+      // 가드 항목 → 페이지 항목으로 돌아온 상태. 한 번 더 뒤로 가서 페이지를 벗어난다.
+      setTimeout(() => { try { history.back(); } catch (err) { /* 무시 */ } }, 30);
+      // 이전 페이지가 없어 이 페이지에 남아 있으면 가드를 다시 걸지 않고, 한 번 더 누르면 나간다고 안내한다
+      setTimeout(() => {
+        if (pageLeft || document.hidden) return;
+        try { window.close(); } catch (err) { /* 무시 */ }
+        setTimeout(() => { if (!pageLeft && !document.hidden) showToast('뒤로가기를 한 번 더 누르면 종료됩니다', 2400); }, 120);
+      }, 420);
+      return;
+    }
+    // 가드를 다시 걸어 다음 뒤로가기도 이 페이지에서 가로챈다
+    pushHistoryGuard();
+    onBackPressed();
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    pageLeft = false;
+    if (!historyGuardArmed && !leavingConfirmed) pushHistoryGuard();
+  });
+  window.addEventListener('pagehide', () => { pageLeft = true; });
+
+  // 팝업 버튼
+  consentAgreeBtn.addEventListener('click', onConsentAgree);
+  exitConfirmOkBtn.addEventListener('click', confirmExit);
+  exitConfirmCancelBtn.addEventListener('click', closeExitConfirm);
+  exitConfirmCloseBtn.addEventListener('click', closeExitConfirm);
+  exitConfirmModal.addEventListener('click', (e) => { if (e.target === exitConfirmModal) closeExitConfirm(); });
+
   // ----- 스테이지 선택 -----
   const TIERS = [
     { key: '튜토리얼', title: '🎓 튜토리얼', desc: '조작 연습 1판' },
@@ -8054,6 +8381,7 @@
   function startFromTitle() {
     refreshHearts();
     updateHeartUI();
+    if (!hasConsent()) { openConsentModal(); return; }   // 이용약관·개인정보 안내 동의 전에는 시작하지 않는다
     if (CLOUD.isSignedIn() || CLOUD.isGuest()) {
       goLobby();
       return;
@@ -8167,7 +8495,11 @@
     await startGameFromLobby();
   });
   ovLobbyBtn.addEventListener('click', goLobby);
-  stageLabel.addEventListener('click', goLobby);
+  // 게임 중 상단 🏠 버튼으로 나갈 때도 실수 방지 확인 팝업을 거친다 (결과 화면에서는 바로 로비로)
+  stageLabel.addEventListener('click', () => {
+    if (running) { openExitConfirm('game'); return; }
+    goLobby();
+  });
 
   startBtn.addEventListener('click', async () => {
     const mode = startBtn.dataset.next;
@@ -8245,10 +8577,14 @@
     keys[e.code] = true;
     const adOpen = !adModal.classList.contains('hidden');
     const nickOpen = !nickModal.classList.contains('hidden');
-    const anyModalOpen = adOpen || nickOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
+    const consentOpen = !consentModal.classList.contains('hidden');
+    const exitOpen = !exitConfirmModal.classList.contains('hidden');
+    const anyModalOpen = adOpen || nickOpen || consentOpen || exitOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
     if (anyModalOpen) {
       if (e.code === 'Escape') {
         if (adOpen) { /* 광고는 아래 버튼으로만 닫힌다 */ }
+        else if (exitOpen) closeExitConfirm();
+        else if (consentOpen) { /* 동의하기 전에는 닫지 않는다 */ }
         else if (nickOpen) closeModal(nickModal);
         else closeAllModals();
       }
@@ -8432,6 +8768,9 @@
       setTimeout(() => showToast(`☁️ ${loginProviderLabel(cUser && cUser.provider)} 완료 — START를 눌러 이어서 플레이하세요`, 2800), 600);
     }
     if (RankingBackend.enabled) refreshRemoteRanking();   // SUPABASE_CONFIG/RANKING_CONFIG 설정 시에만 실서버 동기화
+    // 📜 첫 실행 이용약관·개인정보 동의 팝업 · ↩️ 뒤로가기 히스토리 가드
+    pushHistoryGuard();
+    if (!hasConsent()) openConsentModal();
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);
   }

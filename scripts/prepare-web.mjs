@@ -14,7 +14,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 const files = readdirSync(root).filter((f) => {
-  if (f === 'index.html' || f === 'privacy.html' || f === 'title-bg.jpg') return true;
+  if (f === 'index.html' || f === 'privacy.html' || f === 'terms.html' || f === 'title-bg.jpg') return true;
   if (/^sprite-.*\.png$/.test(f)) return true;   // sprite-mole.png, sprite-cat-walk.png ...
   if (/^bgm-.*\.mp3$/.test(f)) return true;      // bgm-lobby.mp3, bgm-phase1.mp3, bgm-phase2.mp3
   return false;

@@ -7,7 +7,7 @@ window.addEventListener('unhandledrejection', function(e){ window.__errs.push('r
 (function(){
   var calls = window.__calls = [];
   var uid = '11111111-1111-1111-1111-111111111111';
-  function b64url(o){ return btoa(JSON.stringify(o)).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_'); }
+  function b64url(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_'); }
   var token = b64url({alg:'HS256',typ:'JWT'}) + '.' + b64url({sub: uid, email:'mole@test.com', exp: 4102444800, user_metadata:{nickname:'클라우드닉'}}) + '.sig';
   var cloudProfile = {
     version: 4, hearts: 4, heartUpdatedAt: Date.now() - 60000,

@@ -1591,8 +1591,9 @@ window.addEventListener('unhandledrejection', function (e) { try { window.__diag
     0%, 100% { box-shadow: 0 3px 0 #1a120c, 0 5px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,226,170,.2); }
     50% { box-shadow: 0 3px 0 #1a120c, 0 0 0 4px rgba(255, 212, 59, 0.45), 0 5px 10px rgba(0,0,0,.3); }
   }
-  .login-guest-note { margin: 0; font-size: 10.5px; font-weight: 700; color: #a8957f; line-height: 1.45; text-align: center; word-break: keep-all; }
+  .login-guest-note { margin: 0; font-size: 10.5px; font-weight: 700; color: #a8957f; line-height: 1.45; text-align: center; word-break: keep-all; overflow-wrap: anywhere; max-width: 100%; }
   .login-guest-note.warn { color: #ffd166; }
+  .login-guest-note.ok { color: #8fe09a; }
 
   /* ===== 로비 계정 상태 바 (게스트 / 로그인 · 로그아웃 · 계정 전환) ===== */
   .lobby-account {
@@ -4446,18 +4447,22 @@ window.addEventListener('unhandledrejection', function (e) { try { window.__diag
     if (!CLOUD.configured) {
       loginServerNote.textContent = '⚙️ 서버 연결 준비 중 — 지금은 게스트로 바로 플레이할 수 있어요';
       loginServerNote.classList.add('warn');
+      loginServerNote.classList.remove('ok');
       return;
     }
     const paint = (st) => {
       if (st.state === 'online') {
-        loginServerNote.textContent = '🟢 실서버 연결됨 · 로그인하면 클라우드에 기록이 저장되고 실시간 랭킹에 참여해요';
+        loginServerNote.textContent = '🟢 실서버 연결됨 · 로그인하면 클라우드로 기록이 저장돼요';
         loginServerNote.classList.remove('warn');
+        loginServerNote.classList.add('ok');
       } else if (st.state === 'offline') {
-        loginServerNote.textContent = '⚠️ 서버에 연결하지 못했어요 — 지금은 게스트로 바로 플레이할 수 있어요';
+        loginServerNote.textContent = '⚠️ 서버에 연결하지 못했어요 — 게스트로 바로 플레이할 수 있어요';
         loginServerNote.classList.add('warn');
+        loginServerNote.classList.remove('ok');
       } else {
         loginServerNote.textContent = '🔗 서버 연결 확인 중…';
         loginServerNote.classList.remove('warn');
+        loginServerNote.classList.remove('ok');
       }
     };
     const st = CLOUD.serverStatus();

@@ -5,19 +5,28 @@
 <script>
 var f = document.getElementById('f');
 window.__liveErrors = [];
-window.__hook = function () {
+window.__liveWarns = [];
+function hook(w) {
   try {
-    var w = f.contentWindow;
+    if (!w || !w.document || w.__gmHooked) return;
+    w.__gmHooked = true;
     window.__w = w;
-    w.addEventListener('error', function (e) { window.__liveErrors.push('error: ' + (e.message || e.error)); });
+    w.addEventListener('error', function (e) {
+      window.__liveErrors.push('error: ' + (e.message || e.error) + ' @' + (e.filename || '') + ':' + (e.lineno || 0));
+    });
     w.addEventListener('unhandledrejection', function (e) { window.__liveErrors.push('rejection: ' + e.reason); });
     var ce = w.console.error;
     w.console.error = function () { window.__liveErrors.push('console.error: ' + Array.prototype.slice.call(arguments).map(String).join(' ')); return ce.apply(w.console, arguments); };
     var cw = w.console.warn;
-    window.__liveWarns = [];
     w.console.warn = function () { window.__liveWarns.push(Array.prototype.slice.call(arguments).map(String).join(' ')); return cw.apply(w.console, arguments); };
   } catch (e) { window.__liveErrors.push('hook-fail: ' + e); }
-};
-f.addEventListener('load', window.__hook);
-f.src = 'index.html?fresh=' + Date.now();
+}
+function hookExisting() {
+  try { hook(f.contentWindow); } catch (e) {}
+}
+f.addEventListener('load', function () { hookExisting(); });
+document.addEventListener('DOMContentLoaded', hookExisting);
+var poll = setInterval(hookExisting, 5);
+hookExisting();
+f.src = (location.search.indexOf('debug=1')>=0 ? 'gmk-login-debug.html' : 'index.html') + '?fresh=' + Date.now();
 </script></body></html>

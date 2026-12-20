@@ -1547,23 +1547,33 @@
   .login-or { display: flex; align-items: center; gap: 8px; color: #8f7d6b; font-size: 10.5px; font-weight: 700; }
   .login-or::before, .login-or::after { content: ""; flex: 1; height: 1px; background: #4a372a; }
   .login-or.hidden { display: none; }
-  .login-google.hidden { display: none; }
+  .login-google.hidden, .login-kakao.hidden { display: none; }
   .login-google-note {
     margin: 0 2px; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.45;
     color: #b9a58c; word-break: keep-all;
   }
   .login-google-note.hidden { display: none; }
-  .login-google {
+  .login-google, .login-kakao {
     display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
     padding: 11px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
-    font-size: 13.5px; font-weight: 900; color: #2b211a; letter-spacing: -0.1px;
-    background: linear-gradient(180deg, #fffaf0 0%, #f1e4cc 100%);
-    border: 1.5px solid #d9c7a8; box-shadow: 0 3px 0 #a8906d, 0 5px 10px rgba(0,0,0,.28), inset 0 1px 0 #fff;
+    font-size: 13.5px; font-weight: 900; letter-spacing: -0.1px;
     -webkit-tap-highlight-color: transparent;
   }
-  .login-google svg { width: 17px; height: 17px; flex: none; display: block; }
+  .login-google {
+    color: #2b211a;
+    background: linear-gradient(180deg, #fffaf0 0%, #f1e4cc 100%);
+    border: 1.5px solid #d9c7a8; box-shadow: 0 3px 0 #a8906d, 0 5px 10px rgba(0,0,0,.28), inset 0 1px 0 #fff;
+  }
+  .login-kakao {
+    color: #191919;
+    background: #FEE500;
+    border: 1.5px solid #e6cf00; box-shadow: 0 3px 0 #a89500, 0 5px 10px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .login-google svg, .login-kakao svg { width: 17px; height: 17px; flex: none; display: block; }
+  .login-kakao svg { width: 18px; height: 18px; }
   .login-google:active { transform: translateY(2px); box-shadow: 0 1px 0 #a8906d, 0 3px 6px rgba(0,0,0,.25); }
-  .login-google:disabled { opacity: .55; }
+  .login-kakao:active { transform: translateY(2px); box-shadow: 0 1px 0 #a89500, 0 3px 6px rgba(0,0,0,.25); }
+  .login-google:disabled, .login-kakao:disabled { opacity: .55; }
   .login-guest-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
   .login-guest {
     width: 100%; padding: 12px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
@@ -1683,6 +1693,10 @@
       <button class="login-google" id="loginGoogleBtn" type="button">
         <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.5l6.2 5.2C37 38.9 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         <span>Google로 계속하기</span>
+      </button>
+      <button class="login-kakao" id="loginKakaoBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#191919" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.79 1.86 5.24 4.65 6.63-.2.72-.72 2.6-.83 3.01-.13.5.19.49.39.36.16-.1 2.52-1.71 3.54-2.41.73.11 1.48.16 2.25.16 5.52 0 10-3.54 10-7.9S17.52 3 12 3z"/></svg>
+        <span>카카오로 계속하기</span>
       </button>
       <p class="login-google-note hidden" id="loginGoogleNote">Google 로그인 준비 중 (이메일/게스트 이용)</p>
     </div>
@@ -1981,7 +1995,7 @@
   /* ===== 🔐 Supabase 설정 — 발급받은 값 두 개만 여기에 넣으면 즉시 실서버 모드로 전환됩니다 =====
      · 비어 있으면 네트워크 요청을 전혀 하지 않고 '게스트 모드'로 안전하게 동작합니다.
      · SQL 스키마는 저장소 루트의 supabase-schema.sql 을 Supabase SQL Editor에 한 번 붙여넣어 실행하세요.
-     · Google 로그인을 쓰려면 Supabase Dashboard → Authentication → Providers → Google 을 켜고,
+     · Google·카카오 로그인을 쓰려면 Supabase Dashboard → Authentication → Providers 에서 해당 provider 를 켜고,
        Authentication → URL Configuration → Redirect URLs 에 이 페이지 주소(https://ryanlee1973-mole.github.io/New-repository/)를 추가하세요. */
   window.SUPABASE_CONFIG = {
     url: 'https://ppgvlidxngqrztzgjyut.supabase.co',
@@ -2106,6 +2120,7 @@
   const loginMsg = document.getElementById('loginMsg');
   const loginSubmitBtn = document.getElementById('loginSubmitBtn');
   const loginGoogleBtn = document.getElementById('loginGoogleBtn');
+  const loginKakaoBtn = document.getElementById('loginKakaoBtn');
   const loginOrDivider = document.getElementById('loginOrDivider');
   const loginGoogleNote = document.getElementById('loginGoogleNote');
   const loginGuestBtn = document.getElementById('loginGuestBtn');
@@ -3417,7 +3432,7 @@
   //  외부 CDN(supabase-js) 없이 GoTrue(Auth) + PostgREST 를 표준 fetch 로 호출한다.
   //  → CDN 차단·오프라인·키 미설정 상태에서도 게스트 모드가 전혀 깨지지 않는다.
   //  · Auth: /auth/v1/signup · /auth/v1/token?grant_type=password · /auth/v1/token?grant_type=refresh_token
-  //          /auth/v1/authorize?provider=google (OAuth 리다이렉트) · /auth/v1/logout · /auth/v1/user
+  //          /auth/v1/authorize?provider=google|kakao (OAuth 리다이렉트) · /auth/v1/logout · /auth/v1/user
   //  · DB:   /rest/v1/player_progress (내 진행도) · /rest/v1/scores (주간·스테이지 랭킹) · /rest/v1/profiles
   const CLOUD = (() => {
     const cfg = window.SUPABASE_CONFIG || {};
@@ -3429,39 +3444,40 @@
     let session = null;
     let saveTimer = 0;
     let saving = Promise.resolve();
-    // google: true(활성) | false(비활성) | null(미확인·오프라인)
-    let serverStatus = { state: configured ? 'checking' : 'unconfigured', checkedAt: 0, error: '', google: null };
+    // google / kakao: true(활성) | false(비활성) | null(미확인·오프라인)
+    let serverStatus = { state: configured ? 'checking' : 'unconfigured', checkedAt: 0, error: '', google: null, kakao: null };
     let serverCheckPromise = null;
     function getServerStatus() { return serverStatus; }
     function checkServer() {
       if (!configured) {
-        serverStatus = { state: 'unconfigured', checkedAt: Date.now(), error: '', google: null };
+        serverStatus = { state: 'unconfigured', checkedAt: Date.now(), error: '', google: null, kakao: null };
         return Promise.resolve(serverStatus);
       }
       if (serverCheckPromise) return serverCheckPromise;
       // /auth/v1/settings 는 로그인 없이 apikey 헤더만으로 200 을 주는 가벼운 상태 확인용 엔드포인트
-      // external.google 값으로 Google OAuth provider 활성화 여부를 함께 판별한다.
+      // external.google · external.kakao 값으로 소셜 OAuth provider 활성화 여부를 함께 판별한다.
       serverCheckPromise = fetch(baseUrl + '/auth/v1/settings', { headers: { apikey: anonKey, Accept: 'application/json' } })
         .then(res => {
           if (!res.ok) {
-            serverStatus = { state: 'offline', checkedAt: Date.now(), error: 'HTTP ' + res.status, google: null };
+            serverStatus = { state: 'offline', checkedAt: Date.now(), error: 'HTTP ' + res.status, google: null, kakao: null };
             return serverStatus;
           }
           return res.json().then(data => {
             const ext = (data && data.external && typeof data.external === 'object') ? data.external : null;
             serverStatus = {
               state: 'online', checkedAt: Date.now(), error: '',
-              google: ext ? ext.google === true : null
+              google: ext ? ext.google === true : null,
+              kakao: ext ? ext.kakao === true : null
             };
             return serverStatus;
           }).catch(() => {
-            // 200 이지만 본문 해석 실패 → 서버는 온라인, Google 활성화 여부는 미확인
-            serverStatus = { state: 'online', checkedAt: Date.now(), error: '', google: null };
+            // 200 이지만 본문 해석 실패 → 서버는 온라인, 소셜 활성화 여부는 미확인
+            serverStatus = { state: 'online', checkedAt: Date.now(), error: '', google: null, kakao: null };
             return serverStatus;
           });
         })
         .catch(err => {
-          serverStatus = { state: 'offline', checkedAt: Date.now(), error: String((err && err.message) || err), google: null };
+          serverStatus = { state: 'offline', checkedAt: Date.now(), error: String((err && err.message) || err), google: null, kakao: null };
           return serverStatus;
         })
         .then(st => { serverCheckPromise = null; return st; });
@@ -3492,11 +3508,18 @@
         return JSON.parse(decodeURIComponent(escape(atob(padded))));
       } catch (err) { return null; }
     }
+    function providerOf(u) {
+      const appMeta = (u && u.app_metadata && typeof u.app_metadata === 'object') ? u.app_metadata : {};
+      let pv = String((u && (u.provider || appMeta.provider)) || '').toLowerCase();
+      if (!pv && Array.isArray(appMeta.providers) && appMeta.providers.length) pv = String(appMeta.providers[0] || '').toLowerCase();
+      return pv;
+    }
     function normalizeUser(u) {
       if (!u || !u.id) return null;
       return {
         id: u.id,
         email: u.email || '',
+        provider: providerOf(u),
         user_metadata: (u.user_metadata && typeof u.user_metadata === 'object') ? u.user_metadata : {}
       };
     }
@@ -3505,7 +3528,7 @@
       if (session.user && session.user.id) return normalizeUser(session.user);
       const p = jwtPayload(session.access_token);
       if (p && p.sub) {
-        session.user = normalizeUser({ id: p.sub, email: p.email || '', user_metadata: p.user_metadata || {} });
+        session.user = normalizeUser({ id: p.sub, email: p.email || '', app_metadata: p.app_metadata || {}, user_metadata: p.user_metadata || {} });
         return session.user;
       }
       return null;
@@ -4449,22 +4472,31 @@
     loginMsg.className = 'login-msg' + (text ? ' ' + kind : '');
   }
   function googleOAuthReady() { return CLOUD.serverStatus().google === true; }
-  // /auth/v1/settings 의 external.google 에 따라 Google 버튼·'또는' 구분선·준비 중 안내를 전환한다.
-  function updateGoogleLoginUI() {
+  function kakaoOAuthReady() { return CLOUD.serverStatus().kakao === true; }
+  // /auth/v1/settings 의 external.google · external.kakao 에 따라 소셜 버튼·'또는' 구분선·준비 중 안내를 전환한다.
+  function updateOAuthLoginUI() {
     const st = CLOUD.serverStatus();
-    const enabled = st.google === true;
-    const unavailable = st.state === 'online' && st.google === false;
-    loginGoogleBtn.classList.toggle('hidden', !enabled);
-    loginOrDivider.classList.toggle('hidden', !enabled);
-    loginGoogleNote.classList.toggle('hidden', !unavailable);
-    loginGoogleBtn.disabled = loginBusy || !enabled;
+    const googleEnabled = st.google === true;
+    const kakaoEnabled = st.kakao === true;
+    const googleUnavailable = st.state === 'online' && st.google === false;
+    loginGoogleBtn.classList.toggle('hidden', !googleEnabled);
+    loginKakaoBtn.classList.toggle('hidden', !kakaoEnabled);
+    loginOrDivider.classList.toggle('hidden', !(googleEnabled || kakaoEnabled));
+    loginGoogleNote.classList.toggle('hidden', !googleUnavailable);
+    if (googleUnavailable) {
+      loginGoogleNote.textContent = kakaoEnabled
+        ? 'Google 로그인 준비 중 (카카오/이메일/게스트 이용)'
+        : 'Google 로그인 준비 중 (이메일/게스트 이용)';
+    }
+    loginGoogleBtn.disabled = loginBusy || !googleEnabled;
+    loginKakaoBtn.disabled = loginBusy || !kakaoEnabled;
   }
   function updateLoginNotice() {
     if (!CLOUD.configured) {
       loginServerNote.textContent = '⚙️ 서버 연결 준비 중 — 지금은 게스트로 바로 플레이할 수 있어요';
       loginServerNote.classList.add('warn');
       loginServerNote.classList.remove('ok');
-      updateGoogleLoginUI();
+      updateOAuthLoginUI();
       return;
     }
     const paint = (st) => {
@@ -4481,7 +4513,7 @@
         loginServerNote.classList.remove('warn');
         loginServerNote.classList.remove('ok');
       }
-      updateGoogleLoginUI();
+      updateOAuthLoginUI();
     };
     const st = CLOUD.serverStatus();
     paint(st);
@@ -4502,6 +4534,7 @@
     loginPwInput.autocomplete = isLogin ? 'current-password' : 'new-password';
     loginSubmitBtn.disabled = loginBusy;
     loginGoogleBtn.disabled = loginBusy || !googleOAuthReady();
+    loginKakaoBtn.disabled = loginBusy || !kakaoOAuthReady();
     loginTabLogin.disabled = loginBusy;
     loginTabSignup.disabled = loginBusy;
   }
@@ -4559,12 +4592,23 @@
     loginGuestBtn.classList.add('pulse');
     return false;
   }
+  function loginProviderLabel(provider) {
+    const p = String(provider || '').toLowerCase();
+    if (p === 'kakao') return '카카오 로그인';
+    if (p === 'google') return 'Google 로그인';
+    if (p === 'email') return '이메일 로그인';
+    if (p) return p + ' 로그인';
+    return '소셜 로그인';
+  }
   function deriveLoginNickname(user, row, override) {
     const meta = (user && user.user_metadata) || {};
     const rowNick = row && row.nickname && row.nickname !== '나' ? row.nickname : '';
-    const metaNick = meta.nickname || meta.display_name || meta.full_name || meta.name || '';
+    const metaNick = meta.nickname || meta.preferred_username || meta.user_name || meta.display_name || meta.full_name || meta.name || '';
     let nick = override || rowNick || metaNick || '';
-    if (!nick && (profile.nickname || '나') === '나' && user && user.email) nick = String(user.email).split('@')[0];
+    if (!nick && (profile.nickname || '나') === '나') {
+      if (user && user.email) nick = String(user.email).split('@')[0];
+      else if (user && user.provider === 'kakao') nick = '카카오 사용자';
+    }
     return nick ? cleanNick(nick) : '';
   }
   async function completeCloudLogin(user, opts = {}) {
@@ -4635,7 +4679,8 @@
       lobbyAccountBar.classList.add('signed');
       lobbyAccountIco.textContent = '👤';
       lobbyAccountName.textContent = (profile.nickname || '나') + '님';
-      lobbyAccountSub.textContent = u.email || '클라우드 동기화 중';
+      // 카카오는 비즈 앱 전환 전까지 이메일을 주지 않을 수 있으므로 provider 기반 표시로 보강
+      lobbyAccountSub.textContent = u.email || (u.provider ? loginProviderLabel(u.provider) : '클라우드 동기화 중');
       lobbyAccountSub.classList.remove('hidden');
       lobbyAccountBtn.textContent = '계정 전환';
       lobbyAccountBtn.dataset.act = 'switch';
@@ -4692,13 +4737,26 @@
     if (!requireServerConfigured()) return;
     if (!googleOAuthReady()) {
       // external.google === false(또는 확인 전)이면 OAuth 페이지로 보내지 않는다 — 흰 에러 화면 방지
-      updateGoogleLoginUI();
+      updateOAuthLoginUI();
       setLoginMessage('Google 로그인 준비 중이에요. 이메일 로그인 또는 게스트로 이용해 주세요.', 'warn');
       return;
     }
     setLoginMessage('Google 로그인 페이지로 이동합니다…', 'info');
     try { CLOUD.signInWithOAuth('google'); }
     catch (err) { setLoginMessage('Google 로그인을 시작하지 못했어요: ' + ((err && err.message) || err), 'error'); }
+  }
+  function onKakaoLogin() {
+    if (loginBusy) return;
+    if (!requireServerConfigured()) return;
+    if (!kakaoOAuthReady()) {
+      // external.kakao === false(또는 확인 전)이면 OAuth 페이지로 보내지 않는다 — 흰 에러 화면 방지
+      updateOAuthLoginUI();
+      setLoginMessage('카카오 로그인 준비 중이에요. 이메일 로그인 또는 게스트로 이용해 주세요.', 'warn');
+      return;
+    }
+    setLoginMessage('카카오 로그인 페이지로 이동합니다…', 'info');
+    try { CLOUD.signInWithOAuth('kakao'); }
+    catch (err) { setLoginMessage('카카오 로그인을 시작하지 못했어요: ' + ((err && err.message) || err), 'error'); }
   }
   function startAsGuest() {
     CLOUD.markGuest(true);
@@ -7852,6 +7910,7 @@
   loginTabSignup.addEventListener('click', () => setLoginMode('signup'));
   loginForm.addEventListener('submit', onLoginSubmit);
   loginGoogleBtn.addEventListener('click', onGoogleLogin);
+  loginKakaoBtn.addEventListener('click', onKakaoLogin);
   loginGuestBtn.addEventListener('click', startAsGuest);
   [loginEmailInput, loginPwInput, loginNickInput].forEach(inp => {
     inp.addEventListener('input', () => { if (loginMsg.textContent) setLoginMessage(''); });
@@ -8156,9 +8215,10 @@
     }
     updateAccountUI();
     if (cloudInit && cloudInit.error) {
-      setTimeout(() => showToast('Google 로그인에 실패했어요: ' + cloudInit.error, 2800), 600);
+      setTimeout(() => showToast('소셜 로그인에 실패했어요: ' + cloudInit.error, 2800), 600);
     } else if (cloudInit && cloudInit.justSignedIn) {
-      setTimeout(() => showToast('☁️ Google 로그인 완료 — START를 눌러 이어서 플레이하세요', 2800), 600);
+      const cUser = CLOUD.currentUser();
+      setTimeout(() => showToast(`☁️ ${loginProviderLabel(cUser && cUser.provider)} 완료 — START를 눌러 이어서 플레이하세요`, 2800), 600);
     }
     if (RankingBackend.enabled) refreshRemoteRanking();   // SUPABASE_CONFIG/RANKING_CONFIG 설정 시에만 실서버 동기화
     setInterval(tickHearts, 1000);

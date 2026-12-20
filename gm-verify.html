@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <script>
-window.__diag = { errors: [], warns: [] };
+window.__diag = { errors: [], warns: [], blocked: [] };
 window.addEventListener('error', function (e) { try { window.__diag.errors.push('error: ' + (e.message || (e.error && e.error.message) || (e.target && (e.target.src || e.target.href)) || '')); } catch (x) {} }, true);
 window.addEventListener('unhandledrejection', function (e) { try { window.__diag.errors.push('rejection: ' + String((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); } catch (x) {} });
 (function () {
@@ -925,9 +925,9 @@ window.addEventListener('unhandledrejection', function (e) { try { window.__diag
     min-width: 0;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 4px;
-    padding: 2px 3px 2px 6px;
+    padding: 2px 3px 2px 8px;
     border-radius: 999px;
     background: #fff5f8;
     border: 1.5px solid #ffd0dd;

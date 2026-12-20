@@ -4944,22 +4944,26 @@
     const saved = await CLOUD.saveProgressNow(profile);
     if (uid) CLOUD.updateProfileNickname(uid, profile.nickname);
     refreshHearts(); ensureWeekly(); ensureFriendship(); ensureDaily(); ensureAchievements();
-    loginScreen.classList.add('hidden');
-    const visitMsg = goLobby({ silentVisit: true });   // 오늘 첫 로비 입장 보너스는 로그인 안내 뒤에 따로 띄운다
-    updateAccountUI();
-    pushRankingScore();
-    if (RankingBackend.enabled) refreshRemoteRanking();
-    const hadCloud = !!(row && row.data);
-    if (welcome) {
-      showToast(LOGIN_WELCOME_TEXT, 3400);
-      SoundFX.unlock(); SoundFX.play('bonus'); vibrate([20, 30, 20]);
-      if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 3500);
-    } else {
-      showToast(saved
-        ? (hadCloud ? `☁️ ${profile.nickname}님, 클라우드 기록을 불러왔어요` : `☁️ ${profile.nickname}님, 환영해요! 기록이 클라우드에 저장됩니다`)
-        : `✅ 로그인 완료 — ${profile.nickname}`, 2600);
-      if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 2700);
-    }
+    const enterAfterLogin = () => {
+      loginScreen.classList.add('hidden');
+      const visitMsg = goLobby({ silentVisit: true });   // 오늘 첫 로비 입장 보너스는 로그인 안내 뒤에 따로 띄운다
+      updateAccountUI();
+      pushRankingScore();
+      if (RankingBackend.enabled) refreshRemoteRanking();
+      const hadCloud = !!(row && row.data);
+      if (welcome) {
+        queueToast(LOGIN_WELCOME_TEXT, 3400);
+        SoundFX.unlock(); SoundFX.play('bonus'); vibrate([20, 30, 20]);
+        if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 3500);
+      } else {
+        queueToast(saved
+          ? (hadCloud ? `☁️ ${profile.nickname}님, 클라우드 기록을 불러왔어요` : `☁️ ${profile.nickname}님, 환영해요! 기록이 클라우드에 저장됩니다`)
+          : `✅ 로그인 완료 — ${profile.nickname}`, 2600);
+        if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 2700);
+      }
+    };
+    // 로그인 완료 직후: 미동의면 동의 팝업을 먼저 띄우고, '동의' 후 로비로 들어간다
+    enterLobbyWithConsent(enterAfterLogin);
   }
   async function logoutCloud(openLoginAfter) {
     if (!CLOUD.isSignedIn()) {
@@ -5085,11 +5089,15 @@
   }
   function startAsGuest() {
     CLOUD.markGuest(true);
-    loginScreen.classList.add('hidden');
-    goLobby();
-    showToast(CLOUD.configured
+    const guestMsg = CLOUD.configured
       ? '🎮 게스트로 시작합니다 — 로비에서 로그인하면 기록이 클라우드에 저장돼요'
-      : '🎮 게스트로 시작합니다', 2200);
+      : '🎮 게스트로 시작합니다';
+    // 게스트 입장 완료 직후: 미동의면 동의 팝업을 먼저 띄우고, '동의' 후 로비로 들어간다
+    enterLobbyWithConsent(() => {
+      loginScreen.classList.add('hidden');
+      goLobby();
+      queueToast(guestMsg, 2200);
+    });
   }
 
   // ===== 화면 전환: 타이틀 ↔ 로비 ↔ 게임 =====
@@ -8024,15 +8032,19 @@
   }
 
   // ===== 📜 첫 실행 이용약관·개인정보 안내 동의 팝업 =====
-  //  · 로컬 저장(goldenMole.consent.v1)에 동의 기록이 없으면 타이틀 진입 시 팝업을 띄운다.
-  //  · '동의'를 누르면 기록을 저장해 이후 방문에는 다시 뜨지 않는다.
+  //  · 타이틀 화면에서는 띄우지 않는다. START → 로그인 화면을 거쳐 회원가입·로그인·게스트 입장이 끝난 직후,
+  //    또는 세션·게스트 기록으로 로비에 바로 들어가려 할 때 / OAuth 리다이렉트 복귀 직후,
+  //    아직 로컬 저장(goldenMole.consent.v1)에 동의 기록이 없으면 팝업을 띄운다.
+  //  · '동의'를 누르면 기록을 저장하고, 이어서 하려던 로비 입장(콜백)을 진행한다.
+  let consentProceed = null;   // '동의' 후 이어서 실행할 동작 (로비 입장)
   function hasConsent() {
     try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch (err) { return false; }
   }
   function grantConsent() {
     try { localStorage.setItem(CONSENT_KEY, '1'); } catch (err) { /* 저장소가 막혀 있으면 이번 방문에서만 유지 */ }
   }
-  function openConsentModal() {
+  function openConsentModal(proceed) {
+    if (typeof proceed === 'function') consentProceed = proceed;
     if (!consentModal.classList.contains('hidden')) return;
     openModal(consentModal);
     try { consentAgreeBtn.focus(); } catch (err) { /* 무시 */ }
@@ -8043,7 +8055,21 @@
     SoundFX.unlock();
     SoundFX.play('bonus');
     vibrate(15);
-    showToast('이용약관 및 개인정보 안내에 동의했어요. 즐거운 모험 되세요! ⛏️', 2200);
+    queueToast('이용약관 및 개인정보 안내에 동의했어요. 즐거운 모험 되세요! ⛏️', 2200);
+    const next = consentProceed;
+    consentProceed = null;
+    if (next) { try { next(); } catch (err) { console.warn('[Consent] 동의 후 로비 입장 처리 실패:', err); } }
+  }
+  // 동의 팝업을 거쳐 로비로 들어간다 — 이미 동의했으면 enterLobby()를 바로 실행,
+  // 아니면 타이틀을 뒤에 둔 채 동의 팝업을 먼저 띄우고 '동의' 후 enterLobby()를 실행한다.
+  function enterLobbyWithConsent(enterLobby) {
+    if (hasConsent()) { enterLobby(); return; }
+    loginScreen.classList.add('hidden');
+    lobbyScreen.classList.add('hidden');
+    gameScreen.classList.add('hidden');
+    titleScreen.classList.remove('hidden');
+    updateHeartUI();
+    openConsentModal(enterLobby);
   }
 
   // ===== ↩️ 뒤로가기 종료 / 나가기 확인 팝업 (popstate 히스토리 가드) =====
@@ -8097,8 +8123,11 @@
     if (!missionModal.classList.contains('hidden')) { closeModal(missionModal); return; }
     if (!vsModal.classList.contains('hidden')) { vsRivalId = null; closeModal(vsModal); return; }
     if (!heartModal.classList.contains('hidden')) { pendingStartIdx = null; closeModal(heartModal); return; }
-    if (!loginScreen.classList.contains('hidden')) { closeLoginScreen(); return; }
-    // 게임 화면(플레이 중·결과 화면)이면 '로비로 돌아가기', 그 외(타이틀·로비·동의 팝업)는 '게임 종료'
+    // 동의 팝업 위에서 뒤로가기 → '게임 종료' 확인 팝업
+    if (!consentModal.classList.contains('hidden')) { openExitConfirm('app'); return; }
+    // 로그인 화면에서 뒤로가기 → 타이틀로 돌아가지 않고 '게임 종료' 확인 팝업 (상단 ← 버튼만 타이틀/로비 복귀)
+    if (!loginScreen.classList.contains('hidden')) { openExitConfirm('app'); return; }
+    // 게임 화면(플레이 중·결과 화면)이면 '로비로 돌아가기', 그 외(타이틀·로비)는 '게임 종료'
     openExitConfirm(!gameScreen.classList.contains('hidden') ? 'game' : 'app');
   }
   window.addEventListener('popstate', () => {
@@ -8381,9 +8410,9 @@
   function startFromTitle() {
     refreshHearts();
     updateHeartUI();
-    if (!hasConsent()) { openConsentModal(); return; }   // 이용약관·개인정보 안내 동의 전에는 시작하지 않는다
     if (CLOUD.isSignedIn() || CLOUD.isGuest()) {
-      goLobby();
+      // 세션·게스트 기록이 있어 로그인 화면을 건너뛰고 로비로 들어가는 경우에도, 미동의면 동의 팝업을 먼저 거친다
+      enterLobbyWithConsent(() => goLobby());
       return;
     }
     openLoginScreen('title');
@@ -8761,6 +8790,22 @@
     updateAccountUI();
     if (cloudInit && cloudInit.error) {
       setTimeout(() => showToast('소셜 로그인에 실패했어요: ' + cloudInit.error, 2800), 600);
+    } else if (cloudInit && cloudInit.justSignedIn && !hasConsent()) {
+      // OAuth 리다이렉트 복귀 직후: 세션은 복원됐지만 아직 약관 동의 전이면 동의 팝업 → '동의' 후 로비로
+      const cUser = CLOUD.currentUser();
+      const providerName = loginProviderLabel(cUser && cUser.provider);
+      openConsentModal(() => {
+        const visitMsg = goLobby({ silentVisit: true });
+        updateAccountUI();
+        if (welcomeGranted) {
+          queueToast(LOGIN_WELCOME_TEXT, 3400);
+          SoundFX.unlock(); SoundFX.play('bonus'); vibrate([20, 30, 20]);
+          if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 3500);
+        } else {
+          queueToast(`☁️ ${providerName} 완료 — 환영해요, ${profile.nickname}님!`, 2800);
+          if (visitMsg) setTimeout(() => queueToast(visitMsg, 3000), 2900);
+        }
+      });
     } else if (welcomeGranted) {
       setTimeout(() => { showToast(LOGIN_WELCOME_TEXT, 3400); SoundFX.play('bonus'); vibrate([20, 30, 20]); }, 600);
     } else if (cloudInit && cloudInit.justSignedIn) {
@@ -8768,9 +8813,8 @@
       setTimeout(() => showToast(`☁️ ${loginProviderLabel(cUser && cUser.provider)} 완료 — START를 눌러 이어서 플레이하세요`, 2800), 600);
     }
     if (RankingBackend.enabled) refreshRemoteRanking();   // SUPABASE_CONFIG/RANKING_CONFIG 설정 시에만 실서버 동기화
-    // 📜 첫 실행 이용약관·개인정보 동의 팝업 · ↩️ 뒤로가기 히스토리 가드
+    // ↩️ 뒤로가기 히스토리 가드 (약관 동의 팝업은 타이틀에서 띄우지 않는다 — 로그인/게스트 입장 직후에 띄운다)
     pushHistoryGuard();
-    if (!hasConsent()) openConsentModal();
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);
   }

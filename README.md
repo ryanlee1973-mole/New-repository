@@ -211,6 +211,7 @@
 - `sprite-mole-walk.png` · `sprite-cat-walk.png` · `sprite-badger-walk.png` · `sprite-fox-walk.png` — 걷기 내디딤 프레임(96×96 투명 PNG). 각 원본과 2프레임으로 교대(약 155ms · 추격 중 115ms)하며 바운스·스쿼시 & 스트레치·좌우 기울기·발밑 흙먼지가 붙습니다.
 - `sprite-mole-blink.png` · `sprite-cat-blink.png` · `sprite-badger-blink.png` · `sprite-fox-blink.png` — 눈을 감은 표정의 깜빡임 프레임(96×96 투명 PNG, 원본 스프라이트에서 눈 부분만 편집). 캐릭터가 주기적으로 이 프레임으로 잠깐 바뀝니다.
 - `sprite-mole-dig-raise.png` · `sprite-mole-dig.png` — 두더지 땅 파기 2프레임(곡괭이 들어올림 → 내려치는 타격, 각 96×96 투명 PNG). 파기 모션 0.26초 동안 재생되며 내려치는 순간 곡괭이 궤적 호·노란 스파크·흙 파편이 함께 터집니다.
+- `mole-mood-cheer.png` · `mole-mood-cry.png` · `mole-mood-dizzy.png` · `mole-mood-idle.png` · `mole-mood-dig.png` — 표정 두더지 5종(각 128×128 정사각 투명 PNG, 도트 시트에서 외곽 흰 배경만 제거). 클리어 오버레이·우정 선물 팝업에 `cheer`(만세+반짝임, 톡 튀는 바운스), 시간 초과 실패·하트 부족 모달에 `cry`(우는 모습), 방해꾼에게 잡혔을 때 오버레이에 `dizzy`(기절), 로그인 화면 엠블럼에 `idle`(정면), 종료 확인 팝업에 `dig`(흙 구멍에서 나오는 모습)가 쓰입니다. 인게임 4종 캐릭터 스프라이트는 그대로 유지됩니다.
 - `bgm-lobby.mp3` · `bgm-phase1.mp3` · `bgm-phase2.mp3` — 게임 전용 배경음악 3트랙(레트로 8비트 칩튠, 가사 없는 instrumental, 44.1kHz 스테레오 96kbps MP3, 앞뒤 무음 제거·짧은 페이드로 루프 이음새 최소화, 파일당 362~420KB)
 - `privacy.html` — 개인정보처리방침 (한국어, AdMob 광고 식별자(AAID) 수집 안내 · 로컬 저장 및 랭킹 닉네임 처리 · 문의처). GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/privacy.html
 - `terms.html` — 이용약관 (한국어, 서비스 내용 · 이용자 의무 · 광고·유료 서비스 · 책임 제한 · 준거법). 첫 실행 동의 팝업의 ‘이용약관’ 링크로 열립니다. GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/terms.html

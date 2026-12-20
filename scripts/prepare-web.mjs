@@ -16,6 +16,7 @@ mkdirSync(out, { recursive: true });
 const files = readdirSync(root).filter((f) => {
   if (f === 'index.html' || f === 'privacy.html' || f === 'terms.html' || f === 'title-bg.jpg') return true;
   if (/^sprite-.*\.png$/.test(f)) return true;   // sprite-mole.png, sprite-cat-walk.png ...
+  if (/^mole-mood-.*\.png$/.test(f)) return true; // mole-mood-cheer.png ... (결과·팝업 표정 두더지)
   if (/^bgm-.*\.mp3$/.test(f)) return true;      // bgm-lobby.mp3, bgm-phase1.mp3, bgm-phase2.mp3
   return false;
 });

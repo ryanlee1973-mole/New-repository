@@ -232,22 +232,77 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 18px;
-    gap: 10px;
+    padding: 10px 14px;
+    gap: 6px;
   }
   .overlay.hidden { display: none; }
   .overlay h2 {
     margin: 0;
-    font-size: 23px;
+    font-size: 21px;
     color: var(--gold);
   }
   .overlay p {
     margin: 0;
-    font-size: 13px;
+    font-size: 12.5px;
     color: #e6d8c8;
-    line-height: 1.55;
+    line-height: 1.45;
   }
-  .ov-stars .stars { font-size: 30px; letter-spacing: 4px; }
+  /* 🎭 표정 두더지 마스코트 — 클리어·실패 결과 화면 */
+  .ov-mood {
+    width: 74px;
+    height: 74px;
+    flex: none;
+    margin: -2px 0 -4px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .ov-mood img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    image-rendering: pixelated;
+    transform-origin: 50% 88%;
+  }
+  .ov-mood[data-mood="cheer"] img {
+    filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.5));
+    animation: moodPop .55s cubic-bezier(.2, 1.6, .4, 1) both, moodBounce 1.05s ease-in-out .55s infinite;
+  }
+  .ov-mood[data-mood="cry"] img {
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    animation: moodPop .45s cubic-bezier(.2, 1.4, .4, 1) both, moodSob 1.3s ease-in-out .45s infinite;
+  }
+  .ov-mood[data-mood="dizzy"] img {
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+    animation: moodPop .45s cubic-bezier(.2, 1.4, .4, 1) both, moodWobble 1.5s ease-in-out .45s infinite;
+  }
+  @keyframes moodPop {
+    0% { opacity: 0; transform: scale(.35) translateY(16px); }
+    60% { opacity: 1; transform: scale(1.18) translateY(-8px); }
+    80% { transform: scale(.96) translateY(2px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes moodBounce {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    40%, 55% { transform: translateY(-9px) scale(.97, 1.04); }
+    88% { transform: translateY(0) scale(1.04, .95); }
+  }
+  @keyframes moodSob {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    25% { transform: translateY(2px) rotate(-2deg); }
+    75% { transform: translateY(2px) rotate(2deg); }
+  }
+  @keyframes moodWobble {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-5deg); }
+    60% { transform: rotate(5deg); }
+    80% { transform: rotate(-2deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ov-mood img, .heart-mascot img { animation: none !important; }
+  }
+  .ov-stars .stars { font-size: 26px; letter-spacing: 4px; }
   .ov-stars .stars span { color: #5c4d40; }
   .ov-stars .stars .on { color: var(--gold); text-shadow: 0 0 14px rgba(255,212,59,.8); }
   .overlay .star-line .stars span { color: #5c4d40; }
@@ -686,6 +741,17 @@
   /* 하트 모달 */
   .heart-panel { text-align: center; }
   .heart-panel .modal-head { justify-content: space-between; }
+  /* 🎭 하트 부족 안내 마스코트 (우는 두더지) */
+  .heart-mascot { width: 78px; height: 78px; flex: none; margin: -2px auto -8px; pointer-events: none; }
+  .heart-mascot img {
+    width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    animation: heartMascotSob 1.6s ease-in-out infinite;
+  }
+  @keyframes heartMascotSob {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(3px) rotate(1.5deg); }
+  }
   .heart-big { font-size: 34px; font-weight: 900; color: var(--heart); margin: 4px 0 2px; letter-spacing: 1px; }
   .heart-big.empty { color: #7b6a5c; }
   .heart-copy { padding: 0 20px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
@@ -1475,7 +1541,8 @@
     opacity: 0;
     visibility: hidden;
   }
-  .lobby-gift .gift-ico { font-size: 40px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+  .lobby-gift .gift-ico { width: 60px; height: 60px; line-height: 1; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+  .lobby-gift .gift-ico img { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; }
   .lobby-gift.show { visibility: visible; animation: giftPop 2.1s ease forwards; }
   @keyframes giftPop {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-6deg); }
@@ -1617,11 +1684,15 @@
   .login-top-sp { width: 34px; height: 34px; }
   .login-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
   .login-emblem {
-    width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
-    font-size: 28px; line-height: 1;
-    background: radial-gradient(circle at 35% 25%, #5a4127 0%, #2a1d13 70%);
+    width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+    font-size: 28px; line-height: 1; overflow: hidden;
+    background: radial-gradient(circle at 35% 25%, #ffe9b8 0%, #f3bd63 68%, #d18a2c 100%);
     border: 2px solid #7a5a2c;
-    box-shadow: 0 4px 0 #150e08, 0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,226,170,.3);
+    box-shadow: 0 4px 0 #150e08, 0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,226,170,.5);
+  }
+  .login-emblem img {
+    width: 46px; height: 46px; object-fit: contain; display: block; image-rendering: pixelated;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.28));
   }
   .login-title { margin: 2px 0 0; font-size: 19px; font-weight: 900; color: #ffe8a3; letter-spacing: -0.3px; text-shadow: 0 2px 0 rgba(0,0,0,.45); }
   .login-sub { margin: 0; font-size: 11.5px; line-height: 1.5; color: #cbbba8; }
@@ -1722,7 +1793,8 @@
   @media (max-height: 700px) {
     .lobby-inner { gap: 8px; }
     .login-inner { gap: 7px; }
-    .login-emblem { width: 44px; height: 44px; font-size: 24px; }
+    .login-emblem { width: 46px; height: 46px; font-size: 24px; }
+    .login-emblem img { width: 38px; height: 38px; }
     .login-title { font-size: 17px; }
     .login-card { padding: 10px; gap: 7px; }
     .login-input { padding: 8px 11px; }
@@ -1854,6 +1926,9 @@
     box-shadow: 0 6px 0 #0c646b, inset 0 3px 0 rgba(255, 255, 255, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.12);
   }
   .gm-btn-teal:active { box-shadow: 0 2px 0 #0c646b, inset 0 3px 0 rgba(255, 255, 255, 0.5); }
+  .gm-mascot { width: 88px; height: 88px; margin: -8px 0 -12px; pointer-events: none; }
+  .gm-mascot img { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; }
+  .gm-mascot + .gm-exit-msg { margin-top: 0; }
   .gm-exit-msg {
     margin: 22px 0 30px;
     color: #6b4527;
@@ -1927,7 +2002,7 @@
       <span class="login-top-sp" aria-hidden="true"></span>
     </div>
     <div class="login-hero">
-      <div class="login-emblem" aria-hidden="true">🐹</div>
+      <div class="login-emblem" aria-hidden="true"><img src="mole-mood-idle.png" alt="" draggable="false"></div>
       <h2 class="login-title">광산 기록 저장 &amp; 실시간 랭킹</h2>
       <p class="login-sub">로그인하면 스테이지 별·황금이 클라우드에 저장되고<br>실시간 주간 순위에 도전할 수 있어요.</p>
     </div>
@@ -2080,6 +2155,7 @@
       <div class="tut-pointer step1" id="tutorialPointer" aria-hidden="true">👆</div>
     </div>
     <div class="overlay hidden" id="overlay">
+      <div class="ov-mood" id="ovMood" data-mood="cheer" aria-hidden="true"><img id="ovMoodImg" src="mole-mood-cheer.png" alt="" draggable="false"></div>
       <div class="ov-stars" id="ovStars"></div>
       <h2 id="ovTitle">황금 두더지 v4</h2>
       <p id="ovDesc">
@@ -2161,6 +2237,7 @@
       <h2 id="heartTitle">하트가 부족해요</h2>
       <button class="modal-close" id="heartCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
+    <div class="heart-mascot" aria-hidden="true"><img src="mole-mood-cry.png" alt="" draggable="false"></div>
     <div class="heart-big empty" id="heartBig">♥ 0/5</div>
     <div class="heart-copy">
       <p>하트는 <b>10분마다 1개</b>씩 자동 회복됩니다.<br>다음 하트까지 <b id="heartNext">10:00</b></p>
@@ -2206,7 +2283,7 @@
   </div>
 </div>
 
-<div class="lobby-gift" id="lobbyGift" aria-live="polite"><div class="gift-ico">🎁</div><div class="gift-txt" id="lobbyGiftTxt"></div></div>
+<div class="lobby-gift" id="lobbyGift" aria-live="polite"><div class="gift-ico"><img src="mole-mood-cheer.png" alt="" draggable="false"></div><div class="gift-txt" id="lobbyGiftTxt"></div></div>
 
 <!-- 광고 시뮬레이터(웹) / 네이티브 광고는 별도 전체 화면으로 표시 -->
 <div class="modal hidden" id="adModal" role="dialog" aria-modal="true" aria-labelledby="adTitle">
@@ -2278,6 +2355,7 @@
     <div class="gm-ribbon" id="exitConfirmTitle">종료</div>
     <button class="gm-x" id="exitConfirmCloseBtn" type="button" aria-label="닫기">✕</button>
     <div class="gm-pop-body">
+      <div class="gm-mascot" aria-hidden="true"><img src="mole-mood-dig.png" alt="" draggable="false"></div>
       <p class="gm-exit-msg" id="exitConfirmMsg">정말로 게임을 종료하시겠습니까?</p>
       <div class="gm-btn-row">
         <button class="gm-btn gm-btn-teal" id="exitConfirmOkBtn" type="button">확인</button>
@@ -2371,6 +2449,26 @@
   const ovStars = document.getElementById('ovStars');
   const ovTitle = document.getElementById('ovTitle');
   const ovDesc = document.getElementById('ovDesc');
+  const ovMood = document.getElementById('ovMood');
+  const ovMoodImg = document.getElementById('ovMoodImg');
+  // 🎭 표정 두더지 스프라이트 (클리어·실패 오버레이 · 하트 부족 모달 · 로그인 · 선물·종료 팝업)
+  const MOOD_SRC = {
+    cheer: 'mole-mood-cheer.png',
+    cry: 'mole-mood-cry.png',
+    dizzy: 'mole-mood-dizzy.png',
+    dig: 'mole-mood-dig.png',
+    idle: 'mole-mood-idle.png'
+  };
+  function setOverlayMood(mood) {
+    if (!ovMood || !ovMoodImg) return;
+    const key = MOOD_SRC[mood] ? mood : 'cheer';
+    ovMood.dataset.mood = key;
+    // 같은 표정이 연속으로 떠도 팝·바운스 애니메이션이 처음부터 다시 튀도록 재시작
+    ovMoodImg.style.animation = 'none';
+    if (ovMoodImg.getAttribute('src') !== MOOD_SRC[key]) ovMoodImg.setAttribute('src', MOOD_SRC[key]);
+    void ovMoodImg.offsetWidth;
+    ovMoodImg.style.animation = '';
+  }
   const startBtn = document.getElementById('startBtn');
   const ovStageBtn = document.getElementById('ovStageBtn');
   const ovTitleBtn = document.getElementById('ovTitleBtn');
@@ -6262,7 +6360,7 @@
     ovAdActions.innerHTML = html;
   }
 
-  async function finishStage(cleared, failTitle, failReasonHtml) {
+  async function finishStage(cleared, failTitle, failReasonHtml, failMood) {
     if (!running || finishing) return;
     finishing = true;
     running = false;
@@ -6311,6 +6409,8 @@
     ovDesc.innerHTML = resultDescHtml(lastResult);
     startBtn.textContent = btnText;
     startBtn.dataset.next = nextAttr;
+    // 표정 연출: 클리어 → 만세(cheer) · 방해꾼에게 잡힘 → 기절(dizzy) · 시간 초과 → 우는 모습(cry)
+    setOverlayMood(cleared ? 'cheer' : (failMood || 'cry'));
     overlay.classList.remove('hidden');
     renderResultAdActions();
     updateHUD();
@@ -6538,7 +6638,7 @@
     if (reviveGrace > 0) reviveGrace = Math.max(0, reviveGrace - dt);
     if (timeLeft <= 0) {
       timeLeft = 0;
-      finishStage(false, '시간 종료!', '제한 시간 60초가 모두 지났습니다.');
+      finishStage(false, '시간 종료!', '제한 시간 60초가 모두 지났습니다.', 'cry');
       return;
     }
     if (!chaseActive && timeLeft <= CHASE_AT) triggerChase();
@@ -6804,7 +6904,7 @@
         if (feastTimer > 0) {
           eatEnemy(e);
         } else {
-          finishStage(false, '게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!`);
+          finishStage(false, '게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!`, 'dizzy');
           return;
         }
       }

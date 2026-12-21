@@ -8873,12 +8873,12 @@
   //  · 안드로이드 터치의 pointerdown·touchstart 는 아직 활성화 전이라, 거기서 pushState 하면(특히 뒤로가기 직후)
   //    문서 전체가 skippable 이 된다(스크롤처럼 활성화 없이 끝나는 터치면 그대로 남는다).
   //  · pointerup(터치) · touchend · click · keydown 은 활성화가 이미 부여된 뒤에 호출된다.
-  //  · 수식 키(Shift·Control·Alt·Meta)만 누른 keydown 과 반복 keydown 은 활성화가 아니므로 건너뛴다.
+  //  · 수식 키(Shift·Control·Alt·Meta)·Escape 와 반복 keydown 은 활성화가 아니므로 건너뛴다(크롬은 modifier 와 Escape 를 제외).
   function onGuardGestureEvent(e) {
     if (e && e.type === 'keydown') {
       if (e.repeat) return;
       const k = e.key;
-      if (k === 'Shift' || k === 'Control' || k === 'Alt' || k === 'Meta' || k === 'AltGraph' || k === 'CapsLock' || k === 'OS') return;
+      if (k === 'Shift' || k === 'Control' || k === 'Alt' || k === 'Meta' || k === 'AltGraph' || k === 'CapsLock' || k === 'OS' || k === 'Escape' || k === 'Esc') return;
     }
     armGestureGuard();
   }

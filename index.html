@@ -8691,9 +8691,9 @@
     openConsentModal(enterLobby);
   }
 
-  // ===== ↩️ 뒤로가기 종료 / 나가기 확인 팝업 (popstate 히스토리 가드) =====
-  //  · 게임 플레이 중 뒤로가기 → "현재 판을 종료하고 로비로 돌아가시겠습니까?" (확인: 로비 / 취소: 이어하기)
-  //  · 타이틀·로비 등에서 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 나가기 / 취소: 유지)
+  // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
+  //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)
+  //  · 로비로 가는 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다 (뒤로가기 팝업과 분리).
   //  · 모바일 크롬(Android)의 History Manipulation Intervention 규칙 (Chromium docs/history_manipulation_intervention.md):
   //      1) 사용자 활성화(user activation) 없이 만든 same-document 히스토리 항목은 뒤로가기(UI) 때 건너뛰어지고,
   //         같은 문서의 모든 항목이 skippable 이 되어 페이지 자체가 통째로 건너뛰어진다(popstate 없음).
@@ -8704,7 +8704,6 @@
   //      4) 안드로이드 터치에서 활성화가 부여되는 시점은 pointerdown·touchstart 가 아니라 pointerup·touchend·click 이다.
   //  → 그래서 가드는 "활성화가 이미 부여된 이벤트(pointerup·touchend·click·keydown)" 안에서만 pushState 하고,
   //    popstate·pageshow 안에서는 절대 pushState 하지 않는다(다음 활성화 때 가드를 다시 올린다).
-  let exitMode = null;            // 'game' | 'app'
   let exitHoldGame = false;       // 게임 중 종료 확인 팝업이 열려 있는 동안 판 진행(시간·방해꾼)을 잠시 멈춘다
   let historyGuardArmed = false;  // 현재 히스토리 항목이 뒤로가기를 가로채는 가드 항목인지
   let gestureGuardArmed = false;  // 현재 가드 항목이 사용자 활성화 안에서 pushState 된 것인지
@@ -8749,28 +8748,19 @@
     if (gestureGuardArmed && isActivatedGuardCurrent()) return;
     pushHistoryGuard(true);
   }
-  function openExitConfirm(mode) {
-    exitMode = mode;
-    exitHoldGame = mode === 'game' && running;
-    exitConfirmMsg.textContent = mode === 'game'
-      ? '현재 판을 종료하고\n로비로 돌아가시겠습니까?'
-      : '정말로 게임을 종료하시겠습니까?';
+  // 어느 화면에서든 같은 종료 확인 팝업을 띄운다. 게임 중이면 팝업이 열려 있는 동안 판 진행을 잠시 멈춘다.
+  function openExitConfirm() {
+    exitHoldGame = running;
+    exitConfirmMsg.textContent = '정말로 게임을 종료하시겠습니까?';
     openModal(exitConfirmModal);
     try { exitConfirmCancelBtn.focus(); } catch (err) { /* 무시 */ }
   }
   function closeExitConfirm() {
     closeModal(exitConfirmModal);
-    exitHoldGame = false;
-    exitMode = null;
+    exitHoldGame = false;   // 취소: 게임 중이었다면 일시정지를 풀고 그대로 이어 간다
   }
   function confirmExit() {
-    const mode = exitMode;
     closeExitConfirm();
-    if (mode === 'game') {
-      goLobby();
-      showToast('로비로 돌아왔어요', 1800);
-      return;
-    }
     // 앱 나가기: 가드 항목이 여러 겹이면 모두 지나 페이지 항목까지 돌아간 뒤, 다음 popstate 에서 페이지를 벗어난다
     leavingConfirmed = true;
     try { history.back(); } catch (err) { leavingConfirmed = false; }
@@ -8819,12 +8809,12 @@
     if (!missionModal.classList.contains('hidden')) { closeModal(missionModal); return; }
     if (!vsModal.classList.contains('hidden')) { vsRivalId = null; closeModal(vsModal); return; }
     if (!heartModal.classList.contains('hidden')) { pendingStartIdx = null; closeModal(heartModal); return; }
-    // 동의 팝업 위에서 뒤로가기 → '게임 종료' 확인 팝업
-    if (!consentModal.classList.contains('hidden')) { openExitConfirm('app'); return; }
-    // 로그인 화면에서 뒤로가기 → 타이틀로 돌아가지 않고 '게임 종료' 확인 팝업 (상단 ← 버튼만 타이틀/로비 복귀)
-    if (!loginScreen.classList.contains('hidden')) { openExitConfirm('app'); return; }
-    // 게임 화면(플레이 중·결과 화면)이면 '로비로 돌아가기', 그 외(타이틀·로비)는 '게임 종료'
-    openExitConfirm(!gameScreen.classList.contains('hidden') ? 'game' : 'app');
+    // 동의 팝업 위에서 뒤로가기 → 종료 확인 팝업
+    if (!consentModal.classList.contains('hidden')) { openExitConfirm(); return; }
+    // 로그인 화면에서 뒤로가기 → 타이틀로 돌아가지 않고 종료 확인 팝업 (상단 ← 버튼만 타이틀/로비 복귀)
+    if (!loginScreen.classList.contains('hidden')) { openExitConfirm(); return; }
+    // 타이틀·로비·인게임(플레이 중·결과 화면) 모두 동일하게 종료 확인 팝업
+    openExitConfirm();
   }
   window.addEventListener('popstate', () => {
     const onGuard = isGuardEntry();
@@ -9252,11 +9242,8 @@
     await startGameFromLobby();
   });
   ovLobbyBtn.addEventListener('click', goLobby);
-  // 게임 중 상단 🏠 버튼으로 나갈 때도 실수 방지 확인 팝업을 거친다 (결과 화면에서는 바로 로비로)
-  stageLabel.addEventListener('click', () => {
-    if (running) { openExitConfirm('game'); return; }
-    goLobby();
-  });
+  // 상단 🏠 버튼은 확인 팝업 없이 바로 로비로 돌아간다 (뒤로가기는 종료 확인 팝업, 로비 이동은 이 버튼과 오버레이 '로비' 버튼)
+  stageLabel.addEventListener('click', () => { goLobby(); });
 
   startBtn.addEventListener('click', async () => {
     const mode = startBtn.dataset.next;

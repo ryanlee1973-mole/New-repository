@@ -10837,6 +10837,25 @@
   edImportInput.addEventListener('input', () => { if (edImportMsg.textContent) { edImportMsg.textContent = ''; edImportMsg.className = 'ed-mp-msg'; } });
   if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
   if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
+  // TEMP-VERIFY-HOOK (v4.1.1): ?edtest=1 일 때만 노출 — 검증 후 제거 커밋에서 삭제한다
+  if (QUERY.get('edtest') === '1') window.__gmEditorTest = {
+    showEditor() {
+      titleScreen.classList.add('hidden'); loginScreen.classList.add('hidden'); lobbyScreen.classList.add('hidden'); gameScreen.classList.add('hidden');
+      if (!ed) { const d = edLoadDraft(); ed = d ? edFromRecord(d) : edMakeBlank(); edUndo = []; }
+      edNameInput.value = ed.name; edTimeSelect.value = String(ed.time);
+      editorScreen.classList.remove('hidden'); edRenderAll(); armGestureGuard();
+    },
+    startTest: startCustomTestPlay, returnEditor: returnToEditorFromTest,
+    startNormal: (i) => attemptStart(i), goLobby,
+    state: () => ({ custom: !!customStage, running, ed: ed ? JSON.parse(JSON.stringify(ed)) : null,
+      endHiddenClass: testEndBtn ? testEndBtn.classList.contains('hidden') : null,
+      endVisible: !!(testEndBtn && !testEndBtn.classList.contains('hidden') && testEndBtn.getClientRects().length > 0),
+      gameVisible: !gameScreen.classList.contains('hidden'),
+      editorVisible: !editorScreen.classList.contains('hidden'),
+      stageText: stageLabel.textContent, stageTitle: stageLabel.title,
+      h1: document.querySelector('#gameScreen h1').textContent,
+      appVersion: APP_VERSION, overlayHidden: overlay.classList.contains('hidden') })
+  };
 
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)

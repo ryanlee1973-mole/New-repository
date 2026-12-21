@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>golden-mole 390x844 editor verify (temp)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #f { display: block; width: 390px; height: 844px; border: 0; background: #fff; }
+</style></head>
+<body>
+<iframe id="f" title="verify frame" src="index.html?v=412&edtest=1"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  window.__errs = [];
+  function hookWin(w) {
+    if (!w || w.__errHooked) return;
+    w.__errHooked = true;
+    try {
+      ['error', 'warn'].forEach(function (k) {
+        var o = w.console[k];
+        w.console[k] = function () {
+          window.__errs.push(k + ': ' + Array.prototype.slice.call(arguments).map(String).join(' '));
+          o.apply(w.console, arguments);
+        };
+      });
+      w.addEventListener('error', function (e) { window.__errs.push('onerror: ' + (e.message || e.type)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); });
+    } catch (err) { window.__errs.push('hook fail: ' + err); }
+  }
+  f.addEventListener('load', function () { try { hookWin(f.contentWindow); } catch (err) { window.__errs.push('load hook fail: ' + err); } });
+  // DOMContentLoaded 시점에도 한 번 더 시도 (load 전에 발생한 에러 수집용)
+  setTimeout(function () { try { hookWin(f.contentWindow); } catch (err) {} }, 50);
+})();
+</script>
+</body></html>

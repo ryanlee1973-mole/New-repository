@@ -7985,7 +7985,7 @@
       ovStars.innerHTML = starsHtml(stars);
       ovTitle.textContent = cleared ? '테스트 플레이 성공! 🎉' : `테스트 플레이 · ${failTitle}`;
       ovDesc.innerHTML = cleared
-        ? `맵 <b>${escHtml(customStage.name)}</b>이 <b>검증됨 ✓</b>으로 기록되었어요<br>하트·랭킹·진행도에는 반영되지 않아요`
+        ? `맵 <b>${escHtml(customStage.name)}</b>에 <b>검증됨 ✓</b> 배지가 기록되었어요<br>하트·랭킹·진행도에는 반영되지 않아요`
         : `${failReasonHtml || ''}<br>하트 소모 없음 · 편집 내용은 그대로 유지돼요`;
       if (ovScore) ovScore.textContent = fmt(finalScore);
       if (ovRetryBtn) ovRetryBtn.textContent = '다시 테스트';
@@ -10285,7 +10285,7 @@
         inner = '<span class="ed-gold" aria-hidden="true"></span>';
       }
     }
-    return `<div class="${cls}" data-i="${i}">${inner}</div>`;
+    return `<div class="${cls}" data-i="${i}" role="gridcell" aria-label="${i % COLS + 1}열 ${Math.floor(i / COLS) + 1}행">${inner}</div>`;
   }
   function edRenderBoard() {
     if (!ed || !edBoard) return;
@@ -10777,6 +10777,8 @@
   edImportInput.addEventListener('input', () => { if (edImportMsg.textContent) { edImportMsg.textContent = ''; edImportMsg.className = 'ed-mp-msg'; } });
   if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
   if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
+  // TEMP-VERIFY-HOOK: ?edtest=1 일 때만 노출 — 검증 후 제거 커밋에서 삭제한다
+  if (QUERY.get('edtest') === '1') window.__gmEditorTest = { encode: edEncodeShare, decode: edDecodeShare, load: edLoadCustomStages, draft: edLoadDraft, sanitize: edSanitizeRecord, edState: () => ed, openEditor, startTest: startCustomTestPlay, returnEditor: returnToEditorFromTest };
 
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)

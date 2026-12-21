@@ -11,7 +11,7 @@
       <stop offset="1" stop-color="#7f8893"/>
     </linearGradient>
   </defs>
-  <g transform="rotate(-32 32 32)">
+  <g>
     <rect x="22.5" y="5" width="19" height="6.2" rx="3.1" fill="url(#sw)" stroke="#3f2510" stroke-width="2"/>
     <rect x="28.6" y="10.5" width="6.8" height="26" rx="2.4" fill="url(#sw)" stroke="#3f2510" stroke-width="2"/>
     <rect x="30.4" y="12.5" width="1.8" height="21" rx=".9" fill="#ffe6b8" opacity=".6"/>

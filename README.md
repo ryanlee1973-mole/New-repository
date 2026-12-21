@@ -225,7 +225,7 @@
 - `privacy.html` — 개인정보처리방침 (한국어, AdMob 광고 식별자(AAID) 수집 안내 · 로컬 저장 및 랭킹 닉네임 처리 · 문의처). GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/privacy.html
 - `terms.html` — 이용약관 (한국어, 서비스 내용 · 이용자 의무 · 광고·유료 서비스 · 책임 제한 · 준거법). 첫 실행 동의 팝업의 ‘이용약관’ 링크로 열립니다. GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/terms.html
 - `package.json` · `capacitor.config.json` · `scripts/prepare-web.mjs` — Capacitor 안드로이드 패키징 설정 (앱 ID `com.ryanlee1973.goldenmole`, `webDir: www`, 루트 정적 파일을 `www/`로 복사하는 스크립트). 루트의 웹 게임 파일은 그대로 두어 GitHub Pages가 깨지지 않습니다.
-- `CHANGELOG.md` — 버전별 주요 변경 기록(현재 `4.1.0` · 맵 에디터 1단계와 버전 관리)
+- `CHANGELOG.md` — 버전별 주요 변경 기록(현재 `4.1.1` · 맵 에디터 1단계와 테스트 종료 버튼)
 - `PLAY_STORE_GUIDE.md` — 구글플레이 출시 단계별 가이드 (Capacitor `.aab` 빌드, AdMob 앱 ID/광고 단위 ID 넣는 위치, 개인정보처리방침 URL 연결, 비공개 테스트 12명·14일 절차, 랭킹 서버 연결)
 - `.gitignore` — `node_modules/`, `www/`, `android/`, 서명 키(`*.keystore`, `*.jks`) 등 빌드 산출물 제외
 

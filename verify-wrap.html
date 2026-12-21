@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>390x844 verify wrapper</title>
+<style>html,body{margin:0;background:#1b1410;overflow:hidden}iframe{width:390px;height:844px;border:0;display:block}</style></head>
+<body><iframe id="vf" title="verify frame"></iframe>
+<script>
+var p = new URLSearchParams(location.search);
+document.getElementById('vf').src = p.get('src') || 'verify-ui.html';
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>golden-mole 390x844 v8 verify (temp)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #f { display: block; width: 390px; height: 844px; border: 0; }
+</style></head>
+<body>
+<iframe id="f" width="390" height="844"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  var headInject = '<script>window.__errs=[];(function(){["error","warn"].forEach(function(k){var o=console[k];console[k]=function(){window.__errs.push(k+": "+Array.prototype.slice.call(arguments).join(" "));o.apply(console,arguments);};});window.addEventListener("error",function(e){window.__errs.push("onerror: "+e.message);});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rejection: "+((e.reason&&e.reason.message)||e.reason));});})();<\/script>';
+  var hook = [
+    'window.__gmTest = {',
+    '  start: function(stage){ stage = stage || 0; try { markTutorialSeen(); endTutorial(false); } catch (e) {} return attemptStart(stage); },',
+    '  chase: function(){ timeLeft = 29.4; chaseActive = false; triggerChase(); updateHUD(); },',
+    '  clearNow: function(stage, t){ stageIdx = (stage == null ? 2 : stage); currentRunFree = false; score = 2050; timeLeft = (t == null ? 29 : t); running = true; finishing = false; finishStage(true, ""); },',
+    '  doubledNow: function(){ if (!lastResult) return; lastResult.doubled = true; ovDesc.innerHTML = resultDescHtml(lastResult); renderResultAdActions(); },',
+    '  timeoverNow: function(stage){ stageIdx = (stage == null ? 2 : stage); currentRunFree = false; score = 140; timeLeft = 0; running = true; finishing = false; finishStage(false, "시간 종료!", "제한 시간 60초가 모두 지났습니다.", "cry"); },',
+    '  caughtNow: function(stage){ stageIdx = (stage == null ? 2 : stage); currentRunFree = false; score = 90; timeLeft = 41; running = true; finishing = false; finishStage(false, "게임 오버", "\\\\ud83d\\\\udc31 \\\\uace0\\\\uc591\\\\uc774\\\\uc5d0\\\\uac8c \\\\uc7a1\\\\ud614\\\\uc2b5\\\\ub2c8\\\\ub2e4!", "dizzy"); },',
+    '  lobby: function(){ goLobby(); },',
+    '  info: function(){',
+    '    var r = function(el){ if(!el) return null; var b = el.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; };',
+    '    var q = function(sel){ return document.querySelector(sel); };',
+    '    var all = [].slice.call(document.querySelectorAll("#gameScreen *"));',
+    '    var outX = [], outY = [];',
+    '    all.forEach(function(el){ var b = el.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return; if (b.right > innerWidth + 0.5 || b.left < -0.5) outX.push((el.id || el.className || el.tagName) + ":" + Math.round(b.left) + ".." + Math.round(b.right)); if (b.bottom > innerHeight + 0.5) outY.push((el.id || el.className || el.tagName) + ":" + Math.round(b.bottom)); });',
+    '    var tw = function(el){ return el ? [el.scrollWidth, el.clientWidth] : null; };',
+    '    return {',
+    '      vw: innerWidth, vh: innerHeight, docH: document.documentElement.scrollHeight, bodyH: document.body.scrollHeight,',
+    '      outX: outX.slice(0, 8), outY: outY.slice(0, 8),',
+    '      game: { hidden: gameScreen.classList.contains("hidden"), box: r(gameScreen), scrollH: gameScreen.scrollHeight, clientH: gameScreen.clientHeight },',
+    '      header: { box: r(q("header")), scrollW: tw(q("header")), topRow: r(q(".top-row")), topRowScrollW: tw(q(".top-row")), stats: r(q(".stats")), legend: r(q(".legend")) },',
+    '      topRight: { box: r(q(".top-right")), scrollW: tw(q(".top-right")), children: [].map.call(q(".top-right").children, function(c){ return (c.id || c.className) + ":" + r(c).join(","); }) },',
+    '      statKids: [].map.call(q(".stats").children, function(c){ return (c.id || c.className) + ":" + r(c).join(",") + " sw/cw=" + tw(c).join("/"); }),',
+    '      mode: { cls: modeBox.className, text: modeVal.textContent, box: r(modeBox), sw: tw(modeVal), before: getComputedStyle(modeVal, "::before").content, after: getComputedStyle(modeVal, "::after").content },',
+    '      digBar: { box: r(q(".dig-bar")), row: r(q(".dig-row")), btns: [].map.call(document.querySelectorAll(".dig-btn"), function(b){ var ico = b.querySelector(".dig-ico svg"); return (b.id || "?") + ":" + r(b).join(",") + " ico=" + r(ico).join(",") + " label=" + (b.querySelector(".dig-label")||{}).textContent + " sw=" + ico.scrollWidth + " rot=" + getComputedStyle(ico).transform; }) },',
+    '      board: { box: r(boardWrap), canvas: r(q("#game")) },',
+    '      overlay: { hidden: overlay.classList.contains("hidden"), cls: overlay.className, box: r(overlay), innerH: overlay.clientHeight, scrollH: overlay.scrollHeight, panel: r(q(".ov-panel")), panelScrollH: q(".ov-panel").scrollHeight, panelClientH: q(".ov-panel").clientHeight, hero: r(q(".ov-hero")), heroImg: r(q("#ovHeroImg")), heroComplete: q("#ovHeroImg").complete, heroNatural: [q("#ovHeroImg").naturalWidth, q("#ovHeroImg").naturalHeight], ribbon: r(q(".ov-ribbon")), ribbonText: q("#ovRibbon span").textContent, mood: { disp: getComputedStyle(ovMood).display, src: ovMoodImg.getAttribute("src"), complete: ovMoodImg.complete, natural: [ovMoodImg.naturalWidth, ovMoodImg.naturalHeight] }, stars: r(q("#ovStars")), title: r(q("#ovTitle")) + " " + ovTitle.textContent, desc: r(q("#ovDesc")) + " " + ovDesc.textContent, ad: r(q("#ovAdActions")) + " " + ovAdActions.textContent, start: r(q("#startBtn")) + " " + startBtn.textContent, sec: [].map.call(document.querySelectorAll(".ov-secondary .btn-ghost"), function(b){ return r(b).join(",") + " " + b.textContent; }), lastBottom: Math.round(q(".ov-panel").lastElementChild.getBoundingClientRect().bottom), panelBottom: Math.round(q(".ov-panel").getBoundingClientRect().bottom), boardBottom: Math.round(boardWrap.getBoundingClientRect().bottom), boardTop: Math.round(boardWrap.getBoundingClientRect().top) },',
+    '      lobby: { hidden: lobbyScreen.classList.contains("hidden"), badge: q("#lobbyStageBadge").innerHTML.slice(0, 200), badgeIco: r(q("#lobbyStageBadge img")), badgeIcoComplete: (q("#lobbyStageBadge img")||{}).complete, badgeText: lobbyStageBadgeTxt.textContent },',
+    '      errs: window.__errs',
+    '    };',
+    '  }',
+    '};'
+  ].join('\n');
+  window.__ready = fetch('index.html?v=' + Date.now(), { cache: 'no-store' }).then(function (res) {
+    if (!res.ok) throw new Error('fetch index.html ' + res.status);
+    return res.text();
+  }).then(function (html) {
+    html = html.replace('</head>', headInject + '</head>');
+    html = html.replace('  init();\n})();', hook + '\n  init();\n})();');
+    if (html.indexOf('__gmTest') < 0) throw new Error('hook injection failed');
+    return new Promise(function (resolve) {
+      f.addEventListener('load', function () { setTimeout(resolve, 900); }, { once: true });
+      f.srcdoc = html;
+    });
+  }).then(function () { return 'ok'; }).catch(function (e) { return 'ERR ' + e.message; });
+})();
+</script>
+</body></html>

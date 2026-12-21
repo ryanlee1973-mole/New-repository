@@ -176,6 +176,13 @@
   3. Google 로그인을 쓰려면 **Authentication → Providers → Google** 활성화 + Google Cloud OAuth 클라이언트 ID/Secret 입력, **Authentication → URL Configuration → Redirect URLs** 에 `https://ryanlee1973-mole.github.io/New-repository/` 추가.
   4. 이메일 회원가입은 기본적으로 확인 메일 후 로그인됩니다(게임에 “가입 확인 메일을 보냈어요” 안내 표시). 바로 로그인되게 하려면 **Authentication → Providers → Email → Confirm email** 을 끄면 됩니다.
 
+### 16) 🗺️ 맵 에디터 — 나만의 맵 만들기 (v4.1.0 · 오프라인 전용)
+- 로비 하단 **`🗺️ 맵 만들기`** 버튼으로 9×11 격자 에디터를 엽니다. 실제 스테이지와 같은 타일 코드(빈칸·흙·암반·단단한 흙·사다리·황금·묻힌 황금·←→ 일방통행·두더지·고양이·오소리·여우·지우개)를 팔레트에서 골라 **탭 또는 드래그**로 칠합니다.
+- `🐹 두더지 ✓` · `🪙 황금 N ✓` 배지로 플레이 가능 여부를 실시간 확인하고, **[▶ 테스트 플레이]**로 **하트 차감 없이** 실제 엔진에서 바로 플레이해 봅니다. 테스트에서 클리어하면 **`✓ 검증됨`** 배지가 기록됩니다.
+- 맵 이름·제한 시간(60/90/120초)·템플릿(빈 광산/샘플 광산)·되돌리기·전체 지우기, **내 맵** 목록(최대 20개 · 편집/바로 플레이/삭제)을 지원합니다. 저장은 기기 `localStorage`의 전용 키(`gm_custom_stages_v1`, `gm_custom_draft_v1`)에만 하며, 커스텀 맵은 정규 31판 진행도·하트·주간 랭킹·일일 미션·업적에 반영되지 않습니다.
+- **공유 코드**: `GM1:…` 한 줄(타일 4bit 압축 + 체크섬)을 카톡·문자로 복사해 보내고, **[📥 코드 불러오기]**로 붙여넣어 그대로 불러올 수 있습니다(형식·크기·타일 검증 후 XSS 문자 제거).
+- 버전은 `package.json`의 `version`과 `index.html`의 `APP_VERSION`을 같게 관리하며, 로비 맨 아래 작은 텍스트로 표시합니다. 변경 기록은 [`CHANGELOG.md`](CHANGELOG.md).
+
 ## 🗺️ 스테이지 구성 (총 31 스테이지)
 
 | 구분 | 판 수 | 등장하는 방해꾼 |
@@ -218,6 +225,7 @@
 - `privacy.html` — 개인정보처리방침 (한국어, AdMob 광고 식별자(AAID) 수집 안내 · 로컬 저장 및 랭킹 닉네임 처리 · 문의처). GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/privacy.html
 - `terms.html` — 이용약관 (한국어, 서비스 내용 · 이용자 의무 · 광고·유료 서비스 · 책임 제한 · 준거법). 첫 실행 동의 팝업의 ‘이용약관’ 링크로 열립니다. GitHub Pages: https://ryanlee1973-mole.github.io/New-repository/terms.html
 - `package.json` · `capacitor.config.json` · `scripts/prepare-web.mjs` — Capacitor 안드로이드 패키징 설정 (앱 ID `com.ryanlee1973.goldenmole`, `webDir: www`, 루트 정적 파일을 `www/`로 복사하는 스크립트). 루트의 웹 게임 파일은 그대로 두어 GitHub Pages가 깨지지 않습니다.
+- `CHANGELOG.md` — 버전별 주요 변경 기록(현재 `4.1.0` · 맵 에디터 1단계와 버전 관리)
 - `PLAY_STORE_GUIDE.md` — 구글플레이 출시 단계별 가이드 (Capacitor `.aab` 빌드, AdMob 앱 ID/광고 단위 ID 넣는 위치, 개인정보처리방침 URL 연결, 비공개 테스트 12명·14일 절차, 랭킹 서버 연결)
 - `.gitignore` — `node_modules/`, `www/`, `android/`, 서명 키(`*.keystore`, `*.jks`) 등 빌드 산출물 제외
 

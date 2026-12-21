@@ -1642,7 +1642,7 @@
     outline: 3px solid #ff8a1e;
     outline-offset: 2px;
   }
-  .lobby-icon-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+  .lobby-icon-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
   .lobby-icon-btn {
     position: relative;
     display: flex;
@@ -3161,6 +3161,142 @@
     .gm-btn { height: 48px; font-size: 20px; }
     .gm-btn-row .gm-btn { font-size: 20px; }
   }
+
+  /* =====================================================================
+     🗺️ 맵 에디터 (1단계 · 나만의 맵 만들기) — 밝은 캐주얼 톤
+     ===================================================================== */
+  .editor-screen {
+    position: fixed; inset: 0; z-index: 96;
+    display: flex; justify-content: center;
+    background:
+      radial-gradient(120% 46% at 50% -6%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+      radial-gradient(95% 36% at 50% 108%, #ffe6ad 0%, rgba(255, 230, 173, 0) 72%),
+      linear-gradient(180deg, #e2f3ff 0%, #f5faff 42%, #fff7e8 100%);
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y;
+    padding: calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .editor-screen.hidden { display: none; }
+  .ed-inner { width: 100%; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
+  .ed-top { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+  .ed-title { flex: 1 1 auto; margin: 0; font-size: 17px; font-weight: 900; color: #17365c; letter-spacing: -0.4px; white-space: nowrap; }
+  .ed-pill {
+    flex: none; height: 32px; padding: 0 11px; border-radius: 999px; border: 1.5px solid #bfe1ff;
+    background: #ffffff; color: #2a64a8; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px;
+    box-shadow: 0 3px 0 #a9d2f5, inset 0 1px 0 #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; white-space: nowrap;
+  }
+  .ed-pill.blue { background: linear-gradient(180deg, #8bd8ff 0%, #2f90ea 55%, #1a6ed4 100%); border-color: #1a66c4; color: #fff; box-shadow: 0 3px 0 #134f9c, inset 0 1px 0 rgba(255,255,255,.5); text-shadow: 0 1px 0 rgba(10,60,130,.5); }
+  .ed-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9d2f5; }
+  .ed-meta { display: flex; gap: 6px; }
+  .ed-name { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #bfdcfa; background: #fff; color: #17324f; font-family: inherit; font-size: 13px; font-weight: 800; box-shadow: inset 0 1px 2px rgba(40,90,140,.12); }
+  .ed-name::placeholder { color: #93aac2; font-weight: 700; }
+  .ed-name:focus, .ed-time:focus { outline: none; border-color: #2f90ea; box-shadow: 0 0 0 3px rgba(47,144,234,.18); }
+  .ed-time { flex: none; width: 92px; height: 34px; padding: 0 6px; border-radius: 12px; border: 1.5px solid #bfdcfa; background: #fff; color: #17324f; font-family: inherit; font-size: 12px; font-weight: 900; }
+  .ed-badges { display: flex; align-items: center; gap: 4px; min-height: 22px; flex-wrap: nowrap; overflow: hidden; }
+  .ed-badge { flex: none; display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; border: 1.5px solid; font-size: 10px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.45; }
+  .ed-badge.ok { color: #1d6b2f; background: #ebfbee; border-color: #8ce99a; }
+  .ed-badge.no { color: #b0242e; background: #fff0f0; border-color: #ffa8a8; }
+  .ed-badge.info { color: #1e5fa8; background: #eef7ff; border-color: #bfe1ff; }
+  .ed-badge.verified { color: #7a4b00; background: #fff6d6; border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.35); }
+  .ed-badge.hidden { display: none; }
+  .ed-board-wrap { display: flex; justify-content: center; }
+  .ed-board {
+    --cs: min(39px, calc((100vw - 22px) / 9));
+    width: calc(var(--cs) * 9); height: calc(var(--cs) * 11);
+    display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(11, 1fr);
+    border-radius: 12px; overflow: hidden;
+    border: 3px solid #8a5a2b;
+    box-shadow: 0 0 0 2px #ffd43b, 0 0 0 4px #7c4a12, 0 8px 16px rgba(60, 30, 5, 0.35);
+    background: #130d08;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    cursor: crosshair;
+  }
+  .ed-cell { position: relative; overflow: hidden; touch-action: none; }
+  .ed-cell.ed-t0 { background: #130d08; }
+  .ed-cell.ed-t1 { background: linear-gradient(180deg, #a46d3f 0%, #8c5a32 45%, #744a28 100%); box-shadow: inset 1px 1px 0 #b57c4a, inset -1px -1px 0 #5c3a1f; }
+  .ed-cell.ed-t2 { background: linear-gradient(135deg, #77828d 0%, #56606a 50%, #3a434b 100%); box-shadow: inset 2px 2px 0 rgba(200,214,226,.38), inset -2px -2px 0 rgba(12,17,22,.5); }
+  .ed-cell.ed-t7 { background: linear-gradient(180deg, #7d6c58 0%, #655644 45%, #4d4032 100%); box-shadow: inset 1px 1px 0 rgba(255,235,200,.28), inset -1px -1px 0 #2a2118; }
+  .ed-cell.ed-t6 { background: radial-gradient(circle at 50% 52%, #ffe066 0 16%, #d98a12 17% 24%, rgba(0,0,0,0) 25%), linear-gradient(180deg, #a46d3f 0%, #8c5a32 45%, #744a28 100%); box-shadow: inset 0 0 6px rgba(255, 214, 80, .55), inset 1px 1px 0 #b57c4a; }
+  .ed-cell.ed-t4 { background: #1b130d; }
+  .ed-cell.ed-t4::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(180deg, #ffd43b 0 5px, rgba(0,0,0,0) 5px 13px) center / 58% 100% no-repeat,
+      linear-gradient(90deg, rgba(0,0,0,0) 0 22%, #c98b4a 22% 34%, rgba(0,0,0,0) 34% 66%, #c98b4a 66% 78%, rgba(0,0,0,0) 78%) center / 100% 100% no-repeat;
+  }
+  .ed-cell.ed-t8, .ed-cell.ed-t9 { background: linear-gradient(180deg, #2c3a46 0%, #1f2a33 50%, #151d24 100%); box-shadow: inset 0 0 0 2px rgba(142, 202, 230, .45); }
+  .ed-arrow { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: #8ecae6; text-shadow: 0 0 6px rgba(142,202,230,.8); line-height: 1; }
+  .ed-gold { position: absolute; left: 50%; top: 50%; width: 60%; height: 60%; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd43b 46%, #e8930c 100%);
+    box-shadow: 0 0 0 2px #9a5b00, inset 0 0 0 2px #ffe680, 0 0 7px rgba(255, 212, 59, .85); }
+  .ed-sprite { position: absolute; left: 50%; top: 50%; width: 92%; height: 92%; transform: translate(-50%, -50%); object-fit: contain; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
+  .ed-sprite.ed-enemy { width: 82%; height: 82%; }
+  .ed-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .ed-tool { height: 48px; padding: 2px 0; border-radius: 11px; border: 1.5px solid #bfe1ff; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+    box-shadow: 0 3px 0 rgba(90, 160, 225, 0.35), inset 0 1px 0 #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
+  .ed-tool .et-ico { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .ed-tool .et-label { font-size: 8.5px; font-weight: 900; letter-spacing: -0.45px; color: #2a64a8; white-space: nowrap; line-height: 1.1; pointer-events: none; }
+  .ed-tool.active { border-color: #e08a00; background: linear-gradient(180deg, #fff3c2 0%, #ffe066 100%); box-shadow: 0 2px 0 #c27a00, 0 0 0 2px rgba(255, 212, 59, 0.65); }
+  .ed-tool.active .et-label { color: #6b3b00; }
+  .et-sw { width: 18px; height: 18px; border-radius: 4px; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+  .sw-air { background: #130d08; }
+  .sw-dirt { background: linear-gradient(180deg, #a46d3f, #744a28); }
+  .sw-rock { background: linear-gradient(135deg, #77828d, #3a434b); }
+  .sw-hard { background: linear-gradient(180deg, #7d6c58, #4d4032); }
+  .sw-ladder { background: repeating-linear-gradient(180deg, #ffd43b 0 3px, #1b130d 3px 6px); box-shadow: inset 3px 0 0 #c98b4a, inset -3px 0 0 #c98b4a, inset 0 0 0 1px rgba(0,0,0,.35); }
+  .sw-gold { background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd43b 46%, #e8930c 100%); border-radius: 50%; box-shadow: 0 0 0 1.5px #9a5b00; }
+  .sw-buried { background: radial-gradient(circle at 50% 52%, #ffe066 0 28%, #d98a12 29% 40%, rgba(0,0,0,0) 41%), linear-gradient(180deg, #a46d3f, #744a28); }
+  .et-arrow { font-size: 17px; font-weight: 900; color: #2a86c8; line-height: 1; }
+  .et-sprite { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; }
+  .et-emoji { font-size: 15px; line-height: 1; }
+  .ed-actions { display: flex; flex-direction: column; gap: 5px; }
+  .ed-row { display: flex; gap: 5px; }
+  .ed-btn { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px;
+    border-radius: 12px; font-family: inherit; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .06s, box-shadow .06s, filter .06s; }
+  .ed-btn.sm { height: 32px; font-size: 10.5px; border-radius: 10px; }
+  .ed-btn.md { height: 36px; font-size: 12.5px; }
+  .ed-btn.lg { height: 48px; font-size: 15px; border-radius: 14px; }
+  .ed-btn.yellow { border: 2px solid #e08a00; background: linear-gradient(180deg, #fff07a 0%, #ffd43b 46%, #f7a81a 100%); color: #4a2400; box-shadow: 0 4px 0 #c27a00, inset 0 2px 0 rgba(255,255,255,.8); }
+  .ed-btn.blue { border: 2px solid #1a66c4; background: linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%); color: #fff; box-shadow: 0 4px 0 #134f9c, inset 0 2px 0 rgba(255,255,255,.55); text-shadow: 0 1.5px 0 rgba(12, 66, 140, .6); }
+  .ed-btn.blue.off { filter: grayscale(.55); opacity: .62; }
+  .ed-btn.ghost { border: 1.5px solid #b9dcf8; background: linear-gradient(180deg, #ffffff 0%, #e9f4ff 100%); color: #2a64a8; box-shadow: 0 3px 0 #a9cbee, inset 0 1px 0 #fff; }
+  .ed-btn.ghost.danger { color: #b8375a; border-color: #ffc9da; background: linear-gradient(180deg, #ffffff 0%, #fff0f5 100%); box-shadow: 0 3px 0 #f3b6c9, inset 0 1px 0 #fff; }
+  .ed-btn:active { transform: translateY(2px); filter: brightness(1.04); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+  .ed-sheet { position: fixed; inset: 0; z-index: 190; display: flex; align-items: flex-end; justify-content: center; padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); background: rgba(9, 22, 42, 0.56); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .ed-sheet.hidden { display: none; }
+  .ed-sheet-card { width: 100%; max-width: 400px; max-height: 78dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; border: 2px solid #c6e4ff; background: linear-gradient(180deg, #f1f9ff 0%, #ffffff 46%, #f2f9ff 100%); box-shadow: 0 0 0 3px rgba(255,255,255,.55), 0 20px 48px rgba(6, 26, 56, .5); animation: edSheetUp .2s ease-out; }
+  @keyframes edSheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ed-sheet-head { position: relative; display: flex; align-items: center; gap: 7px; padding: 12px 54px 12px 16px; background: linear-gradient(180deg, #57b6ff 0%, #2e8fe9 56%, #1d6ed0 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.45); }
+  .ed-sheet-head h2 { margin: 0; font-size: 17px; font-weight: 900; color: #fff; text-shadow: 0 1.5px 0 rgba(14, 70, 140, .6); white-space: nowrap; }
+  .ed-sheet-count { flex: 1 1 auto; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.88); }
+  .ed-sheet-head .ed-mini { background: linear-gradient(180deg, #fff3b0 0%, #ffd43b 100%); border: 1.5px solid #e08a00; color: #4a2400; box-shadow: 0 2px 0 #c27a00; }
+  .ed-sheet-x { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+  .ed-maps-list { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .ed-empty { padding: 26px 10px; text-align: center; font-size: 12.5px; font-weight: 800; color: #5c7a99; line-height: 1.6; }
+  .ed-map-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 14px; background: #fff; border: 1.5px solid #d3e9ff; box-shadow: 0 2px 0 rgba(120,170,220,.18), inset 0 1px 0 #fff; }
+  .ed-map-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ed-map-name { font-size: 13.5px; font-weight: 900; color: #17365c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-map-meta { font-size: 10.5px; font-weight: 800; color: #5c7a99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-map-meta .ed-ver { font-style: normal; color: #b06a00; }
+  .ed-map-btns { flex: none; display: flex; gap: 4px; }
+  .ed-mini { height: 30px; padding: 0 8px; border-radius: 9px; border: 1.5px solid #b9dcf8; background: linear-gradient(180deg, #fff, #e9f4ff); color: #2a64a8; font-family: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; white-space: nowrap; }
+  .ed-mini.blue { border-color: #1a66c4; background: linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%); color: #fff; box-shadow: 0 2px 0 #134f9c; }
+  .ed-mini.danger { color: #c2255c; border-color: #ffc9da; background: #fff0f5; padding: 0 7px; }
+  .ed-mini:active { transform: translateY(1px); }
+  .ed-mp .modal-head h2 { font-size: 16px; }
+  .ed-mp-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .ed-mp-desc { margin: 0; font-size: 12.5px; font-weight: 800; color: #35506e; line-height: 1.55; white-space: pre-line; word-break: keep-all; text-align: center; }
+  .ed-code { width: 100%; box-sizing: border-box; resize: none; border-radius: 12px; border: 1.5px solid #bfdcfa; background: #ffffff; color: #17324f; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; line-height: 1.45; padding: 9px 10px; word-break: break-all; -webkit-user-select: text; user-select: text; }
+  .ed-code:focus { outline: none; border-color: #2f90ea; box-shadow: 0 0 0 3px rgba(47, 144, 234, 0.18); }
+  .ed-mp-msg { margin: 0; min-height: 15px; font-size: 11px; font-weight: 800; color: #d6333f; text-align: center; }
+  .ed-mp-msg.ok { color: #2b8a3e; }
+  .lobby-ver { align-self: center; margin-top: -1px; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; color: #8aa6c2; opacity: .9; line-height: 1.2; }
+  @media (max-height: 720px) {
+    .ed-board { --cs: min(34px, calc((100vw - 22px) / 9)); }
+    .ed-tool { height: 44px; }
+    .ed-btn.lg { height: 44px; }
+  }
 </style>
 </head>
 <body>
@@ -3316,13 +3452,74 @@
       <button class="lobby-start-btn" id="lobbyStartBtn" type="button">게임시작</button>
       <div class="lobby-start-cost" id="lobbyStartCost">♥ -1</div>
       <div class="lobby-icon-row">
+        <button class="lobby-icon-btn lobby-map-btn" id="lobbyMapBtn" type="button" aria-label="맵 만들기 (나만의 스테이지 에디터)"><span class="lib-ico" aria-hidden="true">🗺️</span><span class="lib-label">맵 만들기</span></button>
         <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적"><span class="lib-ico" aria-hidden="true">🎯</span><span class="lib-label">미션·업적</span><span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span></button>
         <button class="lobby-icon-btn" id="lobbySoundBtn" type="button" aria-pressed="false"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span><span class="lib-label" id="lobbySoundLabel">사운드</span></button>
         <button class="lobby-icon-btn" id="lobbyTitleBtn" type="button"><span class="lib-ico" aria-hidden="true">🏠</span><span class="lib-label">타이틀</span></button>
       </div>
+      <div class="lobby-ver" id="lobbyVer" aria-hidden="true"></div>
     </div>
   </div>
 </div>
+
+<!-- 🗺️ 맵 에디터 (1단계 · 나만의 맵 만들기) -->
+<div class="editor-screen hidden" id="editorScreen">
+  <div class="ed-inner">
+    <div class="ed-top">
+      <button class="ed-pill" id="edBackBtn" type="button" aria-label="로비로 돌아가기">← 로비</button>
+      <h2 class="ed-title">🗺️ 맵 만들기</h2>
+      <button class="ed-pill blue" id="edMapsBtn" type="button">📚 내 맵 0</button>
+    </div>
+    <div class="ed-meta">
+      <input class="ed-name" id="edName" type="text" maxlength="20" placeholder="맵 이름 (최대 20자)" autocomplete="off" />
+      <select class="ed-time" id="edTime" aria-label="제한 시간">
+        <option value="60">⏱ 60초</option>
+        <option value="90">⏱ 90초</option>
+        <option value="120">⏱ 120초</option>
+      </select>
+    </div>
+    <div class="ed-badges" aria-live="polite">
+      <span class="ed-badge no" id="edBadgeMole">🐹 두더지 필요</span>
+      <span class="ed-badge no" id="edBadgeGold">🪙 황금 필요</span>
+      <span class="ed-badge info" id="edBadgeEnemy">👾 방해꾼 0</span>
+      <span class="ed-badge verified hidden" id="edBadgeVerified">✓ 검증됨</span>
+    </div>
+    <div class="ed-board-wrap">
+      <div class="ed-board" id="edBoard" role="grid" aria-label="맵 격자 9×11 — 도구를 고르고 탭하거나 드래그해서 칠하세요"></div>
+    </div>
+    <div class="ed-palette" id="edPalette" role="toolbar" aria-label="타일 팔레트"></div>
+    <div class="ed-actions">
+      <div class="ed-row">
+        <button class="ed-btn ghost sm" id="edTplBlankBtn" type="button">📄 빈 광산</button>
+        <button class="ed-btn ghost sm" id="edTplSampleBtn" type="button">⛏️ 샘플 광산</button>
+        <button class="ed-btn ghost sm" id="edUndoBtn" type="button">↩ 되돌리기</button>
+        <button class="ed-btn ghost sm danger" id="edClearBtn" type="button">🧹 전체 지우기</button>
+      </div>
+      <div class="ed-row">
+        <button class="ed-btn yellow lg" id="edSaveBtn" type="button">💾 저장</button>
+        <button class="ed-btn blue lg" id="edTestBtn" type="button">▶ 테스트 플레이</button>
+      </div>
+      <div class="ed-row">
+        <button class="ed-btn ghost md" id="edShareBtn" type="button">📋 공유 코드 복사</button>
+        <button class="ed-btn ghost md" id="edImportBtn" type="button">📥 코드 불러오기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 📚 내 맵 목록 시트 -->
+<div class="ed-sheet hidden" id="edMapsPanel" role="dialog" aria-modal="true" aria-labelledby="edMapsTitle">
+  <div class="ed-sheet-card">
+    <div class="ed-sheet-head">
+      <h2 id="edMapsTitle">📚 내 맵</h2>
+      <span class="ed-sheet-count" id="edMapsCount"></span>
+      <button class="ed-mini" id="edNewMapBtn" type="button">＋ 새 맵</button>
+      <button class="modal-close ed-sheet-x" id="edMapsCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="ed-maps-list" id="edMapsList"></div>
+  </div>
+</div>
+
 <div class="wrap hidden" id="gameScreen">
   <header>
     <div class="top-row">
@@ -3600,6 +3797,47 @@
   </div>
 </div>
 
+<!-- 🗺️ 맵 에디터 보조 모달: 확인 · 공유 코드 · 코드 불러오기 -->
+<div class="modal hidden" id="edConfirmModal" role="dialog" aria-modal="true" aria-labelledby="edConfirmTitle">
+  <div class="modal-panel ed-mp">
+    <div class="modal-head"><h2 id="edConfirmTitle">확인</h2></div>
+    <div class="ed-mp-body">
+      <p class="ed-mp-desc" id="edConfirmMsg"></p>
+      <div class="ed-row">
+        <button class="ed-btn yellow md" id="edConfirmOkBtn" type="button">확인</button>
+        <button class="ed-btn ghost md" id="edConfirmCancelBtn" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal hidden" id="edShareModal" role="dialog" aria-modal="true" aria-labelledby="edShareTitle">
+  <div class="modal-panel ed-mp">
+    <div class="modal-head"><h2 id="edShareTitle">📋 공유 코드</h2><button class="modal-close" id="edShareCloseBtn" type="button" aria-label="닫기">✕</button></div>
+    <div class="ed-mp-body">
+      <p class="ed-mp-desc" id="edShareDesc">이 코드를 카톡·문자로 보내면 친구가 그대로 불러올 수 있어요.</p>
+      <textarea class="ed-code" id="edShareCode" readonly rows="3" spellcheck="false" aria-label="공유 코드"></textarea>
+      <div class="ed-row">
+        <button class="ed-btn yellow md" id="edShareCopyBtn" type="button">📋 다시 복사</button>
+        <button class="ed-btn ghost md" id="edShareDoneBtn" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal hidden" id="edImportModal" role="dialog" aria-modal="true" aria-labelledby="edImportTitle">
+  <div class="modal-panel ed-mp">
+    <div class="modal-head"><h2 id="edImportTitle">📥 공유 코드 불러오기</h2><button class="modal-close" id="edImportCloseBtn" type="button" aria-label="닫기">✕</button></div>
+    <div class="ed-mp-body">
+      <p class="ed-mp-desc">받은 <b>GM1:…</b> 코드를 붙여넣어 주세요.</p>
+      <textarea class="ed-code" id="edImportInput" rows="3" placeholder="GM1:..." spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="붙여넣을 공유 코드"></textarea>
+      <p class="ed-mp-msg" id="edImportMsg" role="status"></p>
+      <div class="ed-row">
+        <button class="ed-btn blue md" id="edImportDoBtn" type="button">불러오기</button>
+        <button class="ed-btn ghost md" id="edImportCancelBtn" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast hidden" id="toast"></div>
 
 <script>
@@ -3652,6 +3890,11 @@
   const TEST_KEY = 'goldenMole.testmode.v1'; // 개발자 테스트 모드(31판 전체 해금) 저장 키
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
+  // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
+  const APP_VERSION = '4.1.0';
+  // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
+  const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
+  const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
   // ===== 🧩 신규 타일 =====
   const TILE_HARD = 7;    // 단단한 흙(금 간 돌흙) — 1번 파면 금이 가고 2번째에 구덩이로 뚫린다
   const TILE_ONE_L = 8;   // ← 일방통행 발판 — 왼쪽으로만 들어가고 나갈 수 있다
@@ -3746,6 +3989,50 @@
   const lobbySoundLabel = document.getElementById('lobbySoundLabel');
   const lobbyTitleBtn = document.getElementById('lobbyTitleBtn');
   const lobbyMissionBtn = document.getElementById('lobbyMissionBtn');
+  const lobbyMapBtn = document.getElementById('lobbyMapBtn');
+  const lobbyVer = document.getElementById('lobbyVer');
+  // 🗺️ 맵 에디터 요소
+  const editorScreen = document.getElementById('editorScreen');
+  const edBoard = document.getElementById('edBoard');
+  const edPalette = document.getElementById('edPalette');
+  const edNameInput = document.getElementById('edName');
+  const edTimeSelect = document.getElementById('edTime');
+  const edBadgeMole = document.getElementById('edBadgeMole');
+  const edBadgeGold = document.getElementById('edBadgeGold');
+  const edBadgeEnemy = document.getElementById('edBadgeEnemy');
+  const edBadgeVerified = document.getElementById('edBadgeVerified');
+  const edMapsBtn = document.getElementById('edMapsBtn');
+  const edBackBtn = document.getElementById('edBackBtn');
+  const edTplBlankBtn = document.getElementById('edTplBlankBtn');
+  const edTplSampleBtn = document.getElementById('edTplSampleBtn');
+  const edUndoBtn = document.getElementById('edUndoBtn');
+  const edClearBtn = document.getElementById('edClearBtn');
+  const edSaveBtn = document.getElementById('edSaveBtn');
+  const edTestBtn = document.getElementById('edTestBtn');
+  const edShareBtn = document.getElementById('edShareBtn');
+  const edImportBtn = document.getElementById('edImportBtn');
+  const edMapsPanel = document.getElementById('edMapsPanel');
+  const edMapsCount = document.getElementById('edMapsCount');
+  const edMapsList = document.getElementById('edMapsList');
+  const edNewMapBtn = document.getElementById('edNewMapBtn');
+  const edMapsCloseBtn = document.getElementById('edMapsCloseBtn');
+  const edConfirmModal = document.getElementById('edConfirmModal');
+  const edConfirmTitle = document.getElementById('edConfirmTitle');
+  const edConfirmMsg = document.getElementById('edConfirmMsg');
+  const edConfirmOkBtn = document.getElementById('edConfirmOkBtn');
+  const edConfirmCancelBtn = document.getElementById('edConfirmCancelBtn');
+  const edShareModal = document.getElementById('edShareModal');
+  const edShareDesc = document.getElementById('edShareDesc');
+  const edShareCode = document.getElementById('edShareCode');
+  const edShareCopyBtn = document.getElementById('edShareCopyBtn');
+  const edShareDoneBtn = document.getElementById('edShareDoneBtn');
+  const edShareCloseBtn = document.getElementById('edShareCloseBtn');
+  const edImportModal = document.getElementById('edImportModal');
+  const edImportInput = document.getElementById('edImportInput');
+  const edImportMsg = document.getElementById('edImportMsg');
+  const edImportDoBtn = document.getElementById('edImportDoBtn');
+  const edImportCancelBtn = document.getElementById('edImportCancelBtn');
+  const edImportCloseBtn = document.getElementById('edImportCloseBtn');
   const lobbyMissionDot = document.getElementById('lobbyMissionDot');
   const lobbyGift = document.getElementById('lobbyGift');
   const lobbyGiftTxt = document.getElementById('lobbyGiftTxt');
@@ -5840,6 +6127,7 @@
     return changed;
   }
   function bumpDaily(id, n = 1) {
+    if (customStage) return;   // 🧪 커스텀 맵 테스트 플레이는 일일 미션에 반영하지 않는다
     const d = ensureDaily();
     const m = DAILY_MISSIONS.find(x => x.id === id);
     if (!m) return;
@@ -5855,6 +6143,7 @@
     if (!missionModal.classList.contains('hidden')) renderMissionModal();
   }
   function bumpStat(name, n = 1) {
+    if (customStage) return;   // 🧪 커스텀 맵 테스트 플레이는 업적 통계에 반영하지 않는다
     ensureAchievements();
     profile.stats[name] = clampInt((profile.stats[name] || 0) + n, 0, 999999, 0);
     checkAchievements();
@@ -6510,6 +6799,9 @@
     armGestureGuard();   // 🔒 로비 전환 시점에도 제스처 기반 뒤로가기 가드 보장
     running = false;
     finishing = false;
+    customStage = null;   // 🧪 테스트 플레이 중이었다면 정규 모드로 복귀
+    closeEdPanels();
+    editorScreen.classList.add('hidden');
     endTutorial(false);
     touchStart = null;
     pointerStart = null;
@@ -6998,8 +7290,8 @@
 
   // ===== 스테이지 로드 =====
   function loadStage(idx) {
-    const s = STAGES[idx];
-    stageLabel.textContent = `🏠 ${s.name} (${idx + 1}/${STAGES.length})`;
+    const s = customStage || STAGES[idx];
+    stageLabel.textContent = customStage ? `🏠 ${s.name} · 테스트` : `🏠 ${s.name} (${idx + 1}/${STAGES.length})`;
     // 보너스는 황금 3개째에 🐛 지렁이 / 🐌 달팽이 중 랜덤 1종만 한 번 등장한다 (4개째엔 추가 없음)
     bonusPlan = { type: null, spawned: false };
     legendEnemies.textContent = s.legend;
@@ -7042,7 +7334,8 @@
     bonuses = [];
     collected = 0;
     score = 0;
-    timeLeft = TOTAL_TIME;
+    roundTimeLimit = (customStage && customStage.time) ? customStage.time : TOTAL_TIME;
+    timeLeft = roundTimeLimit;
     feastTimer = 0;
     combo = 0;
     comboTimer = 0;
@@ -7576,6 +7869,7 @@
       }
       currentRunFree = freeRetry;
       pendingStartIdx = null;
+      customStage = null;   // 정규 31판 시작 — 혹시 남아 있던 테스트 플레이 상태를 끊는다
       // ⚡ 화면 전환·첫 렌더링을 저장/네트워크 await 보다 먼저 같은 태스크에서 끝낸다 (암전 프레임 방지)
       stageIdx = idx;
       overlay.classList.add('hidden');
@@ -7637,6 +7931,7 @@
 
   // 결과 화면 우측에 떠 있는 작은 광고 배지 (실패: +15초 이어하기 · 클리어: 점수 2배)
   function renderResultAdActions() {
+    if (customStage) { ovAdActions.innerHTML = ''; return; }   // 🧪 테스트 플레이에는 광고·보상 없음
     if (!lastResult) { ovAdActions.innerHTML = ''; return; }
     let html = '';
     if (lastResult.cleared) {
@@ -7672,8 +7967,39 @@
       finalScore += timeBonus;
       score = finalScore;
       stars = calcStars(true, timeAtEnd, finalScore);
-      if (!currentRunFree) await refundHeart(); // 클리어 시 사용한 하트 1개 반환 → 실질 소모 없음 (무료 재도전은 애초에 차감하지 않아 반환도 없다)
+      if (!currentRunFree && !customStage) await refundHeart(); // 클리어 시 사용한 하트 1개 반환 → 실질 소모 없음 (무료 재도전·테스트 플레이는 차감·반환 없음)
     }
+
+    // 🧪 커스텀 맵 테스트 플레이 — 하트·진행도·주간 랭킹·미션·업적 기록 없이 결과 화면만 띄운다
+    if (customStage) {
+      if (cleared) edMarkVerified();   // 클리어 시 '검증됨 ✓' 배지 기록
+      finishing = false;
+      lastResult = {
+        cleared, stage: -1, finalScore, timeBonus, timeAtEnd, stars,
+        failTitle: failTitle || '', failReasonHtml: failReasonHtml || '', doubled: false, custom: true
+      };
+      preResultProfile = null;
+      overlay.classList.toggle('is-clear', cleared);
+      overlay.classList.toggle('is-fail', !cleared);
+      ovStars.style.display = cleared ? '' : 'none';
+      ovStars.innerHTML = starsHtml(stars);
+      ovTitle.textContent = cleared ? '테스트 플레이 성공! 🎉' : `테스트 플레이 · ${failTitle}`;
+      ovDesc.innerHTML = cleared
+        ? `맵 <b>${escHtml(customStage.name)}</b>이 <b>검증됨 ✓</b>으로 기록되었어요<br>하트·랭킹·진행도에는 반영되지 않아요`
+        : `${failReasonHtml || ''}<br>하트 소모 없음 · 편집 내용은 그대로 유지돼요`;
+      if (ovScore) ovScore.textContent = fmt(finalScore);
+      if (ovRetryBtn) ovRetryBtn.textContent = '다시 테스트';
+      if (ovRewardBar) ovRewardBar.style.display = 'none';
+      startBtn.textContent = '에디터로 돌아가기';
+      startBtn.dataset.next = 'editor';
+      setOverlayMood(cleared ? 'cheer' : (failMood || 'cry'));
+      overlay.classList.remove('hidden');
+      renderResultAdActions();
+      updateHUD();
+      updateHeartUI();
+      return;
+    }
+
     await recordResult({ stage: stageIdx, cleared, stars, finalScore });
     finishing = false;
 
@@ -7702,6 +8028,7 @@
     ovDesc.innerHTML = resultDescHtml(lastResult);
     if (ovScore) ovScore.textContent = fmt(finalScore);
     if (ovRetryBtn) ovRetryBtn.textContent = '다시하기';
+    if (ovRewardBar) ovRewardBar.style.display = '';
     updateOverlayRewardBar();
     startBtn.textContent = btnText;
     startBtn.dataset.next = nextAttr;
@@ -7911,8 +8238,10 @@
       spawnBonus(bonusPlan.type);
     }
     // 🏆 업적: 첫 황금 캐기 · 매장 황금 발굴자
-    if (buried) bumpStat('buriedGold', 1);
-    checkAchievements();
+    if (!customStage) {   // 🧪 테스트 플레이는 업적·미션 기록을 건드리지 않는다
+      if (buried) bumpStat('buriedGold', 1);
+      checkAchievements();
+    }
     updateHUD();
     if (collected >= goldTotal) {
       finishStage(true, '');
@@ -7936,7 +8265,7 @@
     if (reviveGrace > 0) reviveGrace = Math.max(0, reviveGrace - dt);
     if (timeLeft <= 0) {
       timeLeft = 0;
-      finishStage(false, '시간 종료!', '제한 시간 60초가 모두 지났습니다.', 'cry');
+      finishStage(false, '시간 종료!', `제한 시간 ${Math.round(roundTimeLimit)}초가 모두 지났습니다.`, 'cry');
       return;
     }
     if (!chaseActive && timeLeft <= CHASE_AT) triggerChase();
@@ -9700,6 +10029,755 @@
     openConsentModal(enterLobby);
   }
 
+  // =====================================================================
+  // 🗺️ 맵 에디터 (1단계 · 오프라인 완전 동작 / 서버 비용 0원)
+  //   · 기존 31판(STAGES)과 완전히 분리: 하트 차감·클리어 진행도·주간 랭킹·일일 미션에 반영하지 않는다
+  //   · 저장: localStorage 전용 키 2개 (목록 gm_custom_stages_v1 · 편집 중 자동 저장 gm_custom_draft_v1)
+  //   · 타일 코드는 index.html 의 실제 규격 그대로: 0 빈칸 · 1 흙 · 2 암반 · 4 사다리 · 6 묻힌 황금 · 7 단단한 흙 · 8 ←일방통행 · 9 →일방통행
+  //     (구덩이 3 은 파면 생기는 플레이 중 상태라 편집 대상이 아니다. 황금은 tile 문자열이 아니라 golds 좌표 배열로 저장된다.)
+  //   · 공유 코드: GM1:<base64url(바이너리)> — 이름·제한시간·타일(4bit)·황금·두더지·방해꾼·체크섬
+  // =====================================================================
+  const CUSTOM_MAX_MAPS = 20;
+  const CUSTOM_MAX_ENEMIES = 5;
+  const CUSTOM_TIMES = [60, 90, 120];
+  const CUSTOM_VALID_TILES = [0, 1, 2, 4, 6, TILE_HARD, TILE_ONE_L, TILE_ONE_R];
+  const CUSTOM_ENEMY_TYPES = ['cat', 'badger', 'fox'];
+  const ED_TOOLS = [
+    { id: 'air', label: '빈칸', ico: '<span class="et-sw sw-air"></span>' },
+    { id: 'dirt', label: '흙', ico: '<span class="et-sw sw-dirt"></span>' },
+    { id: 'rock', label: '암반', ico: '<span class="et-sw sw-rock"></span>' },
+    { id: 'hard', label: '단단흙', ico: '<span class="et-sw sw-hard"></span>' },
+    { id: 'ladder', label: '사다리', ico: '<span class="et-sw sw-ladder"></span>' },
+    { id: 'gold', label: '황금', ico: '<span class="et-sw sw-gold"></span>' },
+    { id: 'buried', label: '묻힌황금', ico: '<span class="et-sw sw-buried"></span>' },
+    { id: 'oneL', label: '← 일방', ico: '<span class="et-arrow">←</span>' },
+    { id: 'oneR', label: '→ 일방', ico: '<span class="et-arrow">→</span>' },
+    { id: 'mole', label: '두더지', ico: '<img class="et-sprite" src="sprite-mole.png" alt="" draggable="false">' },
+    { id: 'cat', label: '고양이', ico: '<img class="et-sprite" src="sprite-cat.png" alt="" draggable="false">' },
+    { id: 'badger', label: '오소리', ico: '<img class="et-sprite" src="sprite-badger.png" alt="" draggable="false">' },
+    { id: 'fox', label: '여우', ico: '<img class="et-sprite" src="sprite-fox.png" alt="" draggable="false">' },
+    { id: 'eraser', label: '지우개', ico: '<span class="et-emoji">🧽</span>' }
+  ];
+  let ed = null;                 // 편집 중인 맵 상태 { id, name, time, tiles[99], golds[].player, enemies[], verified }
+  let edTool = 'dirt';           // 선택된 팔레트 도구
+  let edUndo = [];               // 되돌리기 스낵샷 스택 (최대 40)
+  let edPainting = false;
+  let edPaintLast = -1;
+  let edConfirmCb = null;
+  let customStage = null;        // 🧪 테스트 플레이 중인 커스텀 스테이지 (null 이면 정규 31판)
+  let roundTimeLimit = TOTAL_TIME; // 이번 판 제한 시간(초) — 커스텀 맵은 60/90/120
+
+  function edIsSolidTile(v) { return v === 1 || v === 2 || v === 6 || v === TILE_HARD; }
+  function edCleanName(s) {
+    return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  }
+  function edTilesToMap(tiles) {
+    const map = [];
+    for (let y = 0; y < ROWS; y++) map.push(tiles.slice(y * COLS, (y + 1) * COLS).map(v => String(v)).join(''));
+    return map;
+  }
+
+  // ----- 저장소 -----
+  function edSanitizeRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (!Array.isArray(raw.map) || raw.map.length !== ROWS) return null;
+    const tiles = [];
+    for (let y = 0; y < ROWS; y++) {
+      const row = raw.map[y];
+      if (typeof row !== 'string' || row.length !== COLS) return null;
+      for (let x = 0; x < COLS; x++) {
+        const v = row.charCodeAt(x) - 48;
+        if (CUSTOM_VALID_TILES.indexOf(v) < 0) return null;
+        tiles.push(v);
+      }
+    }
+    const golds = [];
+    if (Array.isArray(raw.golds)) {
+      for (const g of raw.golds) {
+        if (!Array.isArray(g) || g.length !== 2) continue;
+        const x = Number(g[0]), y = Number(g[1]);
+        if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= COLS || y < 0 || y >= ROWS) continue;
+        const i = y * COLS + x;
+        if (edIsSolidTile(tiles[i]) || golds.indexOf(i) >= 0) continue;
+        golds.push(i);
+      }
+    }
+    let player = -1;
+    if (Array.isArray(raw.player) && raw.player.length === 2) {
+      const x = Number(raw.player[0]), y = Number(raw.player[1]);
+      if (Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < COLS && y >= 0 && y < ROWS && !edIsSolidTile(tiles[y * COLS + x])) player = y * COLS + x;
+    }
+    const enemies = [];
+    if (Array.isArray(raw.enemies)) {
+      for (const e of raw.enemies) {
+        if (enemies.length >= CUSTOM_MAX_ENEMIES) break;
+        if (!e || typeof e !== 'object') continue;
+        const x = Number(e.x), y = Number(e.y);
+        if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || x >= COLS || y < 0 || y >= ROWS) continue;
+        const i = y * COLS + x;
+        if (edIsSolidTile(tiles[i]) || i === player || golds.indexOf(i) >= 0 || enemies.some(o => o.i === i)) continue;
+        if (CUSTOM_ENEMY_TYPES.indexOf(e.type) < 0) continue;
+        enemies.push({ i, type: e.type, dir: Number(e.dir) < 0 ? -1 : 1 });
+      }
+    }
+    golds.sort((a, b) => a - b);
+    return {
+      id: typeof raw.id === 'string' && /^[a-z0-9]{1,24}$/i.test(raw.id) ? raw.id : null,
+      name: edCleanName(raw.name),
+      time: CUSTOM_TIMES.indexOf(Number(raw.time)) >= 0 ? Number(raw.time) : 60,
+      map: raw.map.slice(),
+      golds: golds.map(i => [i % COLS, Math.floor(i / COLS)]),
+      player: player >= 0 ? [player % COLS, Math.floor(player / COLS)] : null,
+      enemies: enemies.map(e => ({ x: e.i % COLS, y: Math.floor(e.i / COLS), type: e.type, dir: e.dir })),
+      verified: raw.verified === true,
+      createdAt: Number(raw.createdAt) || 0,
+      updatedAt: Number(raw.updatedAt) || 0
+    };
+  }
+  function edLoadCustomStages() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_STAGES_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.map(edSanitizeRecord).filter(Boolean).slice(0, CUSTOM_MAX_MAPS);
+    } catch (err) { return []; }
+  }
+  function edWriteCustomStages(list) {
+    try { localStorage.setItem(CUSTOM_STAGES_KEY, JSON.stringify(list.slice(0, CUSTOM_MAX_MAPS))); return true; }
+    catch (err) { return false; }
+  }
+  function edSaveDraft() {
+    if (!ed) return;
+    try { localStorage.setItem(CUSTOM_DRAFT_KEY, JSON.stringify(edToRecord(ed))); } catch (err) { /* 저장소 막힘 시 이번 세션만 유지 */ }
+  }
+  function edLoadDraft() {
+    try { const raw = JSON.parse(localStorage.getItem(CUSTOM_DRAFT_KEY) || 'null'); return raw ? edSanitizeRecord(raw) : null; }
+    catch (err) { return null; }
+  }
+
+  // ----- 편집 상태 ↔ 저장 레코드 -----
+  function edMakeBlank() {
+    return { id: null, name: '', time: 60, tiles: new Array(COLS * ROWS).fill(0), golds: [], player: 4, enemies: [], verified: false };
+  }
+  function edFromRecord(rec) {
+    const tiles = [];
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) tiles.push(rec.map[y].charCodeAt(x) - 48);
+    return {
+      id: rec.id || null,
+      name: edCleanName(rec.name),
+      time: CUSTOM_TIMES.indexOf(Number(rec.time)) >= 0 ? Number(rec.time) : 60,
+      tiles,
+      golds: (rec.golds || []).map(([x, y]) => y * COLS + x).sort((a, b) => a - b),
+      player: rec.player ? rec.player[1] * COLS + rec.player[0] : -1,
+      enemies: (rec.enemies || []).map(e => ({ i: e.y * COLS + e.x, type: e.type, dir: Number(e.dir) < 0 ? -1 : 1 })),
+      verified: rec.verified === true
+    };
+  }
+  function edToRecord(e) {
+    return {
+      id: e.id || null,
+      name: edCleanName(e.name),
+      time: CUSTOM_TIMES.indexOf(Number(e.time)) >= 0 ? Number(e.time) : 60,
+      map: edTilesToMap(e.tiles),
+      golds: e.golds.slice().sort((a, b) => a - b).map(i => [i % COLS, Math.floor(i / COLS)]),
+      player: e.player >= 0 ? [e.player % COLS, Math.floor(e.player / COLS)] : null,
+      enemies: e.enemies.map(en => ({ x: en.i % COLS, y: Math.floor(en.i / COLS), type: en.type, dir: Number(en.dir) < 0 ? -1 : 1 })),
+      verified: !!e.verified
+    };
+  }
+  function edGoldCount() {
+    if (!ed) return 0;
+    let n = ed.golds.length;
+    for (const t of ed.tiles) if (t === 6) n += 1;
+    return n;
+  }
+  function edValidate() {
+    const hasMole = !!ed && ed.player >= 0;
+    const gold = edGoldCount();
+    return { hasMole, gold, enemies: ed ? ed.enemies.length : 0, ok: hasMole && gold >= 1 };
+  }
+  function edIsBlank() {
+    if (!ed) return true;
+    return ed.golds.length === 0 && ed.enemies.length === 0 && ed.player === 4 && ed.tiles.every(t => t === 0);
+  }
+
+  // ----- 템플릿 -----
+  function edTemplateBlank() { return { tiles: new Array(COLS * ROWS).fill(0), golds: [], player: 4, enemies: [] }; }
+  function edTemplateSample() {
+    const tiles = [];
+    MAP_PATTERNS[0].forEach(row => row.split('').forEach(ch => tiles.push(Number(ch))));
+    const golds = MAP_GOLDS[0].map(([x, y]) => y * COLS + x).sort((a, b) => a - b);
+    const enemies = [{ x: 4, y: 2, dir: -1, type: 'cat' }, { x: 4, y: 4, dir: 1, type: 'cat' }].map(e => ({ i: e.y * COLS + e.x, type: e.type, dir: e.dir }));
+    return { tiles, golds, player: 0 * COLS + 4, enemies };
+  }
+
+  // ----- 팔레트로 칠하기 -----
+  function edApplyTool(i, tool) {
+    if (!ed || i < 0 || i >= COLS * ROWS) return false;
+    const before = JSON.stringify([ed.tiles, ed.golds, ed.player, ed.enemies]);
+    const setTile = (v) => { ed.tiles[i] = v; };
+    const dropGold = () => { ed.golds = ed.golds.filter(g => g !== i); };
+    const dropEnemy = () => { ed.enemies = ed.enemies.filter(en => en.i !== i); };
+    const clearForTerrain = () => {
+      dropGold(); dropEnemy();
+      if (ed.player === i) ed.player = -1;
+    };
+    switch (tool) {
+      case 'air': setTile(0); break;                                   // 빈칸: 지형만 비운다 (황금·두더지·방해꾼 유지)
+      case 'dirt': setTile(1); clearForTerrain(); break;
+      case 'rock': setTile(2); clearForTerrain(); break;
+      case 'hard': setTile(TILE_HARD); clearForTerrain(); break;
+      case 'ladder': setTile(4); clearForTerrain(); break;
+      case 'buried': setTile(6); clearForTerrain(); break;
+      case 'oneL': setTile(TILE_ONE_L); clearForTerrain(); break;
+      case 'oneR': setTile(TILE_ONE_R); clearForTerrain(); break;
+      case 'gold': {
+        if (ed.player === i || ed.golds.indexOf(i) >= 0) return false;  // 두더지·이미 황금 자리에는 못 놓는다
+        setTile(0); dropEnemy();
+        ed.golds.push(i); ed.golds.sort((a, b) => a - b);
+        break;
+      }
+      case 'eraser': setTile(0); dropGold(); dropEnemy(); break;       // 지우개: 지형+황금+방해꾼 제거 (두더지 위치는 유지)
+      case 'mole': {
+        if (ed.enemies.some(en => en.i === i)) return false;
+        dropGold();
+        const t = ed.tiles[i];
+        if (t !== 0) setTile(0);                                      // 두더지는 공기 칸에만 설 수 있다
+        ed.player = i;
+        break;
+      }
+      case 'cat': case 'badger': case 'fox': {
+        if (ed.player === i) return false;
+        const exist = ed.enemies.find(en => en.i === i);
+        if (exist) { exist.dir = -exist.dir; exist.type = tool; break; }   // 이미 있으면 방향 반전 + 종류 변경
+        if (ed.enemies.length >= CUSTOM_MAX_ENEMIES) { showToast(`방해꾼은 최대 ${CUSTOM_MAX_ENEMIES}마리까지 놓을 수 있어요`, 1600); return false; }
+        dropGold();
+        if (ed.tiles[i] !== 0) setTile(0);
+        ed.enemies.push({ i, type: tool, dir: 1 });
+        break;
+      }
+      default: return false;
+    }
+    const after = JSON.stringify([ed.tiles, ed.golds, ed.player, ed.enemies]);
+    if (after === before) return false;
+    edUndo.push(JSON.parse(before));
+    if (edUndo.length > 40) edUndo.shift();
+    ed.verified = false;   // 맵을 고치면 검증 배지는 다시 테스트 클리어로 받는다
+    edSaveDraft();
+    return true;
+  }
+
+  // ----- 렌더링 -----
+  function edCellHtml(i) {
+    const t = ed.tiles[i];
+    let cls = 'ed-cell ed-t' + t;
+    let inner = '';
+    if (t === TILE_ONE_L) inner = '<span class="ed-arrow">←</span>';
+    else if (t === TILE_ONE_R) inner = '<span class="ed-arrow">→</span>';
+    if (ed.player === i) {
+      cls += ' has-mole';
+      inner = '<img class="ed-sprite" src="sprite-mole.png" alt="" draggable="false">';
+    } else {
+      const en = ed.enemies.find(e => e.i === i);
+      if (en) {
+        cls += ' has-enemy';
+        inner = `<img class="ed-sprite ed-enemy" src="sprite-${en.type}.png" alt="" draggable="false" style="transform:translate(-50%,-50%) scaleX(${en.dir < 0 ? -1 : 1})">`;
+      } else if (ed.golds.indexOf(i) >= 0) {
+        inner = '<span class="ed-gold" aria-hidden="true"></span>';
+      }
+    }
+    return `<div class="${cls}" data-i="${i}"></div>`;
+  }
+  function edRenderBoard() {
+    if (!ed || !edBoard) return;
+    let html = '';
+    for (let i = 0; i < COLS * ROWS; i++) html += edCellHtml(i);
+    edBoard.innerHTML = html;
+  }
+  function edRenderBadges() {
+    if (!ed) return;
+    const v = edValidate();
+    edBadgeMole.className = 'ed-badge ' + (v.hasMole ? 'ok' : 'no');
+    edBadgeMole.textContent = v.hasMole ? '🐹 두더지 ✓' : '🐹 두더지 필요';
+    edBadgeGold.className = 'ed-badge ' + (v.gold >= 1 ? 'ok' : 'no');
+    edBadgeGold.textContent = v.gold >= 1 ? `🪙 황금 ${v.gold} ✓` : '🪙 황금 필요';
+    edBadgeEnemy.className = 'ed-badge info';
+    edBadgeEnemy.textContent = `👾 방해꾼 ${v.enemies}`;
+    edBadgeVerified.className = 'ed-badge verified' + (ed.verified ? '' : ' hidden');
+    edTestBtn.classList.toggle('off', !v.ok);
+  }
+  function edRenderPalette() {
+    if (!edPalette) return;
+    if (!edPalette.children.length) {
+      edPalette.innerHTML = ED_TOOLS.map(t => `<button class="ed-tool" type="button" data-tool="${t.id}" aria-label="${t.label}"><span class="et-ico">${t.ico}</span><span class="et-label">${t.label}</span></button>`).join('');
+    }
+    Array.prototype.forEach.call(edPalette.children, btn => btn.classList.toggle('active', btn.dataset.tool === edTool));
+  }
+  function edRefreshMapsCount() {
+    if (edMapsBtn) edMapsBtn.textContent = `📚 내 맵 ${edLoadCustomStages().length}`;
+  }
+  function edRenderAll() {
+    if (!ed) return;
+    edRenderPalette();
+    edRenderBoard();
+    edRenderBadges();
+    edRefreshMapsCount();
+  }
+
+  // ----- 화면 전환 -----
+  function closeEdPanels() {
+    if (edMapsPanel) edMapsPanel.classList.add('hidden');
+    if (edConfirmModal) closeModal(edConfirmModal);
+    if (edShareModal) closeModal(edShareModal);
+    if (edImportModal) closeModal(edImportModal);
+    edConfirmCb = null;
+  }
+  function openEditor() {
+    SoundFX.unlock();
+    if (ed) { /* 편집 중이던 내용 유지 */ }
+    else {
+      const draft = edLoadDraft();
+      ed = draft ? edFromRecord(draft) : edMakeBlank();
+      edUndo = [];
+    }
+    edNameInput.value = ed.name;
+    edTimeSelect.value = String(ed.time);
+    lobbyScreen.classList.add('hidden');
+    editorScreen.classList.remove('hidden');
+    edRenderAll();
+    armGestureGuard();
+  }
+  function exitEditorToLobby() {
+    edSaveDraft();
+    closeEdPanels();
+    editorScreen.classList.add('hidden');
+    goLobby();
+  }
+
+  // ----- 확인 팝업 -----
+  function edOpenConfirm(title, msg, okText, cb) {
+    edConfirmCb = cb;
+    edConfirmTitle.textContent = title;
+    edConfirmMsg.textContent = msg;
+    edConfirmOkBtn.textContent = okText || '확인';
+    openModal(edConfirmModal);
+  }
+  function closeEdConfirm() { closeModal(edConfirmModal); edConfirmCb = null; }
+
+  // ----- 내 맵 목록 -----
+  function edRenderMapsPanel() {
+    if (!edMapsList) return;
+    const list = edLoadCustomStages();
+    edRefreshMapsCount();
+    edMapsCount.textContent = `${list.length}/${CUSTOM_MAX_MAPS}`;
+    if (!list.length) {
+      edMapsList.innerHTML = '<div class="ed-empty">아직 저장한 맵이 없어요.<br>만든 맵을 [💾 저장]하면 여기에 모여요.</div>';
+      return;
+    }
+    edMapsList.innerHTML = list.map(m => {
+      const g = m.golds.length + m.map.join('').split('').filter(c => c === '6').length;
+      return `<div class="ed-map-row" data-id="${escHtml(m.id || '')}">
+        <div class="ed-map-info">
+          <b class="ed-map-name">${escHtml(m.name || '내 맵')}</b>
+          <span class="ed-map-meta">⏱ ${m.time}초 · 🪙 ${g} · 👾 ${m.enemies.length}${m.verified ? ' · <em class="ed-ver">✓ 검증됨</em>' : ''}</span>
+        </div>
+        <div class="ed-map-btns">
+          <button class="ed-mini blue" type="button" data-act="play">▶ 플레이</button>
+          <button class="ed-mini" type="button" data-act="edit">편집</button>
+          <button class="ed-mini danger" type="button" data-act="del" aria-label="삭제">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function openEdMapsPanel() {
+    edRenderMapsPanel();
+    edMapsPanel.classList.remove('hidden');
+  }
+  function closeEdMapsPanel() { edMapsPanel.classList.add('hidden'); }
+  function edLoadRecordIntoEditor(rec) {
+    ed = edFromRecord(rec);
+    edUndo = [];
+    edSaveDraft();
+    edNameInput.value = ed.name;
+    edTimeSelect.value = String(ed.time);
+    edRenderAll();
+  }
+
+  // ----- 저장 -----
+  function edSave() {
+    if (!ed) return false;
+    const list = edLoadCustomStages();
+    const name = edCleanName(ed.name) || `내 맵 ${list.length + 1}`;
+    ed.name = name;
+    edNameInput.value = name;
+    const rec = edToRecord(ed);
+    rec.id = rec.id || ('cm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const prev = list.find(m => m.id === rec.id);
+    rec.createdAt = prev ? prev.createdAt : Date.now();
+    rec.updatedAt = Date.now();
+    const idx = list.findIndex(m => m.id === rec.id);
+    let next;
+    if (idx >= 0) { next = list.slice(); next[idx] = rec; }
+    else {
+      if (list.length >= CUSTOM_MAX_MAPS) { showToast(`내 맵은 최대 ${CUSTOM_MAX_MAPS}개까지 저장할 수 있어요`, 2000); return false; }
+      next = [rec].concat(list);
+    }
+    if (!edWriteCustomStages(next)) { showToast('저장 공간이 부족해 맵을 저장하지 못했어요', 2000); return false; }
+    ed.id = rec.id;
+    edSaveDraft();
+    edRenderAll();
+    if (!edMapsPanel.classList.contains('hidden')) edRenderMapsPanel();
+    showToast(`💾 '${rec.name}' 맵을 저장했어요`, 1600);
+    SoundFX.play('bonus'); vibrate(15);
+    return true;
+  }
+
+  // ----- 테스트 플레이 (하트 차감 없음 · 랭킹/진행도 미반영) -----
+  function edBuildCustomStage(rec) {
+    const enemies = (rec.enemies || []).map(e => ({ x: e.x, y: e.y, dir: e.dir, type: e.type }));
+    return {
+      name: rec.name || '내 맵', tier: '커스텀', legend: enemiesLegend(enemies),
+      map: rec.map, golds: rec.golds, player: rec.player || [4, 0],
+      enemies, time: CUSTOM_TIMES.indexOf(Number(rec.time)) >= 0 ? Number(rec.time) : 60, custom: true
+    };
+  }
+  function startCustomTestPlay() {
+    if (!ed) return;
+    const v = edValidate();
+    if (!v.hasMole) { showToast('🐹 먼저 두더지 시작 위치를 1곳 놓아 주세요', 1800); return; }
+    if (v.gold < 1) { showToast('🪙 황금(또는 묻힌 황금)을 1개 이상 놓아 주세요', 1800); return; }
+    edSaveDraft();
+    customStage = edBuildCustomStage(edToRecord(ed));
+    finishing = false; starting = false; pendingStartIdx = null;
+    overlay.classList.add('hidden');
+    closeEdPanels();
+    titleScreen.classList.add('hidden');
+    loginScreen.classList.add('hidden');
+    lobbyScreen.classList.add('hidden');
+    editorScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    loadStage(0);
+    updateHeartUI();
+    running = true;
+    lastTs = performance.now();
+    draw();
+    BGM.setTrack('phase1', { restart: true });
+    armGestureGuard();
+  }
+  function returnToEditorFromTest(opts = {}) {
+    running = false;
+    finishing = false;
+    exitHoldGame = false;
+    endTutorial(false);
+    overlay.classList.add('hidden');
+    gameScreen.classList.add('hidden');
+    customStage = null;
+    BGM.setTrack('lobby');
+    if (ed) edRenderAll();
+    editorScreen.classList.remove('hidden');
+    armGestureGuard();
+    if (!opts.silent) showToast('🗺️ 에디터로 돌아왔어요 — 편집 내용이 그대로예요', 1700);
+  }
+  function edMarkVerified() {
+    if (!ed) return;
+    ed.verified = true;
+    edSaveDraft();
+    const list = edLoadCustomStages();
+    if (ed.id) {
+      const i = list.findIndex(m => m.id === ed.id);
+      if (i >= 0) { list[i].verified = true; list[i].updatedAt = Date.now(); edWriteCustomStages(list); }
+    }
+    edRenderAll();
+  }
+
+  // ----- 공유 코드 (GM1: base64url) -----
+  function edEncodeShare(rec) {
+    const nameBytes = new TextEncoder().encode(edCleanName(rec.name) || '내 맵');
+    const bytes = [0x47, 0x4D, 0x31, 1];   // "GM1" + 버전 1
+    bytes.push(rec.verified ? 1 : 0);
+    bytes.push(CUSTOM_TIMES.indexOf(Number(rec.time)) >= 0 ? CUSTOM_TIMES.indexOf(Number(rec.time)) : 0);
+    bytes.push(nameBytes.length);
+    for (const b of nameBytes) bytes.push(b);
+    const tiles = [];
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) tiles.push(rec.map[y].charCodeAt(x) - 48);
+    for (let i = 0; i < COLS * ROWS; i += 2) {
+      const hi = tiles[i] & 15, lo = (i + 1 < COLS * ROWS ? tiles[i + 1] : 0) & 15;
+      bytes.push((hi << 4) | lo);
+    }
+    const goldIdx = rec.golds.map(([x, y]) => y * COLS + x);
+    bytes.push(goldIdx.length);
+    for (const g of goldIdx) bytes.push(g);
+    bytes.push(rec.player ? rec.player[1] * COLS + rec.player[0] : 255);
+    bytes.push(rec.enemies.length);
+    for (const e of rec.enemies) {
+      bytes.push(e.y * COLS + e.x);
+      bytes.push(CUSTOM_ENEMY_TYPES.indexOf(e.type) >= 0 ? CUSTOM_ENEMY_TYPES.indexOf(e.type) : 0);
+      bytes.push(Number(e.dir) < 0 ? 0 : 1);
+    }
+    let sum = 0; for (const b of bytes) sum = (sum + b) & 0xFF;
+    bytes.push(sum);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return 'GM1:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function edDecodeShare(code) {
+    const s = String(code == null ? '' : code).trim();
+    if (!s) return { error: '공유 코드를 붙여넣어 주세요' };
+    if (s.length > 512) return { error: '코드가 너무 길어요 (512자 이하)' };
+    if (!/^GM1:[A-Za-z0-9_-]+$/.test(s)) return { error: 'GM1: 으로 시작하는 올바른 공유 코드가 아니에요' };
+    let body = s.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+    while (body.length % 4) body += '=';
+    let bin;
+    try { bin = atob(body); } catch (err) { return { error: '코드를 읽을 수 없어요 (인코딩 손상)' }; }
+    const b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    if (b.length < 10) return { error: '코드가 너무 짧아요' };
+    let sum = 0; for (let i = 0; i < b.length - 1; i++) sum = (sum + b[i]) & 0xFF;
+    if (sum !== b[b.length - 1]) return { error: '코드가 손상됐어요 (체크섬 불일치)' };
+    if (b[0] !== 0x47 || b[1] !== 0x4D || b[2] !== 0x31) return { error: '지원하지 않는 코드 형식이에요' };
+    if (b[3] !== 1) return { error: '이 버전에서 읽을 수 없는 코드예요' };
+    const timeIdx = b[5], nameLen = b[6];
+    if (timeIdx >= CUSTOM_TIMES.length) return { error: '제한 시간 값이 올바르지 않아요' };
+    if (nameLen > 60) return { error: '맵 이름이 너무 길어요' };
+    let p = 7;
+    const end = b.length - 1;
+    if (p + nameLen + 50 + 3 > end) return { error: '코드 내용이 잘려 있어요' };
+    let name = '';
+    try { name = new TextDecoder('utf-8', { fatal: true }).decode(b.subarray(p, p + nameLen)); }
+    catch (err) { return { error: '맵 이름을 해석할 수 없어요' }; }
+    name = edCleanName(name) || '가져온 맵';
+    p += nameLen;
+    const tiles = new Array(COLS * ROWS).fill(0);
+    for (let i = 0; i < 50; i++) {
+      const byte = b[p + i];
+      if (i * 2 < COLS * ROWS) tiles[i * 2] = (byte >> 4) & 15;
+      if (i * 2 + 1 < COLS * ROWS) tiles[i * 2 + 1] = byte & 15;
+    }
+    p += 50;
+    for (let i = 0; i < COLS * ROWS; i++) if (CUSTOM_VALID_TILES.indexOf(tiles[i]) < 0) return { error: '허용되지 않는 타일이 들어 있어요' };
+    const goldCount = b[p++];
+    if (p + goldCount + 2 > end) return { error: '황금 정보가 잘려 있어요' };
+    const golds = [];
+    for (let i = 0; i < goldCount; i++) {
+      const g = b[p++];
+      if (g >= COLS * ROWS) return { error: '황금 위치가 올바르지 않아요' };
+      if (golds.indexOf(g) >= 0) return { error: '황금 위치가 겹쳐 있어요' };
+      if (edIsSolidTile(tiles[g])) return { error: '황금이 단단한 타일 위에 있어요' };
+      golds.push(g);
+    }
+    const pl = b[p++];
+    let player = -1;
+    if (pl !== 255) {
+      if (pl >= COLS * ROWS || edIsSolidTile(tiles[pl])) return { error: '두더지 시작 위치가 올바르지 않아요' };
+      player = pl;
+    }
+    const enCount = b[p++];
+    if (enCount > CUSTOM_MAX_ENEMIES) return { error: '방해꾼이 너무 많아요 (최대 5마리)' };
+    if (p + enCount * 3 !== end) return { error: '코드 길이가 맞지 않아요' };
+    const enemies = [];
+    for (let i = 0; i < enCount; i++) {
+      const idx = b[p], type = b[p + 1], dir = b[p + 2]; p += 3;
+      if (idx >= COLS * ROWS || type > 2 || dir > 1) return { error: '방해꾼 정보가 올바르지 않아요' };
+      if (edIsSolidTile(tiles[idx]) || idx === player || golds.indexOf(idx) >= 0) return { error: '방해꾼 위치가 올바르지 않아요' };
+      if (enemies.some(e => e.i === idx)) return { error: '방해꾼 위치가 겹쳐 있어요' };
+      enemies.push({ i: idx, type: CUSTOM_ENEMY_TYPES[type], dir: dir === 0 ? -1 : 1 });
+    }
+    const rec = {
+      id: null, name, time: CUSTOM_TIMES[timeIdx], map: edTilesToMap(tiles),
+      golds: golds.sort((a, b2) => a - b2).map(g => [g % COLS, Math.floor(g / COLS)]),
+      player: player >= 0 ? [player % COLS, Math.floor(player / COLS)] : null,
+      enemies: enemies.map(e => ({ x: e.i % COLS, y: Math.floor(e.i / COLS), type: e.type, dir: e.dir })),
+      verified: false   // 받은 코드의 검증 배지는 믿지 않는다 — 내가 테스트 클리어해야 ✓
+    };
+    return { rec, sharedVerified: !!(b[4] & 1) };
+  }
+  async function edCopyShareCode() {
+    if (!ed) return;
+    const code = edEncodeShare(edToRecord(ed));
+    edShareCode.value = code;
+    const ok = await copyText(code);
+    edShareDesc.textContent = ok
+      ? '공유 코드를 복사했어요! 카톡·문자로 보내면 친구가 그대로 불러올 수 있어요.'
+      : '자동 복사가 안 됐어요. 아래 코드를 길게 눌러 전체 선택 → 복사해 주세요.';
+    openModal(edShareModal);
+    if (ok) { showToast('📋 공유 코드를 복사했어요', 1600); vibrate(15); }
+  }
+  function openEdImportModal() {
+    edImportInput.value = '';
+    edImportMsg.textContent = '';
+    edImportMsg.className = 'ed-mp-msg';
+    openModal(edImportModal);
+  }
+  function edDoImport() {
+    const res = edDecodeShare(edImportInput.value);
+    if (res.error) {
+      edImportMsg.className = 'ed-mp-msg';
+      edImportMsg.textContent = '⚠️ ' + res.error;
+      return;
+    }
+    closeModal(edImportModal);
+    edLoadRecordIntoEditor(res.rec);
+    showToast(`📥 '${res.rec.name}' 맵을 불러왔어요 — 저장을 누르면 내 맵에 담겨요`, 2200);
+    SoundFX.play('bonus'); vibrate(15);
+  }
+
+  // ----- 에디터 이벤트 -----
+  function edCellFromPoint(clientX, clientY) {
+    const r = edBoard.getBoundingClientRect();
+    if (!r.width || !r.height) return -1;
+    const x = Math.floor((clientX - r.left) / (r.width / COLS));
+    const y = Math.floor((clientY - r.top) / (r.height / ROWS));
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return -1;
+    return y * COLS + x;
+  }
+  function edPaintAt(clientX, clientY) {
+    const i = edCellFromPoint(clientX, clientY);
+    if (i < 0 || i === edPaintLast) return;
+    edPaintLast = i;
+    if (edApplyTool(i, edTool)) { edRenderBoard(); edRenderBadges(); }
+  }
+  edBoard.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    edPainting = true; edPaintLast = -1;
+    try { edBoard.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+    edPaintAt(e.clientX, e.clientY);
+  });
+  edBoard.addEventListener('pointermove', (e) => {
+    if (!edPainting) return;
+    e.preventDefault();
+    edPaintAt(e.clientX, e.clientY);
+  });
+  function edEndPaint(e) {
+    if (!edPainting) return;
+    edPainting = false; edPaintLast = -1;
+    try { if (e && e.pointerId != null) edBoard.releasePointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+  }
+  edBoard.addEventListener('pointerup', edEndPaint);
+  edBoard.addEventListener('pointercancel', edEndPaint);
+  edPalette.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ed-tool');
+    if (!btn) return;
+    edTool = btn.dataset.tool;
+    SoundFX.unlock(); SoundFX.play('dig', 1);
+    edRenderPalette();
+  });
+  edNameInput.addEventListener('input', () => {
+    if (!ed) return;
+    ed.name = edNameInput.value.slice(0, 20);
+    edSaveDraft();
+  });
+  edNameInput.addEventListener('blur', () => {
+    if (!ed) return;
+    ed.name = edCleanName(edNameInput.value);
+    edNameInput.value = ed.name;
+    edSaveDraft();
+  });
+  edTimeSelect.addEventListener('change', () => {
+    if (!ed) return;
+    ed.time = CUSTOM_TIMES.indexOf(Number(edTimeSelect.value)) >= 0 ? Number(edTimeSelect.value) : 60;
+    edSaveDraft();
+  });
+  edUndoBtn.addEventListener('click', () => {
+    if (!edUndo.length) { showToast('↩ 되돌릴 내용이 없어요', 1400); return; }
+    const s = edUndo.pop();
+    if (s && s.length === 4) { ed.tiles = s[0]; ed.golds = s[1]; ed.player = s[2]; ed.enemies = s[3]; }
+    ed.verified = false;
+    edSaveDraft();
+    edRenderBoard(); edRenderBadges();
+  });
+  function edApplyTemplate(kind) {
+    const doIt = () => {
+      const snap = JSON.parse(JSON.stringify([ed.tiles, ed.golds, ed.player, ed.enemies]));
+      edUndo.push(snap); if (edUndo.length > 40) edUndo.shift();
+      const tpl = kind === 'sample' ? edTemplateSample() : edTemplateBlank();
+      ed.tiles = tpl.tiles; ed.golds = tpl.golds; ed.player = tpl.player; ed.enemies = tpl.enemies;
+      if (kind === 'sample' && !edCleanName(ed.name)) { ed.name = '샘플 광산'; edNameInput.value = ed.name; }
+      ed.verified = false;
+      edSaveDraft(); edRenderBoard(); edRenderBadges();
+      showToast(kind === 'sample' ? '⛏️ 샘플 광산을 불러왔어요' : '📄 빈 광산으로 시작해요', 1500);
+    };
+    if (edIsBlank()) { doIt(); return; }
+    edOpenConfirm('템플릿 불러오기', kind === 'sample' ? '샘플 광산으로 덮어쓸까요?\n(되돌리기로 복구할 수 있어요)' : '빈 광산으로 덮어쓸까요?\n(되돌리기로 복구할 수 있어요)', '불러오기', doIt);
+  }
+  edTplBlankBtn.addEventListener('click', () => edApplyTemplate('blank'));
+  edTplSampleBtn.addEventListener('click', () => edApplyTemplate('sample'));
+  edClearBtn.addEventListener('click', () => {
+    if (edIsBlank()) { showToast('이미 비어 있어요', 1300); return; }
+    edOpenConfirm('전체 지우기', '맵을 통째로 지울까요?\n(되돌리기로 복구할 수 있어요)', '지우기', () => {
+      edUndo.push(JSON.parse(JSON.stringify([ed.tiles, ed.golds, ed.player, ed.enemies])));
+      if (edUndo.length > 40) edUndo.shift();
+      ed.tiles = new Array(COLS * ROWS).fill(0); ed.golds = []; ed.player = 4; ed.enemies = []; ed.verified = false;
+      edSaveDraft(); edRenderBoard(); edRenderBadges();
+      showToast('🧹 맵을 비웠어요', 1400);
+    });
+  });
+  edSaveBtn.addEventListener('click', edSave);
+  edTestBtn.addEventListener('click', startCustomTestPlay);
+  edShareBtn.addEventListener('click', edCopyShareCode);
+  edImportBtn.addEventListener('click', openEdImportModal);
+  edBackBtn.addEventListener('click', exitEditorToLobby);
+  edMapsBtn.addEventListener('click', openEdMapsPanel);
+  edMapsCloseBtn.addEventListener('click', closeEdMapsPanel);
+  edMapsPanel.addEventListener('click', (e) => {
+    if (e.target === edMapsPanel) closeEdMapsPanel();
+  });
+  edNewMapBtn.addEventListener('click', () => {
+    const make = () => {
+      ed = edMakeBlank(); edUndo = [];
+      edSaveDraft(); edNameInput.value = ''; edTimeSelect.value = '60';
+      edRenderAll(); closeEdMapsPanel();
+      showToast('➕ 새 맵을 시작해요', 1400);
+    };
+    if (edIsBlank()) { make(); return; }
+    edOpenConfirm('새 맵 만들기', '지금 편집 중인 내용은 저장되지 않아요.\n새 맵을 만들까요?', '새 맵', make);
+  });
+  edMapsList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const row = btn.closest('.ed-map-row');
+    const id = row && row.dataset.id;
+    const list = edLoadCustomStages();
+    const rec = list.find(m => m.id === id);
+    if (!rec) return;
+    const act = btn.dataset.act;
+    if (act === 'edit') {
+      edLoadRecordIntoEditor(rec);
+      closeEdMapsPanel();
+      showToast(`🗺️ '${rec.name || '내 맵'}' 편집을 시작해요`, 1400);
+    } else if (act === 'play') {
+      edLoadRecordIntoEditor(rec);
+      closeEdMapsPanel();
+      startCustomTestPlay();
+    } else if (act === 'del') {
+      edOpenConfirm('맵 삭제', `'${rec.name || '내 맵'}' 맵을 삭제할까요?`, '삭제', () => {
+        const next = edLoadCustomStages().filter(m => m.id !== id);
+        edWriteCustomStages(next);
+        if (ed && ed.id === id) { ed.id = null; ed.verified = false; edSaveDraft(); }
+        edRenderMapsPanel(); edRenderBadges();
+        showToast('🗑 맵을 삭제했어요', 1400);
+      });
+    }
+  });
+  edConfirmOkBtn.addEventListener('click', () => { const cb = edConfirmCb; closeEdConfirm(); if (cb) cb(); });
+  edConfirmCancelBtn.addEventListener('click', closeEdConfirm);
+  edConfirmModal.addEventListener('click', (e) => { if (e.target === edConfirmModal) closeEdConfirm(); });
+  edShareCopyBtn.addEventListener('click', async () => {
+    const ok = await copyText(edShareCode.value);
+    showToast(ok ? '📋 공유 코드를 다시 복사했어요' : '복사가 안 됐어요 — 코드를 길게 눌러 직접 복사해 주세요', 2000);
+  });
+  function closeEdShare() { closeModal(edShareModal); }
+  edShareDoneBtn.addEventListener('click', closeEdShare);
+  edShareCloseBtn.addEventListener('click', closeEdShare);
+  edShareModal.addEventListener('click', (e) => { if (e.target === edShareModal) closeEdShare(); });
+  function closeEdImport() { closeModal(edImportModal); }
+  edImportCancelBtn.addEventListener('click', closeEdImport);
+  edImportCloseBtn.addEventListener('click', closeEdImport);
+  edImportModal.addEventListener('click', (e) => { if (e.target === edImportModal) closeEdImport(); });
+  edImportDoBtn.addEventListener('click', edDoImport);
+  edImportInput.addEventListener('input', () => { if (edImportMsg.textContent) { edImportMsg.textContent = ''; edImportMsg.className = 'ed-mp-msg'; } });
+  if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
+  if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
+
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)
   //  · 로비로 가는 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다 (뒤로가기 팝업과 분리).
@@ -9811,6 +10889,17 @@
   function onBackPressed() {
     // 종료 확인 팝업이 떠 있을 때 뒤로가기 = 취소
     if (!exitConfirmModal.classList.contains('hidden')) { closeExitConfirm(); return; }
+    // 🗺️ 맵 에디터: 열린 시트·모달을 먼저 닫고, 없으면 로비로 (편집 내용은 자동 저장돼 있다)
+    if (!editorScreen.classList.contains('hidden')) {
+      if (!edConfirmModal.classList.contains('hidden')) { closeEdConfirm(); return; }
+      if (!edShareModal.classList.contains('hidden')) { closeModal(edShareModal); return; }
+      if (!edImportModal.classList.contains('hidden')) { closeModal(edImportModal); return; }
+      if (!edMapsPanel.classList.contains('hidden')) { closeEdMapsPanel(); return; }
+      exitEditorToLobby();
+      return;
+    }
+    // 🧪 커스텀 맵 테스트 플레이 중 뒤로가기 → 에디터로 복귀 (편집 내용 유지)
+    if (customStage && !gameScreen.classList.contains('hidden')) { returnToEditorFromTest(); return; }
     // 다른 모달이 열려 있으면 뒤로가기로 그 모달부터 닫는다
     if (!stageModal.classList.contains('hidden')) { closeModal(stageModal); return; }
     if (!rankModal.classList.contains('hidden')) { closeModal(rankModal); return; }
@@ -10157,6 +11246,9 @@
   function goTitle() {
     running = false;
     finishing = false;
+    customStage = null;
+    closeEdPanels();
+    editorScreen.classList.add('hidden');
     endTutorial(false);
     overlay.classList.add('hidden');
     loginScreen.classList.add('hidden');
@@ -10257,18 +11349,26 @@
   });
   ovLobbyBtn.addEventListener('click', goLobby);
   // 상단 🏠 버튼은 확인 팝업 없이 바로 로비로 돌아간다 (뒤로가기는 종료 확인 팝업, 로비 이동은 이 버튼과 오버레이 '로비' 버튼)
-  stageLabel.addEventListener('click', () => { goLobby(); });
+  stageLabel.addEventListener('click', () => {
+    // 🧪 테스트 플레이 중 헤더 🏠 → 에디터로 복귀 (편집 내용 유지)
+    if (customStage) { returnToEditorFromTest(); return; }
+    goLobby();
+  });
 
   startBtn.addEventListener('click', async () => {
     const mode = startBtn.dataset.next;
     if (mode === 'lobby') { goLobby(); return; }
+    if (mode === 'editor') { returnToEditorFromTest(); return; }   // 🧪 테스트 결과 화면 → 에디터로
     let target = stageIdx;
     if (mode === '1') target = Math.min(STAGES.length - 1, stageIdx + 1);
     else if (mode === 'restart') target = 0;
     await attemptStart(target);
   });
   // 노란 [다시하기] — 지금 스테이지를 곧바로 다시 시작 (클리어한 판은 무료 재도전)
-  if (ovRetryBtn) ovRetryBtn.addEventListener('click', async () => { await attemptStart(stageIdx); });
+  if (ovRetryBtn) ovRetryBtn.addEventListener('click', async () => {
+    if (customStage) { startCustomTestPlay(); return; }   // 🧪 테스트 플레이 → 다시 테스트
+    await attemptStart(stageIdx);
+  });
   // 우측 상단 붉은 ✕ — 결과 팝업을 닫고 로비로
   if (ovCloseBtn) ovCloseBtn.addEventListener('click', () => { goLobby(); });
   ovStageBtn.addEventListener('click', openStageModal);
@@ -10337,12 +11437,16 @@
   window.addEventListener('focus', resumeAudioFromBackground);
 
   window.addEventListener('keydown', (e) => {
+    // 🗺️ 맵 이름 입력칸·공유 코드 입력칸에 타이핑 중일 때는 게임 단축키를 가로채지 않는다 (스페이스 입력 포함)
+    const tgt = e.target;
+    if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT')) return;
     keys[e.code] = true;
     const adOpen = !adModal.classList.contains('hidden');
     const nickOpen = !nickModal.classList.contains('hidden');
     const consentOpen = !consentModal.classList.contains('hidden');
     const exitOpen = !exitConfirmModal.classList.contains('hidden');
-    const anyModalOpen = adOpen || nickOpen || consentOpen || exitOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
+    const edModalOpen = (edConfirmModal && !edConfirmModal.classList.contains('hidden')) || (edShareModal && !edShareModal.classList.contains('hidden')) || (edImportModal && !edImportModal.classList.contains('hidden'));
+    const anyModalOpen = adOpen || nickOpen || consentOpen || exitOpen || edModalOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
     if (anyModalOpen) {
       if (e.code === 'Escape') {
         e.preventDefault();   // 모달을 여기서 처리하므로 CloseWatcher close request 로 이어지지 않게 한다
@@ -10350,6 +11454,9 @@
         else if (exitOpen) closeExitConfirm();
         else if (consentOpen) { /* 동의하기 전에는 닫지 않는다 */ }
         else if (nickOpen) closeModal(nickModal);
+        else if (edConfirmModal && !edConfirmModal.classList.contains('hidden')) closeEdConfirm();
+        else if (edShareModal && !edShareModal.classList.contains('hidden')) closeModal(edShareModal);
+        else if (edImportModal && !edImportModal.classList.contains('hidden')) closeModal(edImportModal);
         else closeAllModals();
       }
       return;

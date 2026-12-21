@@ -10791,8 +10791,6 @@
   edImportInput.addEventListener('input', () => { if (edImportMsg.textContent) { edImportMsg.textContent = ''; edImportMsg.className = 'ed-mp-msg'; } });
   if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
   if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
-  // TEMP-VERIFY-HOOK: ?edtest=1 일 때만 노출 — 검증 후 제거 커밋에서 삭제한다
-  if (QUERY.get('edtest') === '1') window.__gmEditorTest = { encode: edEncodeShare, decode: edDecodeShare, load: edLoadCustomStages, draft: edLoadDraft, sanitize: edSanitizeRecord, edState: () => ed, openEditor, startTest: startCustomTestPlay, returnEditor: returnToEditorFromTest };
 
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)

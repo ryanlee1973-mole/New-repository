@@ -9477,6 +9477,74 @@
     setInterval(tickHearts, 1000);
     requestAnimationFrame(loop);
   }
+  /* TEMP-V8-VERIFY-START */
+  window.__errs = [];
+  (function () {
+    ['error', 'warn'].forEach(function (k) {
+      var o = console[k];
+      console[k] = function () {
+        try { window.__errs.push(k + ': ' + Array.prototype.slice.call(arguments).join(' ')); } catch (e) {}
+        o.apply(console, arguments);
+      };
+    });
+    window.addEventListener('error', function (e) { window.__errs.push('onerror: ' + e.message); });
+    window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); });
+  })();
+  window.__gmTest = {
+    start: function (idx) {
+      idx = idx || 0;
+      try { markTutorialSeen(); endTutorial(false); } catch (e) {}
+      stageIdx = idx; overlay.classList.add('hidden'); titleScreen.classList.add('hidden'); lobbyScreen.classList.add('hidden'); gameScreen.classList.remove('hidden');
+      loadStage(idx); running = true; updateHUD();
+      return true;
+    },
+    chase: function () { timeLeft = 29.4; chaseActive = false; triggerChase(); updateHUD(); },
+    clearNow: function (stage, t) { stageIdx = (stage == null ? 2 : stage); currentRunFree = false; score = 2050; timeLeft = (t == null ? 29 : t); running = true; finishing = false; finishStage(true, ''); },
+    doubledNow: function () { if (!lastResult) return; lastResult.doubled = true; ovDesc.innerHTML = resultDescHtml(lastResult); renderResultAdActions(); },
+    timeoverNow: function (stage) { stageIdx = (stage == null ? 2 : stage); currentRunFree = false; score = 140; timeLeft = 0; running = true; finishing = false; finishStage(false, '시간 종료!', '제한 시간 60초가 모두 지났습니다.', 'cry'); },
+    caughtNow: function (stage) { stageIdx = (stage == null ? 2 : stage); currentRunFree = false; score = 90; timeLeft = 41; running = true; finishing = false; finishStage(false, '게임 오버', '🐱 고양이에게 잡혔습니다!', 'dizzy'); },
+    lobby: function () { goLobby(); },
+    info: function () {
+      var r = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; };
+      var q = function (sel) { return document.querySelector(sel); };
+      var tw = function (el) { return el ? [el.scrollWidth, el.clientWidth] : null; };
+      var all = [].slice.call(document.querySelectorAll('#gameScreen *'));
+      var outX = [], outY = [];
+      all.forEach(function (el) {
+        var b = el.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return;
+        if (b.right > innerWidth + 0.5 || b.left < -0.5) outX.push((el.id || el.className || el.tagName) + ':' + Math.round(b.left) + '..' + Math.round(b.right));
+        if (b.bottom > innerHeight + 0.5) outY.push((el.id || el.className || el.tagName) + ':' + Math.round(b.bottom));
+      });
+      return {
+        vw: innerWidth, vh: innerHeight, docH: document.documentElement.scrollHeight, bodyH: document.body.scrollHeight,
+        outX: outX.slice(0, 8), outY: outY.slice(0, 8),
+        game: { hidden: gameScreen.classList.contains('hidden'), box: r(gameScreen), scrollH: gameScreen.scrollHeight, clientH: gameScreen.clientHeight },
+        header: { box: r(q('header')), sw: tw(q('header')), topRow: r(q('.top-row')), topRowSw: tw(q('.top-row')), stats: r(q('.stats')), legend: r(q('.legend')) },
+        topRight: { box: r(q('.top-right')), sw: tw(q('.top-right')), kids: [].map.call(q('.top-right').children, function (c) { return (c.id || c.className) + ':' + r(c).join(',') + ' sw=' + c.scrollWidth + '/' + c.clientWidth; }) },
+        statKids: [].map.call(q('.stats').children, function (c) { return (c.id || c.className) + ':' + r(c).join(',') + ' sw/cw=' + tw(c).join('/'); }),
+        mode: { cls: modeBox.className, text: modeVal.textContent, box: r(modeBox), strong: r(modeVal), sw: tw(modeVal), before: getComputedStyle(modeVal, '::before').content, after: getComputedStyle(modeVal, '::after').content },
+        digBar: { box: r(q('.dig-bar')), row: r(q('.dig-row')), btns: [].map.call(document.querySelectorAll('.dig-btn'), function (b) { var ico = b.querySelector('.dig-ico svg'); return (b.id || '?') + ':' + r(b).join(',') + ' ico=' + r(ico).join(',') + ' ' + (b.querySelector('.dig-label') || {}).textContent + ' rot=' + getComputedStyle(ico).transform; }) },
+        board: { box: r(boardWrap), canvas: r(q('#game')) },
+        overlay: {
+          hidden: overlay.classList.contains('hidden'), cls: overlay.className, box: r(overlay), innerH: overlay.clientHeight, scrollH: overlay.scrollHeight,
+          panel: r(q('.ov-panel')), panelScrollH: q('.ov-panel').scrollHeight, panelClientH: q('.ov-panel').clientHeight,
+          hero: { box: r(q('.ov-hero')), img: r(q('#ovHeroImg')), disp: getComputedStyle(q('.ov-hero')).display, complete: q('#ovHeroImg').complete, natural: [q('#ovHeroImg').naturalWidth, q('#ovHeroImg').naturalHeight] },
+          ribbon: { box: r(q('.ov-ribbon')), disp: getComputedStyle(q('.ov-ribbon')).display, text: q('#ovRibbon span').textContent, span: r(q('#ovRibbon span')) },
+          mood: { disp: getComputedStyle(ovMood).display, src: ovMoodImg.getAttribute('src'), box: r(ovMood), complete: ovMoodImg.complete, natural: [ovMoodImg.naturalWidth, ovMoodImg.naturalHeight] },
+          stars: { box: r(q('#ovStars')), text: q('#ovStars').textContent },
+          title: { box: r(ovTitle), text: ovTitle.textContent },
+          desc: { box: r(ovDesc), text: ovDesc.textContent, boxH: q('.ov-desc-box').scrollHeight, boxC: q('.ov-desc-box').clientHeight },
+          ad: { box: r(ovAdActions), text: ovAdActions.textContent, inner: r(ovAdActions.firstElementChild) },
+          start: { box: r(startBtn), text: startBtn.textContent },
+          sec: [].map.call(document.querySelectorAll('.ov-secondary .btn-ghost'), function (b) { return r(b).join(',') + ' ' + b.textContent + ' sw=' + b.scrollWidth + '/' + b.clientWidth; }),
+          lastBottom: Math.round(q('.ov-panel').lastElementChild.getBoundingClientRect().bottom), panelBottom: Math.round(q('.ov-panel').getBoundingClientRect().bottom), boardTop: Math.round(boardWrap.getBoundingClientRect().top), boardBottom: Math.round(boardWrap.getBoundingClientRect().bottom)
+        },
+        lobby: { hidden: lobbyScreen.classList.contains('hidden'), badge: q('#lobbyStageBadge').innerHTML.slice(0, 180), badgeIco: r(q('#lobbyStageBadge img')), badgeIcoOk: (q('#lobbyStageBadge img') || {}).complete, badgeIcoNat: [((q('#lobbyStageBadge img') || {}).naturalWidth || 0), ((q('#lobbyStageBadge img') || {}).naturalHeight || 0)], badgeText: lobbyStageBadgeTxt.textContent },
+        errs: window.__errs
+      };
+    }
+  };
+  /* TEMP-V8-VERIFY-END */
   init();
 })();
 </script>

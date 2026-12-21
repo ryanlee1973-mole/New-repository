@@ -2444,7 +2444,10 @@
   .lobby-screen::before {
     background: repeating-conic-gradient(from -24deg at 50% 12%, rgba(255, 255, 255, 0.7) 0deg 5deg, rgba(255, 255, 255, 0) 5deg 14deg);
     opacity: .9;
+    z-index: 0;
   }
+  .lobby-screen::after { z-index: 0; }
+  .lobby-inner { z-index: 1; }
   .lobby-screen::after {
     background-image:
       radial-gradient(circle at 11% 20%, rgba(255, 255, 255, .95) 0 2px, transparent 2.6px),
@@ -3036,6 +3039,7 @@
   .ad-progress { background: #e3f0fd; border: 1.5px solid #c3e0fb; }
   .ad-progress-fill { background: linear-gradient(90deg, #ffb703, #ffd43b 60%, #fff3b0); }
   .ad-count { color: #5c7a99; }
+  .ad-actions .btn-ghost { width: 100%; max-width: none; }
 
   /* ---------- 닉네임 변경 모달 ---------- */
   .nick-desc { color: #5c7a99; }

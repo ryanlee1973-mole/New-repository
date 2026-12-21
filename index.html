@@ -4,6 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>황금 두더지 v4 (Golden Mole)</title>
+<!-- 게임 시작 즉시 캐릭터가 그려지도록 핵심 스프라이트를 문서 파싱 단계에서 미리 불러 둔다 -->
+<link rel="preload" as="image" href="sprite-mole.png" />
+<link rel="preload" as="image" href="sprite-mole-walk.png" />
+<link rel="preload" as="image" href="sprite-mole-dig.png" />
+<link rel="preload" as="image" href="sprite-mole-dig-raise.png" />
+<link rel="preload" as="image" href="sprite-cat.png" />
+<link rel="preload" as="image" href="sprite-cat-walk.png" />
+<link rel="preload" as="image" href="sprite-badger.png" />
+<link rel="preload" as="image" href="sprite-badger-walk.png" />
+<link rel="preload" as="image" href="sprite-fox.png" />
+<link rel="preload" as="image" href="sprite-fox-walk.png" />
 <style>
   :root {
     --bg: #1a1410;
@@ -6609,15 +6620,19 @@
       }
       currentRunFree = freeRetry;
       pendingStartIdx = null;
-      await persist();
-      updateHeartUI();
+      // ⚡ 화면 전환·첫 렌더링을 저장/네트워크 await 보다 먼저 같은 태스크에서 끝낸다 (암전 프레임 방지)
       stageIdx = idx;
       overlay.classList.add('hidden');
       titleScreen.classList.add('hidden');
       lobbyScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
       loadStage(idx);
+      updateHeartUI();
       running = true;
+      lastTs = performance.now();
+      // 🎨 게임 화면이 보이는 바로 그 태스크에서 첫 프레임을 동기적으로 그린다 — 빈 캔버스(암전)가 보이지 않는다
+      draw();
+      persist().catch(() => {});   // 로컬 저장은 뒤이어 진행 (화면 표시를 막지 않는다)
       BGM.setTrack('phase1', { restart: true });   // 스테이지 시작 → 전반 30초 BGM
       bumpDaily('play', 1);   // 🎯 일일 미션: 오늘 1판 플레이하기
       // 📖 첫 유저 온보딩 튜토리얼 — 튜토리얼(1스테이지) 첫 진입에만 (한 번 본 유저에겐 다시 안 뜸)
@@ -8631,9 +8646,12 @@
   function loop(ts) {
     const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
     lastTs = ts;
-    update(dt);
-    updateAmbientMotes(dt, ts / 1000);
-    draw();
+    // 스테이지 지형이 준비되기 전(로드 직후)에는 빈 그리드를 그리지 않고 건너뛴다
+    if (grid.length) {
+      update(dt);
+      updateAmbientMotes(dt, ts / 1000);
+      draw();
+    }
     requestAnimationFrame(loop);
   }
 
@@ -9496,7 +9514,8 @@
     checkAchievements({ silent: true });   // 기존 기록으로 이미 달성한 업적은 조용히 열어 둔다
     refreshHearts();
     updateHeartUI();
-    loadStage(0);
+    // 사용자가 클라우드 초기화를 기다리지 않고 이미 게임을 시작했으면 그 판을 덮어쓰지 않는다
+    if (!grid.length) loadStage(0);
     await persist();
     updateMissionBadge();
     let welcomeGranted = false;
@@ -9534,8 +9553,10 @@
     //  · init 이 끝나기 전에 이미 사용자가 터치해 제스처 가드가 맨 위에 있으면 그 위에 비제스처 가드를 덮지 않는다.
     if (!gestureGuardArmed) pushHistoryGuard(false);
     setInterval(tickHearts, 1000);
-    requestAnimationFrame(loop);
   }
+  // ⚡ 렌더 루프는 init()의 클라우드/저장 await와 무관하게 즉시 출발시킨다
+  //    (예전에는 init() 맨 끝에서 시작해, 로그인 상태에서 Supabase 응답을 기다리는 동안 캔버스가 까맣게 비었다)
+  requestAnimationFrame(loop);
   init();
 })();
 </script>

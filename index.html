@@ -45,116 +45,227 @@
     touch-action: none;            /* 드래그 중 모바일 스크롤·pull-to-refresh·뒤로가기 제스처 차단 */
     overscroll-behavior: contain;
   }
+  /* ===== 상단 HUD: 따뜻한 나무·가죽 프레임 + 금테 + 모서리 리벳 ===== */
   header {
-    background: var(--panel);
-    border-radius: 12px;
-    padding: 10px 12px;
+    position: relative;
+    background:
+      radial-gradient(120% 90% at 50% -10%, rgba(255, 214, 140, 0.20) 0%, rgba(255, 214, 140, 0) 55%),
+      repeating-linear-gradient(91deg, rgba(255, 230, 180, 0.045) 0 2px, rgba(0, 0, 0, 0.05) 2px 3px, rgba(0, 0, 0, 0) 3px 26px, rgba(0, 0, 0, 0.10) 26px 28px),
+      linear-gradient(180deg, #8a5527 0%, #6d3f1c 46%, #563018 100%);
+    border-radius: 15px;
+    padding: 10px 12px 9px;
+    border: 2px solid #e0a83e;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    gap: 7px;
+    box-shadow:
+      0 0 0 2px #2f1a0b,
+      inset 0 0 0 1.5px rgba(255, 236, 180, 0.55),
+      inset 0 2px 0 rgba(255, 240, 200, 0.30),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.42),
+      0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+  header::before {   /* 모서리 금 리벳 4개 */
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 9px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 5px 5px, #fff0b8 0 1.3px, #d69a3a 2.2px, #6b4112 3.3px, transparent 4.2px),
+      radial-gradient(circle at calc(100% - 5px) 5px, #fff0b8 0 1.3px, #d69a3a 2.2px, #6b4112 3.3px, transparent 4.2px),
+      radial-gradient(circle at 5px calc(100% - 5px), #fff0b8 0 1.3px, #d69a3a 2.2px, #6b4112 3.3px, transparent 4.2px),
+      radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), #fff0b8 0 1.3px, #d69a3a 2.2px, #6b4112 3.3px, transparent 4.2px);
+    background-repeat: no-repeat;
   }
   .top-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
   }
-  .top-right { display: flex; align-items: center; gap: 4px; }
+  .top-right { display: flex; align-items: center; gap: 3px; min-width: 0; }
   h1 {
     margin: 0;
-    font-size: 16px;
-    color: var(--gold);
-    letter-spacing: -0.4px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffd766;
+    letter-spacing: -0.5px;
     white-space: nowrap;
+    text-shadow: 0 1px 0 #4d2407, 0 2px 3px rgba(0, 0, 0, 0.55);
   }
   .stage-badge {
-    background: #3d2e24;
+    background: linear-gradient(180deg, #ffe493 0%, #e9a831 55%, #b9731b 100%);
     padding: 3px 8px;
     border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #ffe8a3;
-    border: none;
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #452406;
+    border: 1.5px solid #42240c;
     font-family: inherit;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 252, 224, 0.9),
+      inset 0 -2px 0 rgba(132, 76, 12, 0.45),
+      0 2px 0 #3a1f0b,
+      0 3px 4px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 1px 0 rgba(255, 244, 205, 0.55);
   }
-  .stage-badge:active { transform: translateY(1px); filter: brightness(1.12); }
+  .stage-badge:active { transform: translateY(1px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 252, 224, 0.8), 0 1px 0 #3a1f0b; }
   .heart-chip {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    background: #3d2e24;
-    color: var(--heart);
-    padding: 3px 7px;
+    background: linear-gradient(180deg, #4a2a13 0%, #2e190b 100%);
+    color: #ff8fab;
+    border: 1.5px solid #cf983c;
+    padding: 2px 7px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 226, 160, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
   }
-  .heart-chip b { color: #ffc2d1; font-weight: 800; }
-  .heart-chip.empty { color: #8a7a6e; }
+  .heart-chip b { color: #ffd9e2; font-weight: 900; }
+  .heart-chip.empty { color: #8a7a6e; border-color: #7a5a34; }
   .heart-chip.empty b { color: #b8a593; }
-  .mute-btn {
+  .mute-btn, .help-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
     padding: 0;
-    border: none;
     border-radius: 999px;
-    background: #3d2e24;
-    color: #ffe8a3;
-    font-size: 13px;
+    border: 1.5px solid #42240c;
+    background: radial-gradient(circle at 35% 28%, #ffeab0 0%, #dda03a 46%, #8d5816 100%);
+    color: #452406;
+    font-size: 12px;
+    font-weight: 900;
+    font-family: inherit;
     line-height: 1;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 252, 224, 0.85), inset 0 -2px 2px rgba(92, 52, 10, 0.5), 0 1.5px 2px rgba(0, 0, 0, 0.5);
   }
-  .mute-btn:active { transform: translateY(1px); }
-  .mute-btn.muted { background: #241b15; color: #8a7a6e; }
+  .mute-btn:active, .help-btn:active { transform: translateY(1px); }
+  .mute-btn.muted { background: radial-gradient(circle at 35% 28%, #8a7458 0%, #5a4530 50%, #33251a 100%); color: #c9b8a2; }
   .stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
     font-size: 12px;
   }
   .stat {
-    background: #211913;
-    border-radius: 8px;
-    padding: 5px 6px;
+    position: relative;
+    min-width: 0;
+    background: linear-gradient(180deg, #4d2b14 0%, #3a2010 56%, #2a160a 100%);
+    border: 1.5px solid #c38a33;
+    border-radius: 9px;
+    padding: 4px 3px 5px;
     text-align: center;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 226, 160, 0.38),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 1px 0 rgba(0, 0, 0, 0.55);
+    transition: border-color .2s, box-shadow .2s, background .2s;
   }
-  .stat span {
+  .stat .stat-label {
     display: block;
-    font-size: 10px;
-    color: #b8a593;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f2d6a0;
+    letter-spacing: -0.2px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65);
+  }
+  .stat .stat-val {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    line-height: 1.15;
   }
   .stat strong {
     font-size: 14px;
-    color: #fff;
+    font-weight: 900;
+    color: #fff7e0;
+    letter-spacing: -0.3px;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
   }
-  .stat.warn strong { color: var(--danger); }
+  .stat-ico {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    display: inline-grid;
+    place-items: center;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+  }
+  .stat-ico svg { width: 100%; height: 100%; display: block; }
+  .stat.warn strong { color: #ff9470; }
+  #timeBox.warn { border-color: #c95a36; }
+  .stat.feast { border-color: #ff7eb9; }
   .stat.feast strong { color: var(--worm); }
+  /* 추격 상태: 붉은 테두리 + // 추격! // 강조 */
+  #modeBox.warn {
+    border-color: #ff6a52;
+    background: linear-gradient(180deg, #6a1f16 0%, #4a140f 55%, #340d0a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 170, 140, 0.35),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.5),
+      0 0 0 1.5px rgba(120, 20, 10, 0.7),
+      0 0 10px rgba(255, 90, 50, 0.55);
+    animation: statWarnPulse 0.9s ease-in-out infinite;
+  }
+  #modeBox.warn .stat-label { color: #ffc2ad; }
+  #modeBox.warn strong { color: #ff8a66; letter-spacing: -0.4px; }
+  #modeBox.warn strong::before, #modeBox.warn strong::after {
+    content: "//";
+    color: #ff7a55;
+    font-size: 9.5px;
+    font-weight: 900;
+    margin: 0 1px;
+    vertical-align: 1px;
+    letter-spacing: -0.6px;
+    text-shadow: 0 0 6px rgba(255, 90, 40, 0.7);
+  }
+  @keyframes statWarnPulse {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 170, 140, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(120, 20, 10, 0.7), 0 0 8px rgba(255, 90, 50, 0.45); }
+    50% { box-shadow: inset 0 1px 0 rgba(255, 170, 140, 0.45), inset 0 -2px 3px rgba(0, 0, 0, 0.5), 0 0 0 1.5px rgba(160, 30, 14, 0.8), 0 0 14px rgba(255, 90, 50, 0.85); }
+  }
   .legend {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 6px;
-    font-size: 11px;
-    color: #cbbba8;
-    padding: 0 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #f0dcc0;
+    padding: 5px 2px 0;
+    border-top: 1px solid rgba(255, 220, 150, 0.22);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
   }
-  .legend #legendBonus { color: #ffe8a3; font-weight: 700; white-space: nowrap; }
+  .legend #legendBonus { color: #ffe08a; font-weight: 800; white-space: nowrap; }
   .board-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 9 / 11;
     background: #120d0a;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
-    border: 3px solid #423227;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    border: 3px solid #c28a34;
+    box-shadow:
+      0 0 0 2px #2c180a,
+      inset 0 0 0 2px rgba(40, 22, 8, 0.55),
+      0 6px 18px rgba(0, 0, 0, 0.5);
     transition: border-color .25s;
     touch-action: none;   /* 모바일 드래그 중 브라우저 스크롤·뒤로가기 제스처에 터치를 뺏기지 않는다 */
   }
@@ -222,41 +333,164 @@
     height: 100%;
     display: block;
   }
+  /* ===== 결과 오버레이: 금테 + 나무판 액자 패널 ===== */
   .overlay {
     position: absolute;
     inset: 0;
     z-index: 6;
-    background: rgba(18, 13, 10, 0.88);
+    background: rgba(16, 11, 8, 0.84);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 10px 14px;
-    gap: 6px;
+    padding: 6px 8px;
+    gap: 0;
+    overflow: hidden;
   }
   .overlay.hidden { display: none; }
+  .ov-panel {
+    position: relative;
+    width: 100%;
+    max-width: 334px;
+    margin: auto;
+    padding: 6px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: 16px;
+    border: 2.5px solid #e6ad42;
+    background:
+      radial-gradient(72% 42% at 50% 8%, rgba(255, 206, 96, 0.42) 0%, rgba(255, 190, 70, 0.10) 48%, rgba(255, 190, 70, 0) 74%),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, rgba(0, 0, 0, 0) 2px 30px, rgba(255, 222, 160, 0.05) 30px 32px),
+      linear-gradient(180deg, #84501f 0%, #6a3d19 42%, #4e2b11 100%);
+    box-shadow:
+      0 0 0 2px #2b1709,
+      inset 0 0 0 2px #f6cf72,
+      inset 0 0 0 4.5px #8f5c1e,
+      inset 0 2px 8px rgba(255, 228, 160, 0.25),
+      inset 0 -10px 16px rgba(0, 0, 0, 0.42),
+      0 12px 26px rgba(0, 0, 0, 0.62);
+  }
+  .ov-panel::before {   /* 액자 모서리 금 리벳 4개 */
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 10px;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 6px 6px, #fff3c0 0 1.6px, #dca340 2.6px, #6b4112 3.8px, transparent 4.8px),
+      radial-gradient(circle at calc(100% - 6px) 6px, #fff3c0 0 1.6px, #dca340 2.6px, #6b4112 3.8px, transparent 4.8px),
+      radial-gradient(circle at 6px calc(100% - 6px), #fff3c0 0 1.6px, #dca340 2.6px, #6b4112 3.8px, transparent 4.8px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #fff3c0 0 1.6px, #dca340 2.6px, #6b4112 3.8px, transparent 4.8px);
+    background-repeat: no-repeat;
+    z-index: 4;
+  }
+  /* 클리어: 왕관 두더지 + 금화 더미 일러스트 */
+  .ov-hero {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 118px;
+    margin-top: -2px;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .overlay.is-clear .ov-hero { display: flex; }
+  .ov-hero img {
+    height: 100%;
+    width: auto;
+    max-width: 150px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5));
+    transform-origin: 50% 88%;
+    animation: heroPop .55s cubic-bezier(.2, 1.5, .4, 1) both, heroFloat 2.6s ease-in-out .6s infinite;
+  }
+  @keyframes heroPop {
+    0% { opacity: 0; transform: scale(.4) translateY(14px); }
+    60% { opacity: 1; transform: scale(1.12) translateY(-6px); }
+    80% { transform: scale(.97) translateY(1px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50% { transform: translateY(-4px) scale(.99, 1.02); }
+  }
+  /* 붉은 리본 배너: STAGE CLEAR! */
+  .ov-ribbon {
+    position: relative;
+    display: none;
+    width: 248px;
+    max-width: 100%;
+    height: 32px;
+    margin-top: -9px;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+  }
+  .overlay.is-clear .ov-ribbon { display: flex; }
+  .ov-ribbon svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ov-ribbon span {
+    position: relative;
+    z-index: 1;
+    font-size: 18px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.4px;
+    color: #ffe27a;
+    text-shadow:
+      0 1px 0 #7a1410, 1px 0 0 #7a1410, -1px 0 0 #7a1410, 0 -1px 0 #7a1410,
+      0 2px 4px rgba(0, 0, 0, 0.55);
+    transform: translateY(-1px);
+    animation: ribbonIn .5s cubic-bezier(.2, 1.6, .4, 1) both;
+  }
+  @keyframes ribbonIn {
+    0% { opacity: 0; transform: scale(.6) translateY(-1px); }
+    70% { opacity: 1; transform: scale(1.08) translateY(-1px); }
+    100% { opacity: 1; transform: scale(1) translateY(-1px); }
+  }
   .overlay h2 {
     margin: 0;
-    font-size: 21px;
-    color: var(--gold);
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffd65c;
+    letter-spacing: -0.5px;
+    text-shadow: 0 1px 0 #4d2407, 0 2px 3px rgba(0, 0, 0, 0.65);
+    line-height: 1.15;
   }
   .overlay p {
     margin: 0;
-    font-size: 12.5px;
-    color: #e6d8c8;
-    line-height: 1.45;
+    font-size: 11.5px;
+    color: #f5e6cf;
+    line-height: 1.5;
   }
-  /* 🎭 표정 두더지 마스코트 — 클리어·실패 결과 화면 */
+  .ov-desc-box {
+    width: 100%;
+    padding: 5px 8px 6px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(28, 15, 7, 0.62) 0%, rgba(24, 13, 6, 0.52) 100%);
+    border: 1px solid rgba(236, 178, 84, 0.55);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 226, 160, 0.18);
+  }
+  .ov-desc-box strong { color: #fff3c8; font-weight: 900; }
+  /* 🎭 표정 두더지 마스코트 — 게임 오버 결과 화면 */
   .ov-mood {
-    width: 74px;
-    height: 74px;
+    display: none;
+    width: 86px;
+    height: 86px;
     flex: none;
-    margin: -2px 0 -4px;
-    display: grid;
+    margin: 2px 0 -2px;
     place-items: center;
     pointer-events: none;
+    position: relative;
+    z-index: 1;
   }
+  .overlay.is-fail .ov-mood { display: grid; }
   .ov-mood img {
     width: 100%;
     height: 100%;
@@ -300,45 +534,54 @@
     80% { transform: rotate(-2deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ov-mood img, .heart-mascot img { animation: none !important; }
+    .ov-mood img, .ov-hero img, .heart-mascot img { animation: none !important; }
   }
-  .ov-stars .stars { font-size: 26px; letter-spacing: 4px; }
-  .ov-stars .stars span { color: #5c4d40; }
-  .ov-stars .stars .on { color: var(--gold); text-shadow: 0 0 14px rgba(255,212,59,.8); }
-  .overlay .star-line .stars span { color: #5c4d40; }
+  .ov-stars { display: flex; justify-content: center; align-items: center; margin-top: -1px; }
+  .ov-stars .stars { font-size: 24px; letter-spacing: 5px; line-height: 1; }
+  .ov-stars .stars span { color: #6a5540; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); }
+  .ov-stars .stars .on { color: #ffd43b; text-shadow: 0 0 12px rgba(255, 210, 60, 0.85), 0 1px 0 #8a4a08; }
+  .overlay .star-line .stars span { color: #a08a6c; }
   .overlay .star-line .stars .on { color: var(--gold); }
   .ov-secondary {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
+    flex-wrap: nowrap;
     justify-content: center;
-    margin-top: 2px;
+    margin-top: 1px;
+    width: 100%;
   }
   .btn-ghost {
-    border: 1px solid rgba(255, 212, 59, 0.45);
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 700;
+    flex: 1 1 0;
+    max-width: 98px;
+    border: 1.5px solid #d9a441;
+    border-radius: 9px;
+    padding: 6px 6px;
+    font-size: 11.5px;
+    font-weight: 800;
     font-family: inherit;
     cursor: pointer;
-    background: rgba(255, 212, 59, 0.08);
-    color: #ffe8a3;
+    background: linear-gradient(180deg, #6b431f 0%, #4a2c13 55%, #35200d 100%);
+    color: #ffe3a0;
+    box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 2px 0 #24140a, 0 4px 5px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
   }
   .btn-ghost:active { transform: translateY(1px); }
   .btn {
-    border: none;
-    border-radius: 10px;
-    padding: 11px 22px;
+    border: 1.5px solid #fff0b0;
+    border-radius: 12px;
+    padding: 9px 26px;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 900;
     cursor: pointer;
-    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
-    color: #24180c;
-    box-shadow: 0 4px 0 #9c5700;
+    background: linear-gradient(180deg, #ffe98a 0%, #ffc93c 45%, #e08a14 100%);
+    color: #3d2005;
+    box-shadow: 0 0 0 2px #8a4d0d, 0 4px 0 #9c5700, 0 8px 12px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 252, 220, 0.85);
     font-family: inherit;
+    text-shadow: 0 1px 0 rgba(255, 245, 200, 0.7);
+    letter-spacing: -0.2px;
   }
-  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9c5700; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 0 0 2px #8a4d0d, 0 2px 0 #9c5700, inset 0 2px 0 rgba(255, 252, 220, 0.85); }
   .btn:disabled { opacity: .5; }
   .controls {
     display: flex;
@@ -350,7 +593,7 @@
     text-align: center;
     font-size: 10.5px;
     line-height: 1.35;
-    color: #c9b8a2;
+    color: #e2cda9;
     letter-spacing: -0.15px;
     padding: 0 2px;
     white-space: nowrap;
@@ -358,66 +601,65 @@
     text-overflow: ellipsis;
     text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
   }
-  /* 동굴 하단 바: 어두운 석재 판 + 얇은 금색 이중 프레임 (주사위형 키캡 3개가 나란히) */
+  /* 하단 파기 바: 나무판 + 금테 프레임 + 모서리 리벳 (삽 버튼 3개) */
   .dig-bar {
     position: relative;
     padding: 9px 8px 12px;
-    border: 1.5px solid #b08f58;
-    border-radius: 11px;
+    border: 2px solid #d9a441;
+    border-radius: 15px;
     background:
-      radial-gradient(120% 150% at 50% -20%, rgba(255, 235, 190, 0.10) 0%, rgba(255, 235, 190, 0) 55%),
-      linear-gradient(112deg, rgba(0,0,0,0) 0 46%, rgba(0,0,0,0.24) 46% 47.2%, rgba(0,0,0,0) 47.2% 100%),
-      linear-gradient(68deg, rgba(0,0,0,0) 0 72%, rgba(0,0,0,0.20) 72% 73.2%, rgba(0,0,0,0) 73.2% 100%),
-      linear-gradient(180deg, #47403a 0%, #39332d 46%, #2c2621 100%);
+      radial-gradient(120% 130% at 50% -20%, rgba(255, 224, 160, 0.18) 0%, rgba(255, 224, 160, 0) 55%),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, rgba(0, 0, 0, 0) 2px 30px, rgba(255, 222, 160, 0.05) 30px 32px),
+      linear-gradient(180deg, #6e401d 0%, #593217 46%, #43240f 100%);
     box-shadow:
-      inset 0 0 0 2px #201a14,
-      inset 0 0 0 3px rgba(196, 158, 96, 0.55),
-      inset 0 2px 7px rgba(0, 0, 0, 0.45),
+      0 0 0 2px #2c180a,
+      inset 0 0 0 1.5px rgba(255, 232, 170, 0.45),
+      inset 0 2px 8px rgba(0, 0, 0, 0.42),
       0 5px 12px rgba(0, 0, 0, 0.5);
   }
-  .dig-bar::after {   /* 프레임 모서리 금 장식 점 4개 */
+  .dig-bar::after {   /* 프레임 모서리 금 리벳 4개 */
     content: "";
     position: absolute;
-    inset: 3px;
-    border-radius: 7px;
+    inset: 5px;
+    border-radius: 9px;
     pointer-events: none;
     background:
-      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) 2px 2px / 6px 6px no-repeat,
-      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) right 2px top 2px / 6px 6px no-repeat,
-      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) left 2px bottom 2px / 6px 6px no-repeat,
-      radial-gradient(circle, #c8a468 0 1.4px, transparent 1.9px) right 2px bottom 2px / 6px 6px no-repeat;
+      radial-gradient(circle at 6px 6px, #fff0b8 0 1.4px, #d69a3a 2.4px, #6b4112 3.6px, transparent 4.6px),
+      radial-gradient(circle at calc(100% - 6px) 6px, #fff0b8 0 1.4px, #d69a3a 2.4px, #6b4112 3.6px, transparent 4.6px),
+      radial-gradient(circle at 6px calc(100% - 6px), #fff0b8 0 1.4px, #d69a3a 2.4px, #6b4112 3.6px, transparent 4.6px),
+      radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #fff0b8 0 1.4px, #d69a3a 2.4px, #6b4112 3.6px, transparent 4.6px);
+    background-repeat: no-repeat;
   }
   .dig-row {
     position: relative;
     z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 13px;
-    padding: 0 9px;
+    gap: 11px;
+    padding: 0 7px;
   }
-  /* 주사위형 키캡 버튼: 매트 아이보리 캡 + 입체 베벨 + 하단 두께감 */
+  /* 금테두리 아이보리 사각 삽 버튼 */
   .dig-btn {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1px;
+    gap: 0;
     width: 100%;
     aspect-ratio: 1 / 0.94;
-    padding: 5px 4px 8px;
-    border: 2.5px solid #6f6552;
-    border-radius: 14px;
+    padding: 5px 4px 7px;
+    border: 2.5px solid #e0aa40;
+    border-radius: 13px;
     font-family: inherit;
     font-weight: 900;
     color: #3d2f1c;
-    background: linear-gradient(180deg, #ddd1b9 0%, #c9bca2 55%, #a8987c 100%);
+    background: linear-gradient(180deg, #7a4a1e 0%, #5a3416 100%);
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 252, 240, 0.85),
-      inset 0 -5px 0 #8f8168,
-      inset 2px 0 0 rgba(255, 250, 236, 0.4),
-      inset -2px 0 0 rgba(92, 80, 60, 0.45),
-      0 4px 0 #463a29,
+      0 0 0 2px #2f1a0c,
+      inset 0 0 0 1.5px #ffe7a4,
+      inset 0 -3px 3px rgba(70, 40, 10, 0.5),
+      0 4px 0 #2a170a,
       0 7px 9px rgba(0, 0, 0, 0.55);
     cursor: pointer;
     touch-action: manipulation;
@@ -425,83 +667,86 @@
     transition: transform 65ms ease, box-shadow 65ms ease, filter 65ms ease;
     will-change: transform;
   }
-  /* 키캡 윗면(밝은 면) — 살짝 도드라진 베벨 */
+  /* 아이보리 캡 윗면 */
   .dig-btn::before {
     content: "";
     position: absolute;
-    inset: 3px 3px 5px;
-    border-radius: 9px;
-    background: linear-gradient(180deg, #fbf6e8 0%, #f0e8d4 48%, #e3d7be 100%);
+    inset: 3px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #fff9e8 0%, #f5e9cc 48%, #e3d1a6 100%);
     box-shadow:
-      inset 0 1px 0 #fffef7,
-      inset 0 -2px 0 rgba(133, 117, 90, 0.35),
-      inset 1px 0 0 rgba(255, 255, 255, 0.55),
-      0 1.5px 2px rgba(40, 30, 15, 0.3);
+      inset 0 1.5px 0 #fffef7,
+      inset 0 -3px 0 rgba(150, 118, 60, 0.42),
+      inset 1.5px 0 0 rgba(255, 255, 255, 0.6),
+      0 1.5px 2px rgba(40, 30, 15, 0.35);
+    pointer-events: none;
+  }
+  /* 캡 안쪽 얇은 금선 */
+  .dig-btn::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(206, 152, 58, 0.5);
+    box-shadow: inset 0 0 0 1px rgba(255, 250, 230, 0.55);
     pointer-events: none;
   }
   .dig-btn > * { position: relative; z-index: 1; }
   .dig-btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
   .dig-btn .dig-ico {
-    width: 37px;
-    height: 37px;
+    width: 42px;
+    height: 42px;
     display: grid;
     place-items: center;
   }
   .dig-btn .dig-ico svg {
-    width: 35px;
-    height: 35px;
+    width: 40px;
+    height: 40px;
     display: block;
-    filter: drop-shadow(0 1px 0 rgba(255, 250, 230, 0.65));
+    overflow: visible;
+    filter: drop-shadow(0 2px 1px rgba(70, 45, 15, 0.35));
   }
+  #digLeftBtn .dig-ico svg { transform: rotate(42deg); }
+  #digRightBtn .dig-ico svg { transform: rotate(-42deg); }
   .dig-btn .dig-label {
-    font-size: 13px;
-    line-height: 1.1;
+    font-size: 12.5px;
+    line-height: 1.15;
     letter-spacing: -0.4px;
-    color: #3b2d1a;
-    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.75);
+    color: #3b2a12;
+    text-shadow: 0 1px 0 rgba(255, 252, 240, 0.8);
   }
   .dig-btn:active, .dig-btn.pressed {
     transform: translateY(4px);
     filter: brightness(1.03);
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 252, 240, 0.7),
-      inset 0 -2px 0 #8f8168,
-      inset 2px 0 0 rgba(255, 250, 236, 0.35),
-      inset -2px 0 0 rgba(92, 80, 60, 0.4),
-      0 0 0 #463a29,
+      0 0 0 2px #2f1a0c,
+      inset 0 0 0 1.5px #ffe7a4,
+      inset 0 -1px 2px rgba(70, 40, 10, 0.45),
+      0 0 0 #2a170a,
       0 2px 4px rgba(0, 0, 0, 0.5);
   }
   .dig-btn:active::before, .dig-btn.pressed::before {
-    inset: 4px 3px 4px;
+    inset: 4px 3px 3px;
     box-shadow:
-      inset 0 1px 2px rgba(60, 45, 25, 0.35),
+      inset 0 2px 3px rgba(60, 45, 25, 0.35),
       inset 0 -1px 0 rgba(255, 255, 255, 0.5);
   }
-  .dig-btn:active .dig-ico, .dig-btn.pressed .dig-ico { transform: translateY(1px) scale(0.96); }
+  .dig-btn:active .dig-ico, .dig-btn.pressed .dig-ico { transform: translateY(1px) scale(0.95); }
   @media (max-height: 700px) {
     body { padding: 6px 8px 10px; }
     .wrap { width: 88vw; gap: 6px; }
-    header { padding: 7px 10px; gap: 4px; }
+    header { padding: 7px 10px 6px; gap: 4px; }
     .stats { gap: 4px; }
-    .stat { padding: 3px 5px; }
+    .stat { padding: 3px 4px 4px; }
     .stat strong { font-size: 13px; }
     .hint { font-size: 9.5px; }
     .dig-bar { padding: 6px 6px 8px; }
-    .dig-row { gap: 10px; padding: 0 8px; }
-    .dig-btn {
-      border-radius: 11px;
-      padding: 3px 4px 5px;
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 252, 240, 0.85),
-        inset 0 -3px 0 #8f8168,
-        inset 2px 0 0 rgba(255, 250, 236, 0.4),
-        inset -2px 0 0 rgba(92, 80, 60, 0.45),
-        0 3px 0 #463a29,
-        0 5px 6px rgba(0, 0, 0, 0.5);
-    }
-    .dig-btn::before { inset: 2px 2px 4px; border-radius: 7px; }
-    .dig-btn .dig-ico { width: 27px; height: 27px; }
-    .dig-btn .dig-ico svg { width: 25px; height: 25px; }
+    .dig-row { gap: 9px; padding: 0 6px; }
+    .dig-btn { border-radius: 10px; padding: 3px 4px 5px; }
+    .dig-btn::before { inset: 2px; border-radius: 6px; }
+    .dig-btn::after { inset: 5px; border-radius: 4px; }
+    .dig-btn .dig-ico { width: 30px; height: 30px; }
+    .dig-btn .dig-ico svg { width: 29px; height: 29px; }
     .dig-btn .dig-label { font-size: 11px; }
   }
 
@@ -1409,13 +1654,6 @@
     0%, 100% { transform: scale(1); filter: brightness(1); }
     50% { transform: scale(1.22); filter: brightness(1.25); }
   }
-  .help-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; padding: 0; border: none; border-radius: 999px;
-    background: #3d2e24; color: #ffe8a3; font-size: 12px; font-weight: 900;
-    line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit;
-  }
-  .help-btn:active { transform: translateY(1px); }
 
   /* ===== 📖 첫 유저 온보딩 튜토리얼 (플레이를 막지 않는 가벼운 가이드) ===== */
   .tutorial-overlay {
@@ -1601,6 +1839,22 @@
   .ov-ad-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 300px; }
   .ov-ad-actions .btn-ad { font-size: 13.5px; padding: 10px 12px; }
   .ov-ad-done { font-size: 11.5px; font-weight: 800; color: #a8e6a1; }
+  /* 결과 패널 안쪽 버튼: 390×844 보드 높이에 딱 맞게 콤팩트하게 */
+  .ov-panel .ov-ad-actions { gap: 4px; max-width: 250px; margin-top: 1px; }
+  .ov-panel .ov-ad-actions .btn-ad { padding: 7px 12px; font-size: 12px; border-radius: 9px; box-shadow: 0 2px 0 #9c5700, 0 4px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 252, 220, 0.8); }
+  .ov-panel .ov-ad-done {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 900; color: #d6ffd0;
+    background: linear-gradient(180deg, #2f8a3e 0%, #1f6a2c 100%);
+    border: 1.5px solid #8fe38a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 3px rgba(0, 0, 0, 0.4);
+  }
+  .ov-panel .btn { padding: 8px 28px; font-size: 15px; }
+  /* 곡괭이 → 삽 아이콘 교체 */
+  .lsb-shovel { width: 14px; height: 14px; display: block; flex: none; }
+  .login-brand-ico img { width: 16px; height: 16px; display: block; }
+  .ms-ico-img { width: 24px; height: 24px; display: block; }
   .privacy-link { color: #cbbba8; font-size: 11px; text-decoration: underline; margin-top: 2px; }
   .privacy-link:active { color: #ffe8a3; }
   .stage-foot { padding: 8px 16px 12px; border-top: 1px solid #3a2b21; flex: 0 0 auto; }
@@ -1986,6 +2240,31 @@
 </style>
 </head>
 <body>
+<!-- 공용 SVG 정의: 삽 아이콘(파기 버튼 3종) -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="shvWood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2a455"/>
+      <stop offset=".5" stop-color="#a8652a"/>
+      <stop offset="1" stop-color="#7a4318"/>
+    </linearGradient>
+    <linearGradient id="shvSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafd"/>
+      <stop offset=".45" stop-color="#c9d0d9"/>
+      <stop offset="1" stop-color="#7f8893"/>
+    </linearGradient>
+    <g id="shovel-art">
+      <rect x="22.5" y="5" width="19" height="6.2" rx="3.1" fill="url(#shvWood)" stroke="#3f2510" stroke-width="2"/>
+      <rect x="28.6" y="10.5" width="6.8" height="26" rx="2.4" fill="url(#shvWood)" stroke="#3f2510" stroke-width="2"/>
+      <rect x="30.4" y="12.5" width="1.8" height="21" rx=".9" fill="#ffe6b8" opacity=".6"/>
+      <path d="M32 33.5 C39.5 33.5 44.3 36.6 45.4 41.2 C46.4 45.8 45.8 51.6 42.6 55.6 L32 61.5 L21.4 55.6 C18.2 51.6 17.6 45.8 18.6 41.2 C19.7 36.6 24.5 33.5 32 33.5 Z" fill="url(#shvSteel)" stroke="#33343b" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M36.5 35.5 C41 37.2 43.2 40.2 43.8 44 C44.1 48.6 42 52.6 38.6 55.4 L32 59.2 Z" fill="#8791a0" opacity=".55"/>
+      <path d="M32 36.5 V57.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+      <path d="M24.2 38 C22.5 41 22 44.4 22.2 47.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity=".7" fill="none"/>
+      <rect x="26" y="31.5" width="12" height="5" rx="1.6" fill="#9aa3af" stroke="#33343b" stroke-width="1.8"/>
+    </g>
+  </defs>
+</svg>
 <div class="title-screen" id="titleScreen">
   <div class="title-stage">
     <img src="title-bg.jpg" alt="황금 두더지 GOLDEN MOLE 타이틀 일러스트" draggable="false" />
@@ -1998,7 +2277,7 @@
   <div class="login-inner">
     <div class="login-top">
       <button class="login-back" id="loginBackBtn" type="button" aria-label="타이틀로 돌아가기">←</button>
-      <span class="login-brand"><span class="login-brand-ico" aria-hidden="true">⛏️</span>황금 두더지</span>
+      <span class="login-brand"><span class="login-brand-ico" aria-hidden="true"><img src="shovel-icon.svg" alt=""></span>황금 두더지</span>
       <span class="login-top-sp" aria-hidden="true"></span>
     </div>
     <div class="login-hero">
@@ -2101,7 +2380,7 @@
     <div class="lobby-footer">
       <div class="lobby-stage-line">
         <button class="lobby-stage-badge" id="lobbyStageBadge" type="button" title="스테이지 선택">
-          <span aria-hidden="true">⛏️</span><span id="lobbyStageBadgeTxt">도전: 튜토리얼 (1/31)</span><span class="lsb-caret" aria-hidden="true">▾</span>
+          <img class="lsb-shovel" src="shovel-icon.svg" alt="" aria-hidden="true"><span id="lobbyStageBadgeTxt">도전: 튜토리얼 (1/31)</span><span class="lsb-caret" aria-hidden="true">▾</span>
         </button>
         <span class="lobby-best-chip" title="역대 최고 점수">🏅 최고 <b id="lobbyBest">0</b></span>
       </div>
@@ -2131,10 +2410,31 @@
       </div>
     </div>
     <div class="stats">
-      <div class="stat" id="timeBox"><span>남은 시간</span><strong id="timeVal">60</strong></div>
-      <div class="stat"><span>황금</span><strong id="goldVal">0/5</strong></div>
-      <div class="stat"><span>점수</span><strong id="scoreVal">0</strong></div>
-      <div class="stat" id="modeBox"><span>상태</span><strong id="modeVal">순찰</strong></div>
+      <div class="stat" id="timeBox">
+        <span class="stat-label">남은 시간</span>
+        <div class="stat-val">
+          <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><circle cx="10" cy="11.4" r="6.9" fill="#fff4dd" stroke="#e0a63a" stroke-width="1.9"/><path d="M10 11.4 V7.3" stroke="#d6453a" stroke-width="1.7" stroke-linecap="round"/><path d="M10 11.4 L13.1 13" stroke="#b8302a" stroke-width="1.5" stroke-linecap="round"/><rect x="7.7" y="1.6" width="4.6" height="2.5" rx="1.1" fill="#e8b04a" stroke="#7a4a08" stroke-width=".8"/><rect x="15.1" y="4.6" width="2.9" height="2" rx=".9" transform="rotate(45 15.1 4.6)" fill="#e8b04a" stroke="#7a4a08" stroke-width=".7"/></svg></span>
+          <strong id="timeVal">60</strong>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">황금</span>
+        <div class="stat-val">
+          <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M3.2 12.6 L5.8 6.4 L10.4 4.2 L15.1 6.2 L17.2 10.8 L14.6 15.6 L8.4 16.7 Z" fill="#f5b42a" stroke="#7a4a08" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.8 6.4 L10.4 4.2 L11.4 9.4 L7.4 10.6 Z" fill="#ffe27a"/><path d="M11.4 9.4 L15.1 6.2 L16.1 10.8 L12.6 13.2 Z" fill="#d98d14"/><circle cx="7.4" cy="7.7" r="1.1" fill="#fff6c8" opacity=".95"/></svg></span>
+          <strong id="goldVal">0/5</strong>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">점수</span>
+        <div class="stat-val">
+          <span class="stat-ico" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M5.7 3.2 H14.3 V7.4 Q14.3 11.4 10 12.1 Q5.7 11.4 5.7 7.4 Z" fill="#f7b832" stroke="#7a4a08" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.7 4.6 H3 Q3 8 5.8 8.5" fill="none" stroke="#e0a63a" stroke-width="1.5" stroke-linecap="round"/><path d="M14.3 4.6 H17 Q17 8 14.2 8.5" fill="none" stroke="#e0a63a" stroke-width="1.5" stroke-linecap="round"/><rect x="8.8" y="11.8" width="2.4" height="2.6" fill="#c98a1c"/><rect x="6.2" y="14.2" width="7.6" height="2.5" rx="1" fill="#e8b04a" stroke="#7a4a08" stroke-width=".9"/><path d="M8.1 5 V8.6" stroke="#fff0b0" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg></span>
+          <strong id="scoreVal">0</strong>
+        </div>
+      </div>
+      <div class="stat" id="modeBox">
+        <span class="stat-label">상태</span>
+        <div class="stat-val"><strong id="modeVal">순찰</strong></div>
+      </div>
     </div>
     <div class="legend">
       <span id="legendEnemies">방해꾼: 없음 (튜토리얼)</span>
@@ -2154,24 +2454,42 @@
       </div>
       <div class="tut-pointer step1" id="tutorialPointer" aria-hidden="true">👆</div>
     </div>
-    <div class="overlay hidden" id="overlay">
-      <div class="ov-mood" id="ovMood" data-mood="cheer" aria-hidden="true"><img id="ovMoodImg" src="mole-mood-cheer.png" alt="" draggable="false"></div>
-      <div class="ov-stars" id="ovStars"></div>
-      <h2 id="ovTitle">황금 두더지 v4</h2>
-      <p id="ovDesc">
-        총 <strong>31 스테이지</strong> 구성<br>
-        • 튜토리얼: 1판<br>
-        • 초급 10판: 🐱 고양이만 등장<br>
-        • 중급 10판: 🐱 고양이 + 🦡 오소리 추가<br>
-        • 고급 7판: 🐱 + 🦡 + 🦊 여우<br>
-        • 🏆 마스터 3판: 3→2→1 계단식 흙 금고 (흙 속에 묻힌 황금)
-      </p>
-      <div class="ov-ad-actions" id="ovAdActions"></div>
-      <button class="btn" id="startBtn">게임 시작</button>
-      <div class="ov-secondary">
-        <button class="btn-ghost" id="ovLobbyBtn" type="button">로비</button>
-        <button class="btn-ghost" id="ovStageBtn" type="button">스테이지 선택</button>
-        <button class="btn-ghost" id="ovTitleBtn" type="button">타이틀</button>
+    <div class="overlay hidden is-clear" id="overlay">
+      <div class="ov-panel" id="ovPanel">
+        <div class="ov-hero" id="ovHero" aria-hidden="true"><img id="ovHeroImg" src="ov-clear-hero.png" alt="" draggable="false"></div>
+        <div class="ov-mood" id="ovMood" data-mood="cheer" aria-hidden="true"><img id="ovMoodImg" src="mole-mood-cheer.png" alt="" draggable="false"></div>
+        <div class="ov-ribbon" id="ovRibbon" aria-hidden="true">
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="rbMain" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ff6a52"/>
+                <stop offset=".45" stop-color="#d92a22"/>
+                <stop offset="1" stop-color="#9c1514"/>
+              </linearGradient>
+              <linearGradient id="rbTail" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b8251f"/>
+                <stop offset="1" stop-color="#6f1010"/>
+              </linearGradient>
+            </defs>
+            <path d="M2 16 L48 16 L48 52 L2 52 L17 34 Z" fill="url(#rbTail)" stroke="#5c0c0c" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M298 16 L252 16 L252 52 L298 52 L283 34 Z" fill="url(#rbTail)" stroke="#5c0c0c" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M30 44 L48 52 L48 44 Z" fill="#520a0a"/>
+            <path d="M270 44 L252 52 L252 44 Z" fill="#520a0a"/>
+            <path d="M28 9 Q150 -4 272 9 L272 44 Q150 56 28 44 Z" fill="url(#rbMain)" stroke="#ffb199" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M34 14 Q150 3 266 14" fill="none" stroke="#ffb9a2" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>
+          </svg>
+          <span>STAGE CLEAR!</span>
+        </div>
+        <div class="ov-stars" id="ovStars"></div>
+        <h2 id="ovTitle">스테이지 클리어!</h2>
+        <div class="ov-desc-box"><p id="ovDesc">점수 <strong>0</strong>점</p></div>
+        <div class="ov-ad-actions" id="ovAdActions"></div>
+        <button class="btn" id="startBtn">다음 단계</button>
+        <div class="ov-secondary">
+          <button class="btn-ghost" id="ovLobbyBtn" type="button">로비</button>
+          <button class="btn-ghost" id="ovStageBtn" type="button">스테이지 선택</button>
+          <button class="btn-ghost" id="ovTitleBtn" type="button">타이틀</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2181,15 +2499,15 @@
     <div class="dig-bar">
       <div class="dig-row" id="digRow">
         <button class="dig-btn" id="digLeftBtn" type="button" aria-label="좌파기 (Z)">
-          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="rotate(45 16 16)"><path d="M16 29 L5.4 18.4 H10.8 V4.5 H21.2 V18.4 H26.6 Z" fill="#d9a441" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.6 7.4 V17.4" fill="none" stroke="#ffe9a8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg></span>
+          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#shovel-art"/></svg></span>
           <span class="dig-label">좌파기</span>
         </button>
         <button class="dig-btn" id="digDownBtn" type="button" aria-label="아래파기 (X)">
-          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g><path d="M16 29 L5.4 18.4 H10.8 V4.5 H21.2 V18.4 H26.6 Z" fill="#d9a441" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.6 7.4 V17.4" fill="none" stroke="#ffe9a8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg></span>
+          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#shovel-art"/><ellipse cx="32" cy="57.2" rx="17.5" ry="6.4" fill="#6f4220" stroke="#3a220e" stroke-width="1.7"/><path d="M15.5 56.6 Q22 50.2 31 51.4 Q37.5 49.2 45 52.4 Q50 54.6 49.5 57.4 Q44 62.4 32 62.4 Q19.5 62.4 15.5 56.6 Z" fill="#8f5a2c"/><path d="M20 56.8 Q26 53.8 32 54.6 Q39 53.8 45.5 56.8" fill="none" stroke="#cf9150" stroke-width="1.7" stroke-linecap="round" opacity=".75"/><circle cx="12.8" cy="48.5" r="2.2" fill="#8f5a2c" stroke="#3a220e" stroke-width="1"/><circle cx="52.4" cy="49.4" r="1.9" fill="#a06a38" stroke="#3a220e" stroke-width="1"/><circle cx="47.2" cy="44.4" r="1.4" fill="#8f5a2c"/><circle cx="18.4" cy="43.2" r="1.3" fill="#a06a38"/></svg></span>
           <span class="dig-label">아래파기</span>
         </button>
         <button class="dig-btn" id="digRightBtn" type="button" aria-label="우파기 (C)">
-          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><g transform="rotate(-45 16 16)"><path d="M16 29 L5.4 18.4 H10.8 V4.5 H21.2 V18.4 H26.6 Z" fill="#d9a441" stroke="#3a2a12" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.6 7.4 V17.4" fill="none" stroke="#ffe9a8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></svg></span>
+          <span class="dig-ico" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><use href="#shovel-art"/></svg></span>
           <span class="dig-label">우파기</span>
         </button>
       </div>
@@ -4512,13 +4830,13 @@
   // ===== 🎯 일일 미션 (매일 자정 날짜 키 기준 초기화) · 🏆 누적 업적 (영구 저장) =====
   const DAILY_MISSIONS = [
     { id: 'play', icon: '🎮', title: '오늘 1판 플레이하기', desc: '스테이지에 도전하면 완료!', goal: 1, reward: { type: 'score', amount: 200 }, rewardText: '+200점 · ♥+1' },
-    { id: 'dig',  icon: '⛏️', title: '땅 10칸 파기', desc: '오늘 흙을 10칸 파면 완료!', goal: 10, reward: { type: 'score', amount: 300 }, rewardText: '+300점 · ♥+1' },
+    { id: 'dig',  icon: '<img class="ms-ico-img" src="shovel-icon.svg" alt="">', title: '땅 10칸 파기', desc: '오늘 흙을 10칸 파면 완료!', goal: 10, reward: { type: 'score', amount: 300 }, rewardText: '+300점 · ♥+1' },
     { id: 'trap', icon: '🕳️', title: '방해꾼 함정에 3번 빠뜨리기', desc: '구덩이에 방해꾼을 3번 빠뜨리면 완료!', goal: 3, reward: { type: 'heart', amount: 1 }, rewardText: '♥+2' }
   ];
   const ACHIEVEMENTS = [
     { id: 'firstGold',  icon: '🪙', title: '첫 황금 캐기', desc: '황금 1개 캐기', goal: 1, stat: p => p.totalGold || 0, reward: { type: 'score', amount: 300 }, rewardText: '+300점' },
     { id: 'trapMaster', icon: '🕳️', title: '함정 설계자', desc: '적을 구덩이에 10회 빠뜨리기', goal: 10, stat: p => (p.stats && p.stats.traps) || 0, reward: { type: 'heart', amount: 1 }, rewardText: '♥ +1' },
-    { id: 'digMaster',  icon: '⛏️', title: '곡괭이 장인', desc: '땅 50칸 파기', goal: 50, stat: p => (p.stats && p.stats.digs) || 0, reward: { type: 'score', amount: 500 }, rewardText: '+500점' },
+    { id: 'digMaster',  icon: '<img class="ms-ico-img" src="shovel-icon.svg" alt="">', title: '삽 장인', desc: '땅 50칸 파기', goal: 50, stat: p => (p.stats && p.stats.digs) || 0, reward: { type: 'score', amount: 500 }, rewardText: '+500점' },
     { id: 'buriedGold', icon: '💎', title: '매장 황금 발굴자', desc: '흙 속에 묻힌 황금 1개 발굴', goal: 1, stat: p => (p.stats && p.stats.buriedGold) || 0, reward: { type: 'heart', amount: 1 }, rewardText: '♥ +1' },
     { id: 'threeStar',  icon: '⭐', title: '첫 3별 클리어', desc: '별 3개로 스테이지 클리어', goal: 1, stat: p => {
       const st = p.stages || {};
@@ -5298,7 +5616,7 @@
   //   3단계: 잠시 보여 주고 자동으로 사라지며 "본 적 있음"을 localStorage 에 저장
   const TUTORIAL_STEPS = [
     { ico: '👆', text: '화면을 좌우로 드래그해서 이동하세요', pointer: '👆', cls: 'step1' },
-    { ico: '⛏️', text: '아래 버튼으로 땅을 파서 내려가세요', pointer: '👇', cls: 'step2' },
+    { ico: '', text: '아래 삽 버튼으로 땅을 파서 내려가세요', pointer: '👇', cls: 'step2' },
     { ico: '🪙', text: '황금 5개를 모두 모으면 클리어!', pointer: '🪙', cls: 'step3' }
   ];
   let tutorial = { active: false, step: 0, timer: 0 };
@@ -5309,7 +5627,7 @@
     const s = TUTORIAL_STEPS[tutorial.step];
     if (!s) { endTutorial(true); return; }
     tutorialStepNum.textContent = String(tutorial.step + 1);
-    tutorialText.textContent = `${s.ico} ${s.text}`;
+    tutorialText.textContent = s.ico ? `${s.ico} ${s.text}` : s.text;
     tutorialPointer.textContent = s.pointer;
     tutorialPointer.className = `tut-pointer ${s.cls}`;
     tutorialDots.innerHTML = TUTORIAL_STEPS.map((_, i) => `<i${i <= tutorial.step ? ' class="on"' : ''}></i>`).join('');
@@ -6331,7 +6649,6 @@
         ? `무료 재도전 — 하트 소모 없음 (♥ ${profile.hearts}/${MAX_HEARTS})`
         : `하트는 클리어 보상으로 돌려받았어요 (♥ ${profile.hearts}/${MAX_HEARTS})`;
       let html = `점수 <strong>${fmt(r.finalScore)}</strong>점 (남은 시간 보너스 +${fmt(r.timeBonus)})` +
-        (r.doubled ? ` <span class="ov-ad-done">✓ 2배 적용</span>` : '') +
         `<br>별 <strong class="star-line">${starsHtml(r.stars)}</strong> · 최고 기록 ${fmt(rec.bestScore)}점<br>` +
         heartNote;
       if (!isLast) {
@@ -6396,12 +6713,14 @@
     };
     preResultProfile = cleared ? null : snapshotBefore;
 
+    overlay.classList.toggle('is-clear', cleared);
+    overlay.classList.toggle('is-fail', !cleared);
     ovStars.style.display = cleared ? '' : 'none';
     ovStars.innerHTML = starsHtml(stars);
     let btnText = '다시 도전';
     let nextAttr = '0';
     if (cleared) {
-      if (!isLast) { btnText = '다음 단계'; nextAttr = '1'; }
+      if (!isLast) { btnText = '다음 단계 (NEXT)'; nextAttr = '1'; }
       else { btnText = '처음부터 다시'; nextAttr = 'restart'; }
     }
 
@@ -6940,8 +7259,8 @@
   const SPRITE_SRC = {
     mole: 'sprite-mole.png',
     moleWalk: 'sprite-mole-walk.png',      // 걷기 내디딤 프레임 (서기 프레임과 2프레임 교대)
-    moleDig: 'sprite-mole-dig.png',        // 곡괭이 내려치는 타격 프레임 (왼쪽 아래로 내려침)
-    moleDigRaise: 'sprite-mole-dig-raise.png', // 곡괭이 들어올리는 준비 프레임
+    moleDig: 'sprite-mole-dig.png',        // 삽 내려치는 타격 프레임 (왼쪽 아래로 내려침)
+    moleDigRaise: 'sprite-mole-dig-raise.png', // 삽 들어올리는 준비 프레임
     cat: 'sprite-cat.png',
     catWalk: 'sprite-cat-walk.png',
     badger: 'sprite-badger.png',
@@ -6957,7 +7276,7 @@
   const WALK_KEY = { mole: 'moleWalk', cat: 'catWalk', badger: 'badgerWalk', fox: 'foxWalk' };
   const BLINK_KEY = { mole: 'moleBlink', cat: 'catBlink', badger: 'badgerBlink', fox: 'foxBlink' };
   // 원본 그림이 바라보는 방향: 두더지는 오른쪽(+1), 고양이·오소리·여우는 왼쪽(-1).
-  // dig 스프라이트는 곡괭이를 왼쪽 아래로 내려치도록 그린 그림이라 왼쪽(-1)이 기준이다.
+  // dig 스프라이트는 삽을 왼쪽 아래로 내려치도록 그린 그림이라 왼쪽(-1)이 기준이다.
   const SPRITE_NATIVE_DIR = {
     mole: 1, moleWalk: 1, moleDig: -1, moleDigRaise: -1,
     cat: -1, catWalk: -1, badger: -1, badgerWalk: -1, fox: -1, foxWalk: -1,
@@ -8355,7 +8674,7 @@
     SoundFX.unlock();
     SoundFX.play('bonus');
     vibrate(15);
-    queueToast('이용약관 및 개인정보 안내에 동의했어요. 즐거운 모험 되세요! ⛏️', 2200);
+    queueToast('이용약관 및 개인정보 안내에 동의했어요. 즐거운 모험 되세요! ✨', 2200);
     const next = consentProceed;
     consentProceed = null;
     if (next) { try { next(); } catch (err) { console.warn('[Consent] 동의 후 로비 입장 처리 실패:', err); } }
@@ -8572,7 +8891,7 @@
       closeModal(stageModal);
       if (fromTitle) { titleScreen.classList.add('hidden'); goLobby(); }
       else renderLobby();
-      showToast(`⛏ 도전 스테이지: ${STAGES[i].name} (${i + 1}/${STAGES.length})`);
+      showToast(`도전 스테이지: ${STAGES[i].name} (${i + 1}/${STAGES.length})`);
       return;
     }
     closeModal(stageModal);
@@ -8714,7 +9033,7 @@
     }
   }
   async function shareForHeart() {
-    const text = '황금 두더지 — 60초 광산 탈출 게임! 함께 해요 🐹⛏️';
+    const text = '황금 두더지 — 60초 광산 탈출 게임! 함께 해요 🐹✨';
     let done = false;
     if (navigator.share) {
       try {

@@ -3527,8 +3527,9 @@
     border: 2px solid #fff; box-shadow: 0 0 0 1.5px #4aa6ee, 0 2px 4px rgba(40, 110, 180, .25);
   }
   .lobby-account .la-name {
+    flex: 0 1 auto; min-width: 0; max-width: 56px;
     font-size: 12px; font-weight: 900; color: #17365c; letter-spacing: -.2px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .lobby-account .la-sub { display: none !important; }
   .lobby-resrow { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
@@ -3545,7 +3546,8 @@
   .lh-heart.on { color: #ff4d79; filter: drop-shadow(0 1px 0 #c9184a); animation: heartBeat 2.4s ease-in-out infinite; }
   .lh-heart.off { color: #ecd2d8; }
   .lh-count { flex: none; margin: 0 1px; font-size: 12px; font-weight: 900; color: #e8436f; letter-spacing: -.3px; font-variant-numeric: tabular-nums; line-height: 1; }
-  .lh-timer { flex: none; font-size: 9px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 4px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* 회복 타이머는 상단 바 폭을 차지하지 않도록 하트 칩 아래에 작게 띄운다 */
+  .lh-timer { position: absolute; top: calc(100% + 3px); right: 4px; z-index: 3; font-size: 9px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 5px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(180, 110, 20, .18); }
   .lh-timer.hidden { display: none; }
   .lh-gold {
     flex: none; height: 22px; padding: 0 5px; border-radius: 999px; border: 1.5px solid #d98a00;
@@ -3596,40 +3598,40 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     padding: 2px 0; position: relative;
   }
-  .hero-art { position: relative; flex: none; width: 154px; height: 176px; display: flex; align-items: center; justify-content: center; }
-  .hero-glow { position: absolute; inset: 2px -4px 0; border-radius: 50%; background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .98) 0%, rgba(255, 248, 214, .82) 38%, rgba(255, 248, 214, 0) 70%); }
-  .hero-shadow { position: absolute; left: 50%; bottom: 12px; width: 110px; height: 20px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(60, 110, 170, .28) 0%, rgba(60, 110, 170, 0) 72%); }
-  .hero-mole { position: relative; width: 134px; height: 134px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgba(40, 80, 130, .22)); animation: heroBob 2.8s ease-in-out infinite; }
+  .hero-art { position: relative; flex: none; width: 166px; height: 192px; display: flex; align-items: center; justify-content: center; }
+  .hero-glow { position: absolute; inset: 0 -6px; border-radius: 50%; background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .98) 0%, rgba(255, 248, 214, .85) 40%, rgba(255, 248, 214, 0) 72%); }
+  .hero-shadow { position: absolute; left: 50%; bottom: 12px; width: 124px; height: 22px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(60, 110, 170, .3) 0%, rgba(60, 110, 170, 0) 72%); }
+  .hero-mole { position: relative; width: 150px; height: 150px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgba(40, 80, 130, .22)); animation: heroBob 2.8s ease-in-out infinite; }
   @keyframes heroBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
   .hero-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%); box-shadow: inset 0 0 0 2px #b06a00, inset 0 0 0 3.5px rgba(255, 246, 189, .5), 0 3px 5px rgba(150, 90, 0, .3); }
-  .hero-coin.hc1 { left: 6px; top: 26px; width: 20px; height: 20px; animation: coinFloat 3.2s ease-in-out infinite; }
-  .hero-coin.hc2 { right: 8px; top: 48px; width: 27px; height: 27px; animation: coinFloat 3.8s ease-in-out .5s infinite; }
-  .hero-coin.hc3 { right: 22px; bottom: 26px; width: 16px; height: 16px; animation: coinFloat 3.4s ease-in-out 1s infinite; }
+  .hero-coin.hc1 { left: 8px; top: 28px; width: 22px; height: 22px; animation: coinFloat 3.2s ease-in-out infinite; }
+  .hero-coin.hc2 { right: 10px; top: 50px; width: 30px; height: 30px; animation: coinFloat 3.8s ease-in-out .5s infinite; }
+  .hero-coin.hc3 { right: 26px; bottom: 28px; width: 18px; height: 18px; animation: coinFloat 3.4s ease-in-out 1s infinite; }
   @keyframes coinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   .hero-info {
-    flex: 0 1 180px; min-width: 0;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 9px;
-    padding: 12px 13px; border-radius: 22px;
+    flex: 0 1 190px; min-width: 0;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    padding: 14px 14px 13px; border-radius: 24px;
     background: linear-gradient(180deg, #ffffff 0%, #f1f8ff 100%);
     border: 2px solid #bfe1ff;
     box-shadow: 0 5px 0 rgba(90, 160, 225, .28), 0 12px 22px rgba(50, 110, 170, .14), inset 0 2px 0 #fff;
   }
   .hero-stage { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
-  .hero-shovel { width: 30px; height: 30px; align-self: center; flex: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, .25)); }
-  .hero-stage-num { font-size: 56px; font-weight: 900; color: #1a62b3; letter-spacing: -2px; line-height: .88; text-shadow: 0 3px 0 rgba(255, 255, 255, .9), 0 4px 0 rgba(90, 160, 225, .3); font-variant-numeric: tabular-nums; }
-  .hero-stage-total { font-size: 15px; font-weight: 900; color: #7a97b5; letter-spacing: -.3px; }
+  .hero-shovel { width: 33px; height: 33px; align-self: center; flex: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, .25)); }
+  .hero-stage-num { font-size: 62px; font-weight: 900; color: #1a62b3; letter-spacing: -2.5px; line-height: .86; text-shadow: 0 3px 0 rgba(255, 255, 255, .9), 0 4px 0 rgba(90, 160, 225, .3); font-variant-numeric: tabular-nums; }
+  .hero-stage-total { font-size: 16px; font-weight: 900; color: #7a97b5; letter-spacing: -.3px; }
   .hero-prog { width: 100%; display: flex; align-items: center; gap: 6px; }
-  .hero-prog .prog-track { flex: 1 1 auto; height: 12px; border-radius: 999px; background: #fff; border: 1.5px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 120, 180, .2); }
+  .hero-prog .prog-track { flex: 1 1 auto; height: 13px; border-radius: 999px; background: #fff; border: 1.5px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 120, 180, .2); }
   .hero-prog .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ff9f1a, #ffc83d 60%, #ffe98a); transition: width .45s ease; }
-  .hero-prog b { flex: none; font-size: 13px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; }
-  .hero-best { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 900; color: #3a78b8; background: #eef7ff; border: 1.5px solid #bfe1ff; border-radius: 999px; padding: 3px 8px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .hero-best span { font-size: 13px; line-height: 1; }
+  .hero-prog b { flex: none; font-size: 14px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; }
+  .hero-best { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; color: #3a78b8; background: #eef7ff; border: 1.5px solid #bfe1ff; border-radius: 999px; padding: 4px 9px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero-best span { font-size: 14px; line-height: 1; }
   .hero-best b { color: #e8590c; font-weight: 900; }
 
   /* 메인 CTA — 크고 선명한 파란/골드 3D ▶ 버튼 (압도적 1순위) */
   .lobby-cta { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0 4px; }
   .lobby-start-btn {
-    position: relative; width: min(100%, 320px); height: 96px; padding: 0; border-radius: 28px;
+    position: relative; width: min(100%, 332px); height: 100px; padding: 0; border-radius: 30px;
     border: 2.5px solid #1a66c4; color: #fff;
     background:
       radial-gradient(100% 70% at 50% 0%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 60%),
@@ -3654,7 +3656,7 @@
       0 6px 10px rgba(20, 80, 160, .3),
       0 0 0 4px #ffe066;
   }
-  .lobby-play-tri { width: 60px; height: 60px; display: block; margin-left: 7px; color: #fff; filter: drop-shadow(0 3px 0 rgba(10, 60, 130, .62)); }
+  .lobby-play-tri { width: 64px; height: 64px; display: block; margin-left: 7px; color: #fff; filter: drop-shadow(0 3px 0 rgba(10, 60, 130, .62)); }
   .lobby-start-cost {
     position: absolute; right: 12px; bottom: 9px;
     display: inline-flex; align-items: center; gap: 2px;
@@ -11483,8 +11485,10 @@
   };
 
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
-  //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)
-  //  · 로비로 가는 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다 (뒤로가기 팝업과 분리).
+  //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?"
+  //    - v4.3.0: 로비에서는 '네' → 앱 종료(페이지 이탈), 로비 밖(인게임·에디터 테스트·타이틀·로그인·에디터 등)에서는 '네' → 즉시 대기실(로비)로 복귀
+  //    - '아니오' → 팝업만 닫고 현재 화면 유지(게임 중이면 이어하기)
+  //  · 로비로 가는 다른 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다.
   //  · 모바일 크롬(Android)의 History Manipulation Intervention 규칙 (Chromium docs/history_manipulation_intervention.md):
   //      1) 사용자 활성화(user activation) 없이 만든 same-document 히스토리 항목은 뒤로가기(UI) 때 건너뛰어지고,
   //         같은 문서의 모든 항목이 skippable 이 되어 페이지 자체가 통째로 건너뛰어진다(popstate 없음).

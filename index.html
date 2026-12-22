@@ -11124,50 +11124,6 @@
   if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
   if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
 
-  // TEMP-VERIFY-HOOK (v4.2.0): ?edtest=1 일 때만 노출 — 검증 후 제거 커밋에서 삭제한다
-  if (QUERY.get('edtest') === '1') window.__gmEditorTest = {
-    showEditor() {
-      titleScreen.classList.add('hidden'); loginScreen.classList.add('hidden'); lobbyScreen.classList.add('hidden'); gameScreen.classList.add('hidden');
-      if (!ed) { const d = edLoadDraft(); ed = d ? edFromRecord(d) : edMakeBlank(); edUndo = []; }
-      edNameInput.value = ed.name; edSyncTimeChip(); edResetSaveDot();
-      editorScreen.classList.remove('hidden'); edRenderAll(); armGestureGuard();
-      return true;
-    },
-    showLobby() { editorScreen.classList.add('hidden'); goLobby(); },
-    state: () => ({
-      ed: ed ? JSON.parse(JSON.stringify(ed)) : null,
-      tool: edTool, tab: edTab, undoLen: edUndo.length, dirty: edDirty,
-      editorVisible: !editorScreen.classList.contains('hidden'),
-      moreOpen: edMorePanel ? !edMorePanel.classList.contains('hidden') : null,
-      mapsOpen: edMapsPanel ? !edMapsPanel.classList.contains('hidden') : null,
-      timeText: edTimeNum ? edTimeNum.textContent : null,
-      mapsCountText: edMapsCountTop ? edMapsCountTop.textContent : null,
-      badges: { mole: edBadgeMole.className, gold: edBadgeGold.className, enemy: edBadgeEnemy.className, verified: edBadgeVerified.className },
-      paletteTools: Array.from(edPalette.children).map(b => b.dataset.tool),
-      paletteText: edPalette.textContent.trim(),
-      overflowX: document.documentElement.scrollWidth - window.innerWidth,
-      editorOverflowX: editorScreen.scrollWidth - editorScreen.clientWidth,
-      appVersion: APP_VERSION,
-      lobbyVer: lobbyVer ? lobbyVer.textContent : null,
-      boardRect: (() => { const r = edBoard.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })(),
-      bottomRect: (() => { const r = document.querySelector('.ed-bottom').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, bottom: r.bottom }; })(),
-      saveDot: edSaveDot ? edSaveDot.className : null,
-      custom: !!customStage, running
-    }),
-    applyTool: (i, tool) => { if (edApplyTool(i, tool)) { edRenderBoard(); edRenderBadges(); return true; } return false; },
-    undo: () => edUndoBtn.click(),
-    save: () => edSave(),
-    openMore: () => openEdMorePanel(),
-    closeMore: () => closeEdMorePanel(),
-    shareCode: () => edEncodeShare(edToRecord(ed)),
-    importCode: (code) => { const r = edDecodeShare(code); return r.error ? r : (edLoadRecordIntoEditor(r.rec), r); },
-    clearStages: () => { try { localStorage.removeItem(CUSTOM_STAGES_KEY); localStorage.removeItem(CUSTOM_DRAFT_KEY); } catch(e){} ed = edMakeBlank(); edUndo=[]; edRenderAll(); edResetSaveDot(); },
-    setTool: (t) => { edTool = t; const g = ED_TOOLS.find(x => x.id === t).group; if (g !== edTab) edSetTab(g); else edRenderPalette(); },
-    startTest: startCustomTestPlay, returnEditor: returnToEditorFromTest,
-    endTestBtnVisible: () => !!(testEndBtn && !testEndBtn.classList.contains('hidden') && testEndBtn.getClientRects().length > 0),
-    clickEndTest: () => { if (testEndBtn) testEndBtn.click(); }
-  };
-
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)
   //  · 로비로 가는 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다 (뒤로가기 팝업과 분리).

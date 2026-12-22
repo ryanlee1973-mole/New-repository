@@ -3208,39 +3208,78 @@
       radial-gradient(95% 36% at 50% 108%, #ffe6ad 0%, rgba(255, 230, 173, 0) 72%),
       linear-gradient(180deg, #e2f3ff 0%, #f5faff 42%, #fff7e8 100%);
     overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y;
-    padding: calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+    padding: calc(6px + env(safe-area-inset-top)) 5px calc(8px + env(safe-area-inset-bottom));
   }
   .editor-screen.hidden { display: none; }
-  .ed-inner { width: 100%; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
-  .ed-top { display: flex; align-items: center; gap: 6px; min-height: 36px; }
-  .ed-title { flex: 1 1 auto; margin: 0; font-size: 17px; font-weight: 900; color: #17365c; letter-spacing: -0.4px; white-space: nowrap; }
-  .ed-pill {
-    flex: none; height: 32px; padding: 0 11px; border-radius: 999px; border: 1.5px solid #bfe1ff;
-    background: #ffffff; color: #2a64a8; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -0.3px;
-    box-shadow: 0 3px 0 #a9d2f5, inset 0 1px 0 #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; white-space: nowrap;
+  .ed-inner {
+    width: 100%; max-width: 400px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 6px;
+    min-height: calc(100vh - 14px);
+    min-height: calc(100dvh - 14px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
-  .ed-pill.blue { background: linear-gradient(180deg, #8bd8ff 0%, #2f90ea 55%, #1a6ed4 100%); border-color: #1a66c4; color: #fff; box-shadow: 0 3px 0 #134f9c, inset 0 1px 0 rgba(255,255,255,.5); text-shadow: 0 1px 0 rgba(10,60,130,.5); }
-  .ed-pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9d2f5; }
-  .ed-meta { display: flex; gap: 6px; }
-  .ed-name { flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #bfdcfa; background: #fff; color: #17324f; font-family: inherit; font-size: 13px; font-weight: 800; box-shadow: inset 0 1px 2px rgba(40,90,140,.12); }
+  /* 상단 초슬림 1줄 헤더 — 아이콘 중심 */
+  .ed-top { display: flex; align-items: center; gap: 5px; height: 42px; flex: none; }
+  .ed-round {
+    flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%;
+    border: 1.5px solid #a9d2f5; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+    color: #1a62b3; font-family: inherit; font-size: 20px; font-weight: 900; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ed-round:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
+  .ed-center { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px; }
+  .ed-name {
+    flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 11px; border-radius: 13px;
+    border: 1.5px solid #b7d8f7; background: #fff; color: #17324f; font-family: inherit;
+    font-size: 13.5px; font-weight: 800; box-shadow: inset 0 1px 2px rgba(40,90,140,.12);
+  }
   .ed-name::placeholder { color: #93aac2; font-weight: 700; }
-  .ed-name:focus, .ed-time:focus { outline: none; border-color: #2f90ea; box-shadow: 0 0 0 3px rgba(47,144,234,.18); }
-  .ed-time { flex: none; width: 92px; height: 34px; padding: 0 6px; border-radius: 12px; border: 1.5px solid #bfdcfa; background: #fff; color: #17324f; font-family: inherit; font-size: 12px; font-weight: 900; }
-  .ed-badges { display: flex; align-items: center; gap: 4px; min-height: 22px; flex-wrap: nowrap; overflow: hidden; }
-  .ed-badge { flex: none; display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; border: 1.5px solid; font-size: 10px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; line-height: 1.45; }
-  .ed-badge.ok { color: #1d6b2f; background: #ebfbee; border-color: #8ce99a; }
-  .ed-badge.no { color: #b0242e; background: #fff0f0; border-color: #ffa8a8; }
-  .ed-badge.info { color: #1e5fa8; background: #eef7ff; border-color: #bfe1ff; }
-  .ed-badge.verified { color: #7a4b00; background: #fff6d6; border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.35); }
+  .ed-name:focus { outline: none; border-color: #2f90ea; box-shadow: 0 0 0 3px rgba(47,144,234,.18); }
+  .ed-time-chip {
+    flex: none; height: 38px; min-width: 56px; padding: 0 9px 0 8px; border-radius: 999px;
+    border: 1.5px solid #a9d2f5; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+    color: #175ca8; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1;
+    box-shadow: 0 3px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ed-time-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
+  .ed-time-chip .ed-ic-clock { width: 17px; height: 17px; flex: none; }
+  .ed-time-chip b { font-size: 13px; font-weight: 900; letter-spacing: -0.2px; }
+  .ed-maps-btn { width: auto; min-width: 52px; padding: 0 9px; border-radius: 999px; gap: 3px; }
+  .ed-maps-btn .ed-ic-folder { width: 18px; height: 18px; flex: none; }
+  .ed-maps-btn b { font-size: 13px; font-weight: 900; letter-spacing: -0.2px; }
+  .ed-ic-more { width: 21px; height: 21px; }
+  /* 검증 배지 — 아이콘 + 기호/숫자만 */
+  .ed-badges { display: flex; align-items: center; gap: 5px; min-height: 24px; flex: none; flex-wrap: nowrap; overflow: hidden; padding: 0 1px; }
+  .ed-badge {
+    flex: none; height: 24px; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px;
+    border-radius: 999px; border: 1.5px solid; font-size: 11.5px; font-weight: 900;
+    line-height: 1; white-space: nowrap;
+  }
+  .ed-badge .eb-ico { width: 17px; height: 17px; object-fit: contain; image-rendering: pixelated; display: block; flex: none; filter: drop-shadow(0 1px 0 rgba(0,0,0,.2)); }
+  .ed-badge .eb-gold {
+    width: 13px; height: 13px; border-radius: 50%; display: block; flex: none;
+    background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd43b 46%, #e8930c 100%);
+    box-shadow: 0 0 0 1.5px #9a5b00;
+  }
+  .ed-badge b { font-size: 11.5px; font-weight: 900; }
+  .ed-badge em { font-style: normal; font-size: 11px; font-weight: 900; }
+  .ed-badge.ok { color: #1b6e2f; background: #ebfbee; border-color: #8ce99a; }
+  .ed-badge.no { color: #c0392b; background: #fff1ef; border-color: #ff9d8a; box-shadow: 0 0 0 2px rgba(255,110,90,.14); }
+  .ed-badge.info { color: #3a6590; background: #f2f8ff; border-color: #c5def5; }
+  .ed-badge.verified { color: #7a4b00; background: #fff6d6; border-color: #ffd43b; box-shadow: 0 0 0 2px rgba(255,212,59,.35); padding: 0 7px; font-size: 12px; }
   .ed-badge.hidden { display: none; }
-  .ed-board-wrap { display: flex; justify-content: center; }
+  /* 9×11 보드 — 주인공 */
+  .ed-board-wrap { display: flex; justify-content: center; flex: none; }
   .ed-board {
-    --cs: min(39px, calc((100vw - 22px) / 9));
-    width: calc(var(--cs) * 9); height: calc(var(--cs) * 11);
+    --cs: min(41.5px, calc((100vw - 16px) / 9));
+    width: calc(var(--cs) * 9 + 6px); height: calc(var(--cs) * 11 + 6px);
     display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(11, 1fr);
     border-radius: 12px; overflow: hidden;
     border: 3px solid #8a5a2b;
-    box-shadow: 0 0 0 2px #ffd43b, 0 0 0 4px #7c4a12, 0 8px 16px rgba(60, 30, 5, 0.35);
+    box-shadow: 0 0 0 1.5px #ffd43b, 0 0 0 3px #7c4a12, 0 7px 14px rgba(60, 30, 5, 0.32);
     background: #130d08;
     touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     cursor: crosshair;
@@ -3265,25 +3304,140 @@
     box-shadow: 0 0 0 2px #9a5b00, inset 0 0 0 2px #ffe680, 0 0 7px rgba(255, 212, 59, .85); }
   .ed-sprite { position: absolute; left: 50%; top: 50%; width: 92%; height: 92%; transform: translate(-50%, -50%); object-fit: contain; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
   .ed-sprite.ed-enemy { width: 82%; height: 82%; }
-  .ed-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-  .ed-tool { height: 48px; padding: 2px 0; border-radius: 11px; border: 1.5px solid #bfe1ff; background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
-    box-shadow: 0 3px 0 rgba(90, 160, 225, 0.35), inset 0 1px 0 #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden; }
-  .ed-tool .et-ico { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-  .ed-tool .et-label { font-size: 8.5px; font-weight: 900; letter-spacing: -0.45px; color: #2a64a8; white-space: nowrap; line-height: 1.1; pointer-events: none; }
-  .ed-tool.active { border-color: #e08a00; background: linear-gradient(180deg, #fff3c2 0%, #ffe066 100%); box-shadow: 0 2px 0 #c27a00, 0 0 0 2px rgba(255, 212, 59, 0.65); }
-  .ed-tool.active .et-label { color: #6b3b00; }
-  .et-sw { width: 18px; height: 18px; border-radius: 4px; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
-  .sw-air { background: #130d08; }
-  .sw-dirt { background: linear-gradient(180deg, #a46d3f, #744a28); }
-  .sw-rock { background: linear-gradient(135deg, #77828d, #3a434b); }
-  .sw-hard { background: linear-gradient(180deg, #7d6c58, #4d4032); }
-  .sw-ladder { background: repeating-linear-gradient(180deg, #ffd43b 0 3px, #1b130d 3px 6px); box-shadow: inset 3px 0 0 #c98b4a, inset -3px 0 0 #c98b4a, inset 0 0 0 1px rgba(0,0,0,.35); }
-  .sw-gold { background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd43b 46%, #e8930c 100%); border-radius: 50%; box-shadow: 0 0 0 1.5px #9a5b00; }
-  .sw-buried { background: radial-gradient(circle at 50% 52%, #ffe066 0 28%, #d98a12 29% 40%, rgba(0,0,0,0) 41%), linear-gradient(180deg, #a46d3f, #744a28); }
-  .et-arrow { font-size: 17px; font-weight: 900; color: #2a86c8; line-height: 1; }
-  .et-sprite { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; }
-  .et-emoji { font-size: 15px; line-height: 1; }
+  /* 팔레트 — 아이콘만 큼직하게 */
+  .ed-palette-area { display: flex; flex-direction: column; gap: 5px; flex: none; }
+  .ed-tabs-row { display: flex; align-items: center; gap: 5px; }
+  .ed-tabs {
+    flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px;
+    border-radius: 15px; background: #d4eaff; box-shadow: inset 0 1px 3px rgba(40,90,140,.2);
+  }
+  .ed-tab {
+    height: 40px; padding: 0; border-radius: 11px; border: 1.5px solid transparent; background: transparent;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ed-tab.active { background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%); border-color: #a9d2f5; box-shadow: 0 2px 0 rgba(70,140,210,.28), inset 0 1px 0 #fff; }
+  .ed-tab-ico { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .ed-tab-ico .et-tile { width: 28px; height: 28px; border-radius: 6px; }
+  .ed-tab-sprite { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+  .ed-undo-btn {
+    flex: none; width: 46px; height: 46px; padding: 0; border-radius: 14px; border: 1.5px solid #a9d2f5;
+    background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%); color: #1a62b3;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ed-undo-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
+  .ed-undo-btn svg { width: 24px; height: 24px; }
+  .ed-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .ed-tool {
+    height: 60px; padding: 4px; border-radius: 13px; border: 1.5px solid #bfe1ff;
+    background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+    box-shadow: 0 3px 0 rgba(90, 160, 225, 0.35), inset 0 1px 0 #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden;
+  }
+  .ed-tool .et-ico { width: 100%; height: 100%; max-width: 44px; max-height: 44px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .ed-tool .et-tile { width: 100%; height: 100%; max-width: 44px; max-height: 44px; border-radius: 9px; }
+  .ed-tool.active { border-color: #e08a00; background: linear-gradient(180deg, #fff3c2 0%, #ffe066 100%); box-shadow: 0 2px 0 #c27a00, 0 0 0 2px rgba(255, 212, 59, 0.65); transform: translateY(1px); }
+  /* 팔레트 타일 그림 (실제 게임 타일과 같은 색·질감) */
+  .et-tile { position: relative; width: 100%; height: 100%; border-radius: 9px; overflow: hidden; display: block; flex: none; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.25), 0 1px 0 rgba(255,255,255,.55); }
+  .et-tile.t-air { background: radial-gradient(circle at 50% 45%, #2a2018 0%, #130d08 72%); }
+  .et-tile.t-air::after { content: ""; position: absolute; inset: 24%; border: 1.6px dashed rgba(150,190,225,.42); border-radius: 5px; }
+  .et-tile.t-dirt {
+    background:
+      radial-gradient(circle at 24% 30%, rgba(255,228,190,.4) 0 1.4px, transparent 2px),
+      radial-gradient(circle at 70% 66%, rgba(58,29,10,.45) 0 2px, transparent 2.6px),
+      radial-gradient(circle at 44% 78%, rgba(255,228,190,.24) 0 1.4px, transparent 2px),
+      linear-gradient(180deg, #ad7343 0%, #8c5a32 48%, #744a28 100%);
+    box-shadow: inset 2px 2px 0 #b97f4b, inset -2px -2px 0 #5c3a1f;
+  }
+  .et-tile.t-rock {
+    background:
+      radial-gradient(circle at 22% 22%, #d7e1ea 0 1.8px, #5e6a75 2.2px, transparent 3.2px),
+      radial-gradient(circle at 78% 22%, #d7e1ea 0 1.8px, #5e6a75 2.2px, transparent 3.2px),
+      radial-gradient(circle at 22% 78%, #d7e1ea 0 1.8px, #5e6a75 2.2px, transparent 3.2px),
+      radial-gradient(circle at 78% 78%, #d7e1ea 0 1.8px, #5e6a75 2.2px, transparent 3.2px),
+      linear-gradient(135deg, transparent 42%, rgba(16,22,28,.6) 45% 50%, transparent 53%),
+      linear-gradient(135deg, #7b8792 0%, #58626c 50%, #3a434b 100%);
+    box-shadow: inset 2px 2px 0 rgba(200,214,226,.42), inset -2px -2px 0 rgba(12,17,22,.55);
+  }
+  .et-tile.t-hard {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,235,200,.16) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(-45deg, rgba(20,12,5,.32) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, #84725c 0%, #655644 48%, #493c2f 100%);
+    box-shadow: inset 2px 2px 0 rgba(255,235,200,.3), inset -2px -2px 0 #2a2118;
+  }
+  .et-tile.t-ladder {
+    background:
+      repeating-linear-gradient(180deg, #ffd43b 0 4px, transparent 4px 10px) center / 46% 100% no-repeat,
+      linear-gradient(90deg, transparent 0 18%, #c98b4a 18% 31%, transparent 31% 69%, #c98b4a 69% 82%, transparent 82%) center / 100% 100% no-repeat,
+      #1b130d;
+    box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.3);
+  }
+  .et-tile.t-gold { background: radial-gradient(circle at 50% 50%, #3a2a18 0%, #130d08 75%); }
+  .et-tile.t-gold .ed-gold { width: 66%; height: 66%; box-shadow: 0 0 0 2px #9a5b00, inset 0 0 0 2px #ffe680, 0 0 6px rgba(255,212,59,.85); }
+  .et-tile.t-gold::after { content: ""; position: absolute; left: 17%; top: 15%; width: 7%; height: 7%; border-radius: 50%; background: #fffbe6; box-shadow: 0 0 4px #fff3b0; }
+  .et-tile.t-buried {
+    background:
+      radial-gradient(circle at 50% 54%, #ffe066 0 15%, #d98a12 16% 25%, rgba(0,0,0,0) 26%),
+      radial-gradient(circle at 26% 68%, rgba(255,228,190,.3) 0 1.4px, transparent 2px),
+      linear-gradient(180deg, #a46d3f 0%, #8c5a32 48%, #744a28 100%);
+    box-shadow: inset 0 0 7px rgba(255,214,80,.65), inset 2px 2px 0 #b57c4a;
+  }
+  .et-tile.t-oneL, .et-tile.t-oneR {
+    background: linear-gradient(180deg, #30414f 0%, #1f2a33 52%, #131b22 100%);
+    box-shadow: inset 0 0 0 2px rgba(142,202,230,.5);
+    color: #9edcff; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 900; line-height: 1; text-shadow: 0 0 7px rgba(142,202,230,.9);
+  }
+  .et-sprite-big { width: 100%; height: 100%; max-width: 46px; max-height: 46px; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+  .et-eraser-svg { width: 38px; height: 38px; display: block; pointer-events: none; }
+  /* 하단 메인 액션 바 — 아이콘만, 확실한 위계 */
+  .ed-bottom { display: flex; align-items: stretch; gap: 8px; flex: none; margin-top: auto; }
+  .ed-save-btn {
+    position: relative; flex: none; width: 72px; height: 62px; padding: 0; border-radius: 16px;
+    border: 2px solid #e08a00; background: linear-gradient(180deg, #fff07a 0%, #ffd43b 46%, #f7a81a 100%);
+    box-shadow: 0 5px 0 #c27a00, inset 0 2px 0 rgba(255,255,255,.8);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ed-save-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c27a00, inset 0 2px 0 rgba(255,255,255,.8); }
+  .ed-floppy { width: 34px; height: 34px; display: block; filter: drop-shadow(0 2px 0 rgba(110,60,0,.28)); }
+  .ed-save-dot {
+    position: absolute; right: 8px; top: 7px; width: 11px; height: 11px; border-radius: 50%;
+    border: 2px solid #fff; background: #ff6b4a; box-shadow: 0 1px 2px rgba(0,0,0,.25);
+    opacity: 0; transform: scale(.4); transition: opacity .15s, transform .15s, background .15s;
+  }
+  .ed-save-dot.show { opacity: 1; transform: scale(1); }
+  .ed-save-dot.dirty { background: #ff6b4a; }
+  .ed-save-dot.saved { background: #2fbf71; }
+  .ed-play-btn {
+    flex: 1 1 auto; min-width: 0; height: 62px; padding: 0; border-radius: 16px; border: 2px solid #1a66c4;
+    background: linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%); color: #fff;
+    box-shadow: 0 5px 0 #134f9c, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 0 rgba(10,64,140,.22);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ed-play-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #134f9c, inset 0 2px 0 rgba(255,255,255,.55); }
+  .ed-play-btn.off { filter: grayscale(.55); opacity: .62; }
+  .ed-play-tri { width: 42px; height: 42px; display: block; color: #fff; filter: drop-shadow(0 2px 0 rgba(10,64,140,.65)); margin-left: 4px; }
+  /* 더보기 시트 */
+  .ed-more-list { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+  .ed-more-item {
+    width: 100%; height: 54px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #d3e9ff;
+    background: #fff; box-shadow: 0 2px 0 rgba(120,170,220,.18), inset 0 1px 0 #fff;
+    display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 14px; font-weight: 900; color: #17365c;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; text-align: left;
+  }
+  .ed-more-item:active { transform: translateY(2px); filter: brightness(.98); }
+  .ed-more-ic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(180deg, #eef8ff, #d9eeff); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+  .ed-more-tx { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-more-arrow { flex: none; font-size: 20px; font-weight: 900; color: #8bb2d6; line-height: 1; }
+  .ed-more-item.danger { border-color: #ffc9da; background: linear-gradient(180deg, #fff 0%, #fff0f5 100%); color: #c2255c; box-shadow: 0 2px 0 #f3b6c9, inset 0 1px 0 #fff; }
+  .ed-more-item.danger .ed-more-ic { background: #ffe3ec; }
+  .ed-more-item.danger .ed-more-arrow { color: #e58aa7; }
   .ed-actions { display: flex; flex-direction: column; gap: 5px; }
   .ed-row { display: flex; gap: 5px; }
   .ed-btn { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 4px;
@@ -3328,8 +3482,9 @@
   .ed-mp-msg.ok { color: #2b8a3e; }
   .lobby-ver { align-self: center; margin-top: -1px; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; color: #8aa6c2; opacity: .9; line-height: 1.2; }
   @media (max-height: 720px) {
-    .ed-board { --cs: min(34px, calc((100vw - 22px) / 9)); }
-    .ed-tool { height: 44px; }
+    .ed-board { --cs: min(37.5px, calc((100vw - 16px) / 9)); }
+    .ed-tool { height: 54px; }
+    .ed-save-btn, .ed-play-btn { height: 56px; }
     .ed-btn.lg { height: 44px; }
   }
 </style>
@@ -3497,47 +3652,65 @@
   </div>
 </div>
 
-<!-- 🗺️ 맵 에디터 (1단계 · 나만의 맵 만들기) -->
+<!-- 🗺️ 맵 에디터 (v4.2.0 · 아이콘 중심 UI) -->
 <div class="editor-screen hidden" id="editorScreen">
   <div class="ed-inner">
     <div class="ed-top">
-      <button class="ed-pill" id="edBackBtn" type="button" aria-label="로비로 돌아가기">← 로비</button>
-      <h2 class="ed-title">🗺️ 맵 만들기</h2>
-      <button class="ed-pill blue" id="edMapsBtn" type="button">📚 내 맵 0</button>
-    </div>
-    <div class="ed-meta">
-      <input class="ed-name" id="edName" type="text" maxlength="20" placeholder="맵 이름 (최대 20자)" autocomplete="off" />
-      <select class="ed-time" id="edTime" aria-label="제한 시간">
-        <option value="60">⏱ 60초</option>
-        <option value="90">⏱ 90초</option>
-        <option value="120">⏱ 120초</option>
-      </select>
+      <button class="ed-round" id="edBackBtn" type="button" aria-label="로비로 돌아가기" title="로비로 돌아가기">←</button>
+      <div class="ed-center">
+        <input class="ed-name" id="edName" type="text" maxlength="20" placeholder="맵 이름" autocomplete="off" aria-label="맵 이름 (최대 20자)" />
+        <button class="ed-time-chip" id="edTimeBtn" type="button" aria-label="제한 시간 60초 — 누르면 60·90·120초 순환" title="제한 시간 — 누르면 60·90·120초 순환">
+          <svg class="ed-ic-clock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 8.6v4.6l2.8 1.8M9.2 3h5.6M12 3v2.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <b id="edTimeNum">60</b>
+        </button>
+      </div>
+      <button class="ed-round ed-maps-btn" id="edMapsBtn" type="button" aria-label="내 맵 목록 열기" title="내 맵 목록">
+        <svg class="ed-ic-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2a2 2 0 0 1 2-2h4l1.8 2h7.2a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.2Z" fill="#ffd43b" stroke="#b77a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.5 9.4h17" stroke="#b77a00" stroke-width="1.4"/></svg>
+        <b id="edMapsCountTop">0</b>
+      </button>
+      <button class="ed-round" id="edMoreBtn" type="button" aria-label="더보기" title="더보기" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="ed-ic-more" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.3" fill="currentColor"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/><circle cx="19" cy="12" r="2.3" fill="currentColor"/></svg>
+      </button>
     </div>
     <div class="ed-badges" aria-live="polite">
-      <span class="ed-badge no" id="edBadgeMole">🐹 두더지 필요</span>
-      <span class="ed-badge no" id="edBadgeGold">🪙 황금 필요</span>
-      <span class="ed-badge info" id="edBadgeEnemy">👾 방해꾼 0</span>
-      <span class="ed-badge verified hidden" id="edBadgeVerified">✓ 검증됨</span>
+      <span class="ed-badge no" id="edBadgeMole" title="두더지 시작 위치가 필요해요"></span>
+      <span class="ed-badge no" id="edBadgeGold" title="황금이 1개 이상 필요해요"></span>
+      <span class="ed-badge info" id="edBadgeEnemy" title="방해꾼 수"></span>
+      <span class="ed-badge verified hidden" id="edBadgeVerified" title="테스트 클리어 검증됨" aria-label="검증됨">✓</span>
     </div>
     <div class="ed-board-wrap">
       <div class="ed-board" id="edBoard" role="grid" aria-label="맵 격자 9×11 — 도구를 고르고 탭하거나 드래그해서 칠하세요"></div>
     </div>
-    <div class="ed-palette" id="edPalette" role="toolbar" aria-label="타일 팔레트"></div>
-    <div class="ed-actions">
-      <div class="ed-row">
-        <button class="ed-btn ghost sm" id="edTplBlankBtn" type="button">📄 빈 광산</button>
-        <button class="ed-btn ghost sm" id="edTplSampleBtn" type="button">⛏️ 샘플 광산</button>
-        <button class="ed-btn ghost sm" id="edUndoBtn" type="button">↩ 되돌리기</button>
-        <button class="ed-btn ghost sm danger" id="edClearBtn" type="button">🧹 전체 지우기</button>
+    <div class="ed-palette-area">
+      <div class="ed-tabs-row">
+        <div class="ed-tabs" role="tablist" aria-label="팔레트 분류">
+          <button class="ed-tab active" id="edTabTerrain" type="button" role="tab" aria-selected="true" aria-label="지형 타일" title="지형 타일">
+            <span class="ed-tab-ico"><span class="et-tile t-dirt"></span></span>
+          </button>
+          <button class="ed-tab" id="edTabEntity" type="button" role="tab" aria-selected="false" aria-label="개체와 도구" title="개체와 도구">
+            <img class="ed-tab-sprite" src="sprite-mole.png" alt="" draggable="false">
+          </button>
+        </div>
+        <button class="ed-undo-btn" id="edUndoBtn" type="button" aria-label="되돌리기" title="되돌리기 (최대 40단계)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.5 4.5 10l4.7 4.5M5 10h8.5a5 5 0 0 1 0 10H10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
-      <div class="ed-row">
-        <button class="ed-btn yellow lg" id="edSaveBtn" type="button">💾 저장</button>
-        <button class="ed-btn blue lg" id="edTestBtn" type="button">▶ 테스트 플레이</button>
-      </div>
-      <div class="ed-row">
-        <button class="ed-btn ghost md" id="edShareBtn" type="button">📋 공유 코드 복사</button>
-        <button class="ed-btn ghost md" id="edImportBtn" type="button">📥 코드 불러오기</button>
-      </div>
+      <div class="ed-palette" id="edPalette" role="tabpanel" aria-label="지형 타일 팔레트"></div>
+    </div>
+    <div class="ed-bottom">
+      <button class="ed-save-btn" id="edSaveBtn" type="button" aria-label="맵 저장" title="맵 저장">
+        <svg class="ed-floppy" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M5 4.5h17.2L27.5 9.8V27.5H5V4.5Z" fill="#2f7fd8" stroke="#134f9c" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="9.5" y="4.5" width="11" height="8.5" rx="1.5" fill="#d9ecff" stroke="#134f9c" stroke-width="1.6"/>
+          <rect x="15" y="6" width="3.2" height="5" rx="1" fill="#17365c"/>
+          <rect x="9" y="17" width="14" height="10.5" rx="2" fill="#fff7df" stroke="#134f9c" stroke-width="1.6"/>
+          <path d="M12 21h8M12 24.5h5.5" stroke="#5b8fc4" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="ed-save-dot" id="edSaveDot" aria-hidden="true"></span>
+      </button>
+      <button class="ed-play-btn" id="edTestBtn" type="button" aria-label="테스트 플레이" title="테스트 플레이">
+        <svg class="ed-play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4.5 20 12 7.6 19.5V4.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </div>
 </div>
@@ -3552,6 +3725,23 @@
       <button class="modal-close ed-sheet-x" id="edMapsCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="ed-maps-list" id="edMapsList"></div>
+  </div>
+</div>
+
+<!-- ⋯ 더보기 시트 -->
+<div class="ed-sheet hidden" id="edMorePanel" role="dialog" aria-modal="true" aria-labelledby="edMoreTitle">
+  <div class="ed-sheet-card">
+    <div class="ed-sheet-head">
+      <h2 id="edMoreTitle">더보기</h2>
+      <button class="modal-close ed-sheet-x" id="edMoreCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="ed-more-list">
+      <button class="ed-more-item" id="edTplBlankBtn" type="button"><span class="ed-more-ic" aria-hidden="true">📄</span><span class="ed-more-tx">빈 광산</span><span class="ed-more-arrow" aria-hidden="true">›</span></button>
+      <button class="ed-more-item" id="edTplSampleBtn" type="button"><span class="ed-more-ic" aria-hidden="true">⛏️</span><span class="ed-more-tx">샘플 광산</span><span class="ed-more-arrow" aria-hidden="true">›</span></button>
+      <button class="ed-more-item" id="edShareBtn" type="button"><span class="ed-more-ic" aria-hidden="true">📤</span><span class="ed-more-tx">공유 코드 복사</span><span class="ed-more-arrow" aria-hidden="true">›</span></button>
+      <button class="ed-more-item" id="edImportBtn" type="button"><span class="ed-more-ic" aria-hidden="true">📥</span><span class="ed-more-tx">코드 불러오기</span><span class="ed-more-arrow" aria-hidden="true">›</span></button>
+      <button class="ed-more-item danger" id="edClearBtn" type="button"><span class="ed-more-ic" aria-hidden="true">🗑️</span><span class="ed-more-tx">전체 지우기</span><span class="ed-more-arrow" aria-hidden="true">›</span></button>
+    </div>
   </div>
 </div>
 
@@ -3930,7 +4120,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.1.1';
+  const APP_VERSION = '4.2.0';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4036,7 +4226,15 @@
   const edBoard = document.getElementById('edBoard');
   const edPalette = document.getElementById('edPalette');
   const edNameInput = document.getElementById('edName');
-  const edTimeSelect = document.getElementById('edTime');
+  const edTimeBtn = document.getElementById('edTimeBtn');
+  const edTimeNum = document.getElementById('edTimeNum');
+  const edMoreBtn = document.getElementById('edMoreBtn');
+  const edMorePanel = document.getElementById('edMorePanel');
+  const edMoreCloseBtn = document.getElementById('edMoreCloseBtn');
+  const edTabTerrain = document.getElementById('edTabTerrain');
+  const edTabEntity = document.getElementById('edTabEntity');
+  const edMapsCountTop = document.getElementById('edMapsCountTop');
+  const edSaveDot = document.getElementById('edSaveDot');
   const edBadgeMole = document.getElementById('edBadgeMole');
   const edBadgeGold = document.getElementById('edBadgeGold');
   const edBadgeEnemy = document.getElementById('edBadgeEnemy');
@@ -10088,23 +10286,26 @@
   const CUSTOM_VALID_TILES = [0, 1, 2, 4, 6, TILE_HARD, TILE_ONE_L, TILE_ONE_R];
   const CUSTOM_ENEMY_TYPES = ['cat', 'badger', 'fox'];
   const ED_TOOLS = [
-    { id: 'air', label: '빈칸', ico: '<span class="et-sw sw-air"></span>' },
-    { id: 'dirt', label: '흙', ico: '<span class="et-sw sw-dirt"></span>' },
-    { id: 'rock', label: '암반', ico: '<span class="et-sw sw-rock"></span>' },
-    { id: 'hard', label: '단단흙', ico: '<span class="et-sw sw-hard"></span>' },
-    { id: 'ladder', label: '사다리', ico: '<span class="et-sw sw-ladder"></span>' },
-    { id: 'gold', label: '황금', ico: '<span class="et-sw sw-gold"></span>' },
-    { id: 'buried', label: '묻힌황금', ico: '<span class="et-sw sw-buried"></span>' },
-    { id: 'oneL', label: '← 일방', ico: '<span class="et-arrow">←</span>' },
-    { id: 'oneR', label: '→ 일방', ico: '<span class="et-arrow">→</span>' },
-    { id: 'mole', label: '두더지', ico: '<img class="et-sprite" src="sprite-mole.png" alt="" draggable="false">' },
-    { id: 'cat', label: '고양이', ico: '<img class="et-sprite" src="sprite-cat.png" alt="" draggable="false">' },
-    { id: 'badger', label: '오소리', ico: '<img class="et-sprite" src="sprite-badger.png" alt="" draggable="false">' },
-    { id: 'fox', label: '여우', ico: '<img class="et-sprite" src="sprite-fox.png" alt="" draggable="false">' },
-    { id: 'eraser', label: '지우개', ico: '<span class="et-emoji">🧽</span>' }
+    { id: 'air', group: 'terrain', label: '빈칸', ico: '<span class="et-tile t-air"></span>' },
+    { id: 'dirt', group: 'terrain', label: '흙', ico: '<span class="et-tile t-dirt"></span>' },
+    { id: 'rock', group: 'terrain', label: '암반', ico: '<span class="et-tile t-rock"></span>' },
+    { id: 'hard', group: 'terrain', label: '단단한 흙', ico: '<span class="et-tile t-hard"></span>' },
+    { id: 'ladder', group: 'terrain', label: '사다리', ico: '<span class="et-tile t-ladder"></span>' },
+    { id: 'gold', group: 'terrain', label: '황금', ico: '<span class="et-tile t-gold"><span class="ed-gold"></span></span>' },
+    { id: 'buried', group: 'terrain', label: '묻힌 황금', ico: '<span class="et-tile t-buried"></span>' },
+    { id: 'oneL', group: 'entity', label: '← 일방통행', ico: '<span class="et-tile t-oneL">←</span>' },
+    { id: 'oneR', group: 'entity', label: '→ 일방통행', ico: '<span class="et-tile t-oneR">→</span>' },
+    { id: 'mole', group: 'entity', label: '두더지 시작 위치', ico: '<img class="et-sprite-big" src="sprite-mole.png" alt="" draggable="false">' },
+    { id: 'cat', group: 'entity', label: '고양이', ico: '<img class="et-sprite-big" src="sprite-cat.png" alt="" draggable="false">' },
+    { id: 'badger', group: 'entity', label: '오소리', ico: '<img class="et-sprite-big" src="sprite-badger.png" alt="" draggable="false">' },
+    { id: 'fox', group: 'entity', label: '여우', ico: '<img class="et-sprite-big" src="sprite-fox.png" alt="" draggable="false">' },
+    { id: 'eraser', group: 'entity', label: '지우개', ico: '<svg class="et-eraser-svg" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-16 16 16)"><rect x="5" y="11.5" width="22" height="11" rx="3.5" fill="#ff8fab" stroke="#b8375a" stroke-width="1.8"/><path d="M16.5 11.5h7a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5h-7v-11Z" fill="#74c0fc" stroke="#1f5f99" stroke-width="1.8"/><path d="M10.5 15h3.5M10.5 19h3.5" stroke="#fff0f5" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="7" cy="25.5" r="1.6" fill="#ff8fab"/><circle cx="13" cy="26.5" r="1.2" fill="#74c0fc"/></svg>' }
   ];
   let ed = null;                 // 편집 중인 맵 상태 { id, name, time, tiles[99], golds[].player, enemies[], verified }
   let edTool = 'dirt';           // 선택된 팔레트 도구
+  let edTab = 'terrain';         // 팔레트 탭 (terrain 지형 / entity 개체·도구)
+  let edDirty = false;           // 저장 버튼 점 표시용: 마지막 저장 이후 수정 여부
+  let edSavedTimer = null;
   let edUndo = [];               // 되돌리기 스낵샷 스택 (최대 40)
   let edPainting = false;
   let edPaintLast = -1;
@@ -10308,6 +10509,7 @@
     if (edUndo.length > 40) edUndo.shift();
     ed.verified = false;   // 맵을 고치면 검증 배지는 다시 테스트 클리어로 받는다
     edSaveDraft();
+    edMarkDirty();
     return true;
   }
 
@@ -10341,24 +10543,60 @@
   function edRenderBadges() {
     if (!ed) return;
     const v = edValidate();
+    const icoMole = '<img class="eb-ico" src="sprite-mole.png" alt="" draggable="false">';
+    const icoGold = '<span class="eb-gold" aria-hidden="true"></span>';
+    const icoEnemy = '<img class="eb-ico" src="sprite-cat.png" alt="" draggable="false">';
     edBadgeMole.className = 'ed-badge ' + (v.hasMole ? 'ok' : 'no');
-    edBadgeMole.textContent = v.hasMole ? '🐹 두더지 ✓' : '🐹 두더지 필요';
+    edBadgeMole.innerHTML = icoMole + '<b>' + (v.hasMole ? '✓' : '!') + '</b>';
+    edBadgeMole.title = v.hasMole ? '두더지 시작 위치 ✓' : '두더지 시작 위치가 필요해요';
+    edBadgeMole.setAttribute('aria-label', v.hasMole ? '두더지 시작 위치 확인됨' : '두더지 시작 위치 필요');
     edBadgeGold.className = 'ed-badge ' + (v.gold >= 1 ? 'ok' : 'no');
-    edBadgeGold.textContent = v.gold >= 1 ? `🪙 황금 ${v.gold} ✓` : '🪙 황금 필요';
+    edBadgeGold.innerHTML = icoGold + '<b>' + v.gold + '</b><em>' + (v.gold >= 1 ? '✓' : '!') + '</em>';
+    edBadgeGold.title = v.gold >= 1 ? `황금 ${v.gold}개 ✓` : '황금이 1개 이상 필요해요';
+    edBadgeGold.setAttribute('aria-label', (v.gold >= 1 ? '황금 ' + v.gold + '개 확인됨' : '황금 필요'));
     edBadgeEnemy.className = 'ed-badge info';
-    edBadgeEnemy.textContent = `👾 방해꾼 ${v.enemies}`;
+    edBadgeEnemy.innerHTML = icoEnemy + '<b>' + v.enemies + '</b>';
+    edBadgeEnemy.title = `방해꾼 ${v.enemies}마리`;
+    edBadgeEnemy.setAttribute('aria-label', `방해꾼 ${v.enemies}마리`);
     edBadgeVerified.className = 'ed-badge verified' + (ed.verified ? '' : ' hidden');
     edTestBtn.classList.toggle('off', !v.ok);
+    edTestBtn.setAttribute('aria-disabled', v.ok ? 'false' : 'true');
   }
   function edRenderPalette() {
     if (!edPalette) return;
-    if (!edPalette.children.length) {
-      edPalette.innerHTML = ED_TOOLS.map(t => `<button class="ed-tool" type="button" data-tool="${t.id}" aria-label="${t.label}"><span class="et-ico">${t.ico}</span><span class="et-label">${t.label}</span></button>`).join('');
+    if (edPalette.dataset.tab !== edTab) {
+      const tools = ED_TOOLS.filter(t => t.group === edTab);
+      edPalette.dataset.tab = edTab;
+      edPalette.innerHTML = tools.map(t => `<button class="ed-tool" type="button" data-tool="${t.id}" aria-label="${t.label}" title="${t.label}"><span class="et-ico">${t.ico}</span></button>`).join('');
+      edPalette.setAttribute('aria-label', edTab === 'terrain' ? '지형 타일 팔레트' : '개체와 도구 팔레트');
     }
-    Array.prototype.forEach.call(edPalette.children, btn => btn.classList.toggle('active', btn.dataset.tool === edTool));
+    Array.prototype.forEach.call(edPalette.children, btn => {
+      const on = btn.dataset.tool === edTool;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (edTabTerrain) { edTabTerrain.classList.toggle('active', edTab === 'terrain'); edTabTerrain.setAttribute('aria-selected', edTab === 'terrain' ? 'true' : 'false'); }
+    if (edTabEntity) { edTabEntity.classList.toggle('active', edTab === 'entity'); edTabEntity.setAttribute('aria-selected', edTab === 'entity' ? 'true' : 'false'); }
+  }
+  function edSetTab(tab) {
+    if (tab !== 'terrain' && tab !== 'entity') return;
+    edTab = tab;
+    const tools = ED_TOOLS.filter(t => t.group === edTab);
+    if (!tools.some(t => t.id === edTool)) edTool = edTab === 'terrain' ? 'dirt' : 'mole';
+    edRenderPalette();
   }
   function edRefreshMapsCount() {
-    if (edMapsBtn) edMapsBtn.textContent = `📚 내 맵 ${edLoadCustomStages().length}`;
+    if (!edMapsBtn) return;
+    const n = edLoadCustomStages().length;
+    if (edMapsCountTop) edMapsCountTop.textContent = String(n);
+    edMapsBtn.setAttribute('aria-label', `내 맵 목록 열기 (${n}개)`);
+    edMapsBtn.title = `내 맵 목록 (${n}개)`;
+  }
+  function edSyncTimeChip() {
+    if (!ed || !edTimeBtn) return;
+    if (edTimeNum) edTimeNum.textContent = String(ed.time);
+    edTimeBtn.setAttribute('aria-label', `제한 시간 ${ed.time}초 — 누르면 60·90·120초 순환`);
+    edTimeBtn.title = `제한 시간 ${ed.time}초 — 누르면 60·90·120초 순환`;
   }
   function edRenderAll() {
     if (!ed) return;
@@ -10366,11 +10604,43 @@
     edRenderBoard();
     edRenderBadges();
     edRefreshMapsCount();
+    edSyncTimeChip();
+  }
+  // 저장 상태 점 — 수정하면 주황 점, 저장하면 잠깐 초록 점
+  function edResetSaveDot() {
+    edDirty = false;
+    if (edSavedTimer) { clearTimeout(edSavedTimer); edSavedTimer = null; }
+    if (edSaveDot) edSaveDot.className = 'ed-save-dot';
+  }
+  function edMarkDirty() {
+    edDirty = true;
+    if (edSavedTimer) { clearTimeout(edSavedTimer); edSavedTimer = null; }
+    if (edSaveDot) edSaveDot.className = 'ed-save-dot show dirty';
+  }
+  function edFlashSavedDot() {
+    edDirty = false;
+    if (!edSaveDot) return;
+    edSaveDot.className = 'ed-save-dot show saved';
+    if (edSavedTimer) clearTimeout(edSavedTimer);
+    edSavedTimer = setTimeout(() => {
+      edSavedTimer = null;
+      if (!edDirty && edSaveDot) edSaveDot.className = 'ed-save-dot';
+    }, 1700);
   }
 
   // ----- 화면 전환 -----
+  function closeEdMorePanel() {
+    if (edMorePanel) edMorePanel.classList.add('hidden');
+    if (edMoreBtn) edMoreBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openEdMorePanel() {
+    if (!edMorePanel) return;
+    edMorePanel.classList.remove('hidden');
+    if (edMoreBtn) edMoreBtn.setAttribute('aria-expanded', 'true');
+  }
   function closeEdPanels() {
     if (edMapsPanel) edMapsPanel.classList.add('hidden');
+    closeEdMorePanel();
     if (edConfirmModal) closeModal(edConfirmModal);
     if (edShareModal) closeModal(edShareModal);
     if (edImportModal) closeModal(edImportModal);
@@ -10385,7 +10655,8 @@
       edUndo = [];
     }
     edNameInput.value = ed.name;
-    edTimeSelect.value = String(ed.time);
+    edSyncTimeChip();
+    edResetSaveDot();
     lobbyScreen.classList.add('hidden');
     editorScreen.classList.remove('hidden');
     edRenderAll();
@@ -10415,7 +10686,7 @@
     edRefreshMapsCount();
     edMapsCount.textContent = `${list.length}/${CUSTOM_MAX_MAPS}`;
     if (!list.length) {
-      edMapsList.innerHTML = '<div class="ed-empty">아직 저장한 맵이 없어요.<br>만든 맵을 [💾 저장]하면 여기에 모여요.</div>';
+      edMapsList.innerHTML = '<div class="ed-empty">아직 저장한 맵이 없어요.<br>만든 맵을 저장하면 여기에 모여요.</div>';
       return;
     }
     edMapsList.innerHTML = list.map(m => {
@@ -10443,7 +10714,8 @@
     edUndo = [];
     edSaveDraft();
     edNameInput.value = ed.name;
-    edTimeSelect.value = String(ed.time);
+    edSyncTimeChip();
+    edResetSaveDot();
     edRenderAll();
   }
 
@@ -10470,6 +10742,7 @@
     ed.id = rec.id;
     edSaveDraft();
     edRenderAll();
+    edFlashSavedDot();
     if (!edMapsPanel.classList.contains('hidden')) edRenderMapsPanel();
     showToast(`💾 '${rec.name}' 맵을 저장했어요`, 1600);
     SoundFX.play('bonus'); vibrate(15);
@@ -10721,10 +10994,13 @@
     SoundFX.unlock(); SoundFX.play('dig', 1);
     edRenderPalette();
   });
+  if (edTabTerrain) edTabTerrain.addEventListener('click', () => { edSetTab('terrain'); SoundFX.unlock(); SoundFX.play('dig', 1); });
+  if (edTabEntity) edTabEntity.addEventListener('click', () => { edSetTab('entity'); SoundFX.unlock(); SoundFX.play('dig', 1); });
   edNameInput.addEventListener('input', () => {
     if (!ed) return;
     ed.name = edNameInput.value.slice(0, 20);
     edSaveDraft();
+    edMarkDirty();
   });
   edNameInput.addEventListener('blur', () => {
     if (!ed) return;
@@ -10732,10 +11008,14 @@
     edNameInput.value = ed.name;
     edSaveDraft();
   });
-  edTimeSelect.addEventListener('change', () => {
+  if (edTimeBtn) edTimeBtn.addEventListener('click', () => {
     if (!ed) return;
-    ed.time = CUSTOM_TIMES.indexOf(Number(edTimeSelect.value)) >= 0 ? Number(edTimeSelect.value) : 60;
+    const idx = CUSTOM_TIMES.indexOf(Number(ed.time));
+    ed.time = CUSTOM_TIMES[(idx + 1) % CUSTOM_TIMES.length];
     edSaveDraft();
+    edSyncTimeChip();
+    edMarkDirty();
+    SoundFX.unlock(); SoundFX.play('dig', 1);
   });
   edUndoBtn.addEventListener('click', () => {
     if (!edUndo.length) { showToast('↩ 되돌릴 내용이 없어요', 1400); return; }
@@ -10743,6 +11023,7 @@
     if (s && s.length === 4) { ed.tiles = s[0]; ed.golds = s[1]; ed.player = s[2]; ed.enemies = s[3]; }
     ed.verified = false;
     edSaveDraft();
+    edMarkDirty();
     edRenderBoard(); edRenderBadges();
   });
   function edApplyTemplate(kind) {
@@ -10753,30 +11034,34 @@
       ed.tiles = tpl.tiles; ed.golds = tpl.golds; ed.player = tpl.player; ed.enemies = tpl.enemies;
       if (kind === 'sample' && !edCleanName(ed.name)) { ed.name = '샘플 광산'; edNameInput.value = ed.name; }
       ed.verified = false;
-      edSaveDraft(); edRenderBoard(); edRenderBadges();
+      edSaveDraft(); edRenderBoard(); edRenderBadges(); edMarkDirty();
       showToast(kind === 'sample' ? '⛏️ 샘플 광산을 불러왔어요' : '📄 빈 광산으로 시작해요', 1500);
     };
     if (edIsBlank()) { doIt(); return; }
     edOpenConfirm('템플릿 불러오기', kind === 'sample' ? '샘플 광산으로 덮어쓸까요?\n(되돌리기로 복구할 수 있어요)' : '빈 광산으로 덮어쓸까요?\n(되돌리기로 복구할 수 있어요)', '불러오기', doIt);
   }
-  edTplBlankBtn.addEventListener('click', () => edApplyTemplate('blank'));
-  edTplSampleBtn.addEventListener('click', () => edApplyTemplate('sample'));
+  edTplBlankBtn.addEventListener('click', () => { closeEdMorePanel(); edApplyTemplate('blank'); });
+  edTplSampleBtn.addEventListener('click', () => { closeEdMorePanel(); edApplyTemplate('sample'); });
   edClearBtn.addEventListener('click', () => {
+    closeEdMorePanel();
     if (edIsBlank()) { showToast('이미 비어 있어요', 1300); return; }
     edOpenConfirm('전체 지우기', '맵을 통째로 지울까요?\n(되돌리기로 복구할 수 있어요)', '지우기', () => {
       edUndo.push(JSON.parse(JSON.stringify([ed.tiles, ed.golds, ed.player, ed.enemies])));
       if (edUndo.length > 40) edUndo.shift();
       ed.tiles = new Array(COLS * ROWS).fill(0); ed.golds = []; ed.player = 4; ed.enemies = []; ed.verified = false;
-      edSaveDraft(); edRenderBoard(); edRenderBadges();
+      edSaveDraft(); edRenderBoard(); edRenderBadges(); edMarkDirty();
       showToast('🧹 맵을 비웠어요', 1400);
     });
   });
   edSaveBtn.addEventListener('click', edSave);
   edTestBtn.addEventListener('click', startCustomTestPlay);
-  edShareBtn.addEventListener('click', edCopyShareCode);
-  edImportBtn.addEventListener('click', openEdImportModal);
+  edShareBtn.addEventListener('click', () => { closeEdMorePanel(); edCopyShareCode(); });
+  edImportBtn.addEventListener('click', () => { closeEdMorePanel(); openEdImportModal(); });
   edBackBtn.addEventListener('click', exitEditorToLobby);
   edMapsBtn.addEventListener('click', openEdMapsPanel);
+  if (edMoreBtn) edMoreBtn.addEventListener('click', openEdMorePanel);
+  if (edMoreCloseBtn) edMoreCloseBtn.addEventListener('click', closeEdMorePanel);
+  if (edMorePanel) edMorePanel.addEventListener('click', (e) => { if (e.target === edMorePanel) closeEdMorePanel(); });
   edMapsCloseBtn.addEventListener('click', closeEdMapsPanel);
   edMapsPanel.addEventListener('click', (e) => {
     if (e.target === edMapsPanel) closeEdMapsPanel();
@@ -10784,7 +11069,8 @@
   edNewMapBtn.addEventListener('click', () => {
     const make = () => {
       ed = edMakeBlank(); edUndo = [];
-      edSaveDraft(); edNameInput.value = ''; edTimeSelect.value = '60';
+      edSaveDraft(); edNameInput.value = '';
+      edSyncTimeChip(); edResetSaveDot();
       edRenderAll(); closeEdMapsPanel();
       showToast('➕ 새 맵을 시작해요', 1400);
     };

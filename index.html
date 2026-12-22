@@ -3312,34 +3312,41 @@
     border-radius: 15px; background: #d4eaff; box-shadow: inset 0 1px 3px rgba(40,90,140,.2);
   }
   .ed-tab {
-    height: 40px; padding: 0; border-radius: 11px; border: 1.5px solid transparent; background: transparent;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    height: 40px; padding: 0 6px; border-radius: 11px; border: 1.5px solid transparent; background: transparent;
+    display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
   .ed-tab.active { background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%); border-color: #a9d2f5; box-shadow: 0 2px 0 rgba(70,140,210,.28), inset 0 1px 0 #fff; }
-  .ed-tab-ico { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-  .ed-tab-ico .et-tile { width: 28px; height: 28px; border-radius: 6px; }
-  .ed-tab-sprite { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+  .ed-tab-ico { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .ed-tab-ico .et-tile { width: 25px; height: 25px; border-radius: 6px; }
+  .ed-tab-sprite { width: 29px; height: 29px; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+  .ed-tab-tx { font-size: 12.5px; font-weight: 900; color: #2a64a8; letter-spacing: -.3px; white-space: nowrap; line-height: 1; }
+  .ed-tab.active .ed-tab-tx { color: #175ca8; }
   .ed-undo-btn {
-    flex: none; width: 46px; height: 46px; padding: 0; border-radius: 14px; border: 1.5px solid #a9d2f5;
+    flex: none; width: auto; min-width: 86px; height: 40px; padding: 0 9px; border-radius: 12px; border: 1.5px solid #a9d2f5;
     background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%); color: #1a62b3;
-    display: inline-flex; align-items: center; justify-content: center;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
     box-shadow: 0 3px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
   .ed-undo-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
-  .ed-undo-btn svg { width: 24px; height: 24px; }
+  .ed-undo-btn svg { width: 19px; height: 19px; flex: none; }
+  .ed-undo-tx { font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; line-height: 1; }
   .ed-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
   .ed-tool {
-    height: 60px; padding: 4px; border-radius: 13px; border: 1.5px solid #bfe1ff;
+    height: 62px; padding: 4px 2px 3px; border-radius: 13px; border: 1.5px solid #bfe1ff;
     background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
     box-shadow: 0 3px 0 rgba(90, 160, 225, 0.35), inset 0 1px 0 #fff;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow: hidden;
   }
-  .ed-tool .et-ico { width: 100%; height: 100%; max-width: 44px; max-height: 44px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-  .ed-tool .et-tile { width: 100%; height: 100%; max-width: 44px; max-height: 44px; border-radius: 9px; }
+  .ed-tool .et-ico { width: 100%; height: 36px; max-width: 40px; max-height: 36px; display: flex; align-items: center; justify-content: center; pointer-events: none; flex: none; }
+  .ed-tool .et-tile { width: 36px; height: 36px; max-width: 36px; max-height: 36px; border-radius: 8px; }
+  .ed-tool .et-sprite-big { max-width: 36px; max-height: 36px; }
+  .ed-tool .et-eraser-svg { width: 32px; height: 32px; }
+  .ed-tool .et-label { display: block; font-size: 9.5px; font-weight: 800; color: #35506e; line-height: 1; letter-spacing: -.35px; white-space: nowrap; pointer-events: none; }
   .ed-tool.active { border-color: #e08a00; background: linear-gradient(180deg, #fff3c2 0%, #ffe066 100%); box-shadow: 0 2px 0 #c27a00, 0 0 0 2px rgba(255, 212, 59, 0.65); transform: translateY(1px); }
+  .ed-tool.active .et-label { color: #5c3300; }
   /* 팔레트 타일 그림 (실제 게임 타일과 같은 색·질감) */
   .et-tile { position: relative; width: 100%; height: 100%; border-radius: 9px; overflow: hidden; display: block; flex: none; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.25), 0 1px 0 rgba(255,255,255,.55); }
   .et-tile.t-air { background: radial-gradient(circle at 50% 45%, #2a2018 0%, #130d08 72%); }
@@ -3397,14 +3404,15 @@
   /* 하단 메인 액션 바 — 아이콘만, 확실한 위계 */
   .ed-bottom { display: flex; align-items: stretch; gap: 8px; flex: none; margin-top: auto; }
   .ed-save-btn {
-    position: relative; flex: none; width: 72px; height: 62px; padding: 0; border-radius: 16px;
+    position: relative; flex: none; width: auto; min-width: 96px; height: 62px; padding: 0 12px; border-radius: 16px;
     border: 2px solid #e08a00; background: linear-gradient(180deg, #fff07a 0%, #ffd43b 46%, #f7a81a 100%);
     box-shadow: 0 5px 0 #c27a00, inset 0 2px 0 rgba(255,255,255,.8);
-    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
   .ed-save-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c27a00, inset 0 2px 0 rgba(255,255,255,.8); }
-  .ed-floppy { width: 34px; height: 34px; display: block; filter: drop-shadow(0 2px 0 rgba(110,60,0,.28)); }
+  .ed-floppy { width: 27px; height: 27px; display: block; flex: none; filter: drop-shadow(0 2px 0 rgba(110,60,0,.28)); }
+  .ed-save-tx { font-size: 13px; font-weight: 900; color: #4a2400; letter-spacing: -.2px; white-space: nowrap; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.65); }
   .ed-save-dot {
     position: absolute; right: 8px; top: 7px; width: 11px; height: 11px; border-radius: 50%;
     border: 2px solid #fff; background: #ff6b4a; box-shadow: 0 1px 2px rgba(0,0,0,.25);
@@ -3417,12 +3425,13 @@
     flex: 1 1 auto; min-width: 0; height: 62px; padding: 0; border-radius: 16px; border: 2px solid #1a66c4;
     background: linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%); color: #fff;
     box-shadow: 0 5px 0 #134f9c, inset 0 2px 0 rgba(255,255,255,.55), inset 0 -4px 0 rgba(10,64,140,.22);
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
   .ed-play-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #134f9c, inset 0 2px 0 rgba(255,255,255,.55); }
   .ed-play-btn.off { filter: grayscale(.55); opacity: .62; }
-  .ed-play-tri { width: 42px; height: 42px; display: block; color: #fff; filter: drop-shadow(0 2px 0 rgba(10,64,140,.65)); margin-left: 4px; }
+  .ed-play-tri { width: 32px; height: 32px; display: block; flex: none; color: #fff; filter: drop-shadow(0 2px 0 rgba(10,64,140,.65)); margin-left: 1px; }
+  .ed-play-tx { font-size: 16px; font-weight: 900; color: #fff; letter-spacing: -.3px; white-space: nowrap; line-height: 1; text-shadow: 0 1.5px 0 rgba(12, 66, 140, .65); }
   /* 더보기 시트 */
   .ed-more-list { padding: 10px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
   .ed-more-item {
@@ -3481,9 +3490,221 @@
   .ed-mp-msg { margin: 0; min-height: 15px; font-size: 11px; font-weight: 800; color: #d6333f; text-align: center; }
   .ed-mp-msg.ok { color: #2b8a3e; }
   .lobby-ver { align-self: center; margin-top: -1px; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; color: #8aa6c2; opacity: .9; line-height: 1.2; }
+
+  /* =====================================================================
+     🎮 v4.3.0 대기실(로비) — 아이콘 중심 & 확실한 위계 (설명 텍스트 최소화)
+     ===================================================================== */
+  .lobby-screen {
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .lobby-inner {
+    width: 100%; max-width: 420px; margin: auto;
+    min-height: calc(100vh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .lobby-screen:not(.hidden) .lobby-head,
+  .lobby-screen:not(.hidden) .lobby-hero,
+  .lobby-screen:not(.hidden) .lobby-cta,
+  .lobby-screen:not(.hidden) .lobby-icon-row { animation: lobbyCardIn .32s ease both; }
+  .lobby-screen:not(.hidden) .lobby-hero { animation-delay: .04s; }
+  .lobby-screen:not(.hidden) .lobby-cta { animation-delay: .08s; }
+  .lobby-screen:not(.hidden) .lobby-icon-row { animation-delay: .12s; }
+
+  /* 상단 슬림 바 — 아바타·닉네임 + 하트·황금 숫자 + 원형 아이콘 버튼 */
+  .lobby-head {
+    flex-direction: row; align-items: center; justify-content: space-between; gap: 5px;
+    padding: 6px 7px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(240, 248, 255, .95) 100%);
+    border: 1.5px solid #c3e2ff;
+    box-shadow: 0 3px 0 rgba(90, 160, 225, .22), 0 8px 16px rgba(50, 110, 170, .12), inset 0 1.5px 0 #fff;
+  }
+  .lobby-account { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 0; }
+  .lobby-account .la-ico {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 14px; line-height: 1; flex: none;
+    background: linear-gradient(180deg, #d9f1ff 0%, #7cc9ff 100%);
+    border: 2px solid #fff; box-shadow: 0 0 0 1.5px #4aa6ee, 0 2px 4px rgba(40, 110, 180, .25);
+  }
+  .lobby-account .la-name {
+    font-size: 12px; font-weight: 900; color: #17365c; letter-spacing: -.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 56px;
+  }
+  .lobby-account .la-sub { display: none !important; }
+  .lobby-resrow { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
+  .lobby-hearts {
+    position: relative; flex: none;
+    display: inline-flex; align-items: center; gap: 2px;
+    height: 30px; padding: 0 3px 0 5px; border-radius: 999px;
+    background: #fff7fa; border: 1.5px solid #ffc9da;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(220, 120, 150, .18);
+  }
+  .lh-list { display: flex; align-items: center; }
+  .lh-heart { display: inline-flex; font-size: 16px; line-height: 1; }
+  .lh-heart svg { width: 16px; height: 16px; display: block; }
+  .lh-heart.on { color: #ff4d79; filter: drop-shadow(0 1px 0 #c9184a); animation: heartBeat 2.4s ease-in-out infinite; }
+  .lh-heart.off { color: #ecd2d8; }
+  .lh-count { flex: none; margin: 0 1px; font-size: 12px; font-weight: 900; color: #e8436f; letter-spacing: -.3px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .lh-timer { flex: none; font-size: 9px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 4px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lh-timer.hidden { display: none; }
+  .lh-gold {
+    flex: none; height: 22px; padding: 0 5px; border-radius: 999px; border: 1.5px solid #d98a00;
+    background: linear-gradient(180deg, #fff6c6 0%, #ffd43b 55%, #f7a10a 100%); color: #4a2400;
+    font-family: inherit; font-size: 9.5px; font-weight: 900; line-height: 1;
+    display: inline-flex; align-items: center; gap: 1px; white-space: nowrap;
+    box-shadow: 0 1.5px 0 #b47000; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .lh-gold:active { transform: translateY(1px); box-shadow: 0 .5px 0 #b47000; }
+  .lh-gold.dim { filter: grayscale(.55); opacity: .55; }
+  .lh-plus {
+    flex: none; width: 22px; height: 22px; padding: 0 0 2px; border-radius: 50%; border: 1.5px solid #c9184a;
+    background: radial-gradient(circle at 35% 25%, #ffd3de 0%, #ff86a6 40%, #ef4370 100%); color: #fff;
+    font-size: 15px; font-weight: 900; line-height: 1; display: grid; place-items: center;
+    box-shadow: 0 1.5px 0 #a61e4d; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .lh-plus:active { transform: translateY(1px); box-shadow: 0 .5px 0 #a61e4d; }
+  .res-chip.gold {
+    flex: none; display: inline-flex; align-items: center; gap: 3px;
+    height: 30px; padding: 0 8px 0 4px; border-radius: 999px; min-width: 0;
+    border: 1.5px solid #f2b62e; background: linear-gradient(180deg, #fffbe0 0%, #ffe680 100%);
+    box-shadow: inset 0 1px 0 #fffbe0, 0 2px 0 rgba(200, 130, 20, .35);
+  }
+  .res-chip .res-ico {
+    width: 20px; height: 20px; border-radius: 50%; display: block; flex: none; font-size: 0; line-height: 0;
+    background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%);
+    box-shadow: inset 0 0 0 1.5px #b06a00, inset 0 0 0 3px rgba(255, 246, 189, .55), 0 1px 0 rgba(150, 90, 0, .35);
+  }
+  .res-chip b { font-size: 13px; font-weight: 900; color: #5a3405; letter-spacing: -.2px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+  .lobby-top-btns { flex: none; display: flex; align-items: center; gap: 3px; }
+  .lobby-round-btn {
+    flex: none; width: 29px; height: 29px; padding: 0; border-radius: 50%;
+    border: 1.5px solid #b9dcf8; background: linear-gradient(180deg, #ffffff 0%, #eaf5ff 100%);
+    color: #2a64a8; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .lobby-round-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
+  .lobby-round-btn.hidden { display: none; }
+  .lobby-round-btn svg { width: 16px; height: 16px; display: block; }
+  .lobby-round-btn .lib-ico { font-size: 15px; line-height: 1; }
+  .lobby-round-btn.muted .lib-ico { filter: grayscale(.85); opacity: .55; }
+  .lobby-round-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-start-btn:focus-visible { outline: 3px solid #2f90ea; outline-offset: 2px; }
+
+  /* 중앙 히어로 — 도트 두더지 + 현재 스테이지 번호·진행률 */
+  .lobby-hero {
+    flex: 1 1 auto; min-height: 190px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 2px 0; position: relative;
+  }
+  .hero-art { position: relative; flex: none; width: 154px; height: 176px; display: flex; align-items: center; justify-content: center; }
+  .hero-glow { position: absolute; inset: 2px -4px 0; border-radius: 50%; background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .98) 0%, rgba(255, 248, 214, .82) 38%, rgba(255, 248, 214, 0) 70%); }
+  .hero-shadow { position: absolute; left: 50%; bottom: 12px; width: 110px; height: 20px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(60, 110, 170, .28) 0%, rgba(60, 110, 170, 0) 72%); }
+  .hero-mole { position: relative; width: 134px; height: 134px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgba(40, 80, 130, .22)); animation: heroBob 2.8s ease-in-out infinite; }
+  @keyframes heroBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
+  .hero-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%); box-shadow: inset 0 0 0 2px #b06a00, inset 0 0 0 3.5px rgba(255, 246, 189, .5), 0 3px 5px rgba(150, 90, 0, .3); }
+  .hero-coin.hc1 { left: 6px; top: 26px; width: 20px; height: 20px; animation: coinFloat 3.2s ease-in-out infinite; }
+  .hero-coin.hc2 { right: 8px; top: 48px; width: 27px; height: 27px; animation: coinFloat 3.8s ease-in-out .5s infinite; }
+  .hero-coin.hc3 { right: 22px; bottom: 26px; width: 16px; height: 16px; animation: coinFloat 3.4s ease-in-out 1s infinite; }
+  @keyframes coinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .hero-info {
+    flex: 0 1 180px; min-width: 0;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 9px;
+    padding: 12px 13px; border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f8ff 100%);
+    border: 2px solid #bfe1ff;
+    box-shadow: 0 5px 0 rgba(90, 160, 225, .28), 0 12px 22px rgba(50, 110, 170, .14), inset 0 2px 0 #fff;
+  }
+  .hero-stage { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
+  .hero-shovel { width: 30px; height: 30px; align-self: center; flex: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, .25)); }
+  .hero-stage-num { font-size: 56px; font-weight: 900; color: #1a62b3; letter-spacing: -2px; line-height: .88; text-shadow: 0 3px 0 rgba(255, 255, 255, .9), 0 4px 0 rgba(90, 160, 225, .3); font-variant-numeric: tabular-nums; }
+  .hero-stage-total { font-size: 15px; font-weight: 900; color: #7a97b5; letter-spacing: -.3px; }
+  .hero-prog { width: 100%; display: flex; align-items: center; gap: 6px; }
+  .hero-prog .prog-track { flex: 1 1 auto; height: 12px; border-radius: 999px; background: #fff; border: 1.5px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 120, 180, .2); }
+  .hero-prog .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ff9f1a, #ffc83d 60%, #ffe98a); transition: width .45s ease; }
+  .hero-prog b { flex: none; font-size: 13px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; }
+  .hero-best { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 900; color: #3a78b8; background: #eef7ff; border: 1.5px solid #bfe1ff; border-radius: 999px; padding: 3px 8px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero-best span { font-size: 13px; line-height: 1; }
+  .hero-best b { color: #e8590c; font-weight: 900; }
+
+  /* 메인 CTA — 크고 선명한 파란/골드 3D ▶ 버튼 (압도적 1순위) */
+  .lobby-cta { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0 4px; }
+  .lobby-start-btn {
+    position: relative; width: min(100%, 320px); height: 96px; padding: 0; border-radius: 28px;
+    border: 2.5px solid #1a66c4; color: #fff;
+    background:
+      radial-gradient(100% 70% at 50% 0%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 60%),
+      linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, .9),
+      inset 0 -6px 0 rgba(12, 72, 150, .42),
+      0 7px 0 #134f9c,
+      0 16px 24px rgba(20, 80, 160, .34),
+      0 0 0 4px #ffe066;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: transform 70ms ease, box-shadow 70ms ease, filter 70ms ease;
+    font-family: inherit;
+  }
+  .lobby-start-btn:active {
+    transform: translateY(5px); filter: brightness(1.06);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, .75),
+      inset 0 -3px 0 rgba(12, 72, 150, .42),
+      0 2px 0 #134f9c,
+      0 6px 10px rgba(20, 80, 160, .3),
+      0 0 0 4px #ffe066;
+  }
+  .lobby-play-tri { width: 60px; height: 60px; display: block; margin-left: 7px; color: #fff; filter: drop-shadow(0 3px 0 rgba(10, 60, 130, .62)); }
+  .lobby-start-cost {
+    position: absolute; right: 12px; bottom: 9px;
+    display: inline-flex; align-items: center; gap: 2px;
+    font-size: 11px; font-weight: 900; color: #fff; line-height: 1;
+    background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 999px; padding: 4px 7px; text-shadow: 0 1px 0 rgba(10, 60, 130, .5);
+    white-space: nowrap;
+  }
+  .lobby-start-cost.free { background: rgba(43, 138, 62, .88); border-color: rgba(255, 255, 255, .7); }
+
+  /* 하단 보조 아이콘 줄 — 아이콘만, 메인 CTA 와 확실한 위계 */
+  .lobby-icon-row { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; padding: 0 6px; }
+  .lobby-icon-btn {
+    position: relative; height: 58px; padding: 0; border-radius: 20px;
+    background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+    border: 1.5px solid #bfe1ff;
+    box-shadow: 0 4px 0 rgba(90, 160, 225, .38), 0 8px 12px rgba(50, 110, 170, .14), inset 0 1.5px 0 #fff;
+    color: #1e5fa8; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .lobby-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(90, 160, 225, .38), 0 3px 6px rgba(50, 110, 170, .12); }
+  .lobby-icon-btn .lib-svg { width: 38px; height: 38px; display: block; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(40, 70, 110, .25)); }
+  .lobby-icon-btn .lib-ic { width: 38px; height: 38px; display: block; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(40, 70, 110, .25)); }
+  .lib-num {
+    position: absolute; right: 7px; bottom: 5px; min-width: 18px; height: 16px; padding: 0 4px; border-radius: 999px;
+    background: linear-gradient(180deg, #ffd43b, #ffa41b); color: #4a2400; font-size: 10px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #fff;
+    box-shadow: 0 1px 2px rgba(120, 70, 0, .3); line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .mission-dot { top: 5px; right: 5px; box-shadow: 0 0 0 2px #eef8ff, 0 0 8px rgba(255, 140, 40, .9); }
+  .lobby-ver { align-self: center; margin-top: -2px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #8aa6c2; opacity: .9; line-height: 1.2; }
+  .lobby-aux.hidden { display: none !important; }
+  @media (max-height: 720px) {
+    .lobby-inner { gap: 7px; }
+    .lobby-hero { min-height: 150px; }
+    .hero-art { width: 126px; height: 144px; }
+    .hero-mole { width: 108px; height: 108px; }
+    .hero-stage-num { font-size: 44px; }
+    .lobby-start-btn { height: 80px; }
+    .lobby-play-tri { width: 50px; height: 50px; }
+    .lobby-icon-btn { height: 50px; }
+    .lobby-icon-btn .lib-svg, .lobby-icon-btn .lib-ic { width: 32px; height: 32px; }
+  }
   @media (max-height: 720px) {
     .ed-board { --cs: min(37.5px, calc((100vw - 16px) / 9)); }
-    .ed-tool { height: 54px; }
+    .ed-tool { height: 56px; }
+    .ed-tool .et-ico { height: 32px; max-height: 32px; }
+    .ed-tool .et-tile { width: 32px; height: 32px; max-width: 32px; max-height: 32px; }
+    .ed-tool .et-sprite-big { max-width: 32px; max-height: 32px; }
     .ed-save-btn, .ed-play-btn { height: 56px; }
     .ed-btn.lg { height: 44px; }
   }
@@ -3574,80 +3795,117 @@
   </div>
 </div>
 
-<!-- 2단계: 주간순위 로비 (밝은 크림·라이트 골드 테마) -->
+<!-- 🎮 v4.3.0 대기실(로비) — 아이콘 중심 · 설명 텍스트 최소화 (밝은 연하늘·크림 화이트 톤) -->
 <div class="lobby-screen hidden" id="lobbyScreen">
   <div class="lobby-inner">
-    <!-- 상단 바: 계정 + 핵심 재화(보유 황금 · 하트 5칸·충전) -->
+    <!-- 상단 슬림 바: 아바타·닉네임 + 하트·황금 숫자 + 작은 원형 아이콘 버튼 -->
     <div class="lobby-head">
       <div class="lobby-account" id="lobbyAccountBar">
         <span class="la-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
-        <span class="la-info">
-          <b class="la-name" id="lobbyAccountName">게스트</b>
-          <span class="la-sub hidden" id="lobbyAccountSub"></span>
-        </span>
-        <button class="la-btn" id="lobbyAccountBtn" type="button" data-act="login">로그인</button>
-        <button class="la-btn ghost hidden" id="lobbyAccountLogoutBtn" type="button">로그아웃</button>
+        <b class="la-name" id="lobbyAccountName">게스트</b>
+        <span class="la-sub hidden" id="lobbyAccountSub"></span>
       </div>
       <div class="lobby-resrow">
-        <div class="res-chip gold" title="지금까지 모은 황금">
-          <span class="res-ico" aria-hidden="true">🪙</span>
-          <div class="res-col"><span class="res-label">누적 황금</span><b id="lobbyGold">0</b></div>
-        </div>
-        <div class="lobby-hearts">
-          <div class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5">
-            <span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span><span class="lh-heart on">♥</span>
-          </div>
+        <div class="lobby-hearts" title="하트 (10분마다 1개 회복)">
+          <span class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5"><span class="lh-heart on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.7 17.2 3 13.4 3 8.9 3 6.2 5 4.2 7.6 4.2c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4C19 4.2 21 6.2 21 8.9c0 4.5-4.7 8.3-8.2 11.4-.2.2-.5.3-.8.3Z" fill="currentColor"/></svg></span></span>
           <b class="lh-count" id="lobbyHeartCount">5/5</b>
-          <div class="lh-side">
-            <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
-            <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전">🪙50→♥</button>
-            <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
-          </div>
+          <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
+          <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전"><span aria-hidden="true">🪙</span>50</button>
+          <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
         </div>
+        <div class="res-chip gold" title="누적 황금">
+          <span class="res-ico" aria-hidden="true"></span>
+          <b id="lobbyGold">0</b>
+        </div>
+      </div>
+      <div class="lobby-top-btns">
+        <button class="lobby-round-btn hidden" id="lobbyAccountLogoutBtn" type="button" aria-label="로그아웃" title="로그아웃"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v11.6a1.7 1.7 0 0 0 1.7 1.7H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M13.5 8 18 12l-4.5 4M18 12H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="lobby-round-btn" id="lobbyAccountBtn" type="button" data-act="login" aria-label="로그인" title="로그인"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.6" fill="currentColor"/><path d="M4.8 19.4c0-3.4 3.2-5.6 7.2-5.6s7.2 2.2 7.2 5.6" fill="currentColor" opacity=".85"/></svg></button>
+        <button class="lobby-round-btn" id="lobbySoundBtn" type="button" aria-pressed="false" aria-label="사운드 음소거" title="사운드 음소거"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span></button>
+        <button class="lobby-round-btn" id="lobbyTitleBtn" type="button" aria-label="타이틀 화면으로" title="타이틀 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.3l8 6.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.3 10.2v8.4a1.4 1.4 0 0 0 1.4 1.4h8.6a1.4 1.4 0 0 0 1.4-1.4v-8.4" fill="currentColor" opacity=".85"/><rect x="10.2" y="13.2" width="3.6" height="6.8" rx="1" fill="#eaf5ff"/></svg></button>
       </div>
     </div>
 
-    <!-- 중앙 메인 카드: 주간순위 -->
-    <section class="rank-card" aria-label="주간순위">
-      <div class="rank-banner">
-        <span class="rank-title">🏆 주간순위 <span class="test-badge hidden" id="lobbyTestBadge" title="개발자 테스트 모드: 31판 전체 해금">TEST</span></span>
-        <span class="rank-banner-right">
-          <span class="rank-deadline" id="lobbyDeadline">⏰ 2일 후 마감</span>
-          <button class="rank-detail-btn" id="lobbyRankDetailBtn" type="button" aria-label="상세 랭킹 보기" title="주간·스테이지 상세 랭킹">상세 ▸</button>
-        </span>
+    <!-- 중앙 주인공 영역: 도트 두더지 비주얼 + 현재 스테이지 번호·진행률 -->
+    <section class="lobby-hero" aria-label="현재 스테이지">
+      <div class="hero-art" aria-hidden="true">
+        <span class="hero-glow"></span>
+        <span class="hero-shadow"></span>
+        <img class="hero-mole" src="sprite-mole.png" alt="" draggable="false">
+        <span class="hero-coin hc1"></span>
+        <span class="hero-coin hc2"></span>
+        <span class="hero-coin hc3"></span>
       </div>
-      <div class="rank-list" id="lobbyRankList"></div>
-      <div class="friend-bar" id="lobbyFriendBar">
-        <span class="fb-label">우정점수</span>
-        <div class="fb-track">
-          <div class="fb-fill" id="lobbyFriendFill"></div>
-          <span class="fb-text" id="lobbyFriendText">0 / 100</span>
+      <div class="hero-info">
+        <div class="hero-stage">
+          <img class="hero-shovel" src="shovel-icon.svg" alt="" aria-hidden="true" draggable="false">
+          <b class="hero-stage-num" id="lobbyStageNum">1</b>
+          <span class="hero-stage-total" id="lobbyStageTotal">/31</span>
         </div>
-        <span class="fb-gift" aria-hidden="true">🎁</span>
+        <div class="hero-prog" title="스테이지 진행률">
+          <div class="prog-track"><div class="prog-fill" id="lobbyProgFill"></div></div>
+          <b id="lobbyProgTxt">0%</b>
+        </div>
+        <div class="hero-best" title="역대 최고 점수"><span aria-hidden="true">🏅</span><b id="lobbyBest">0</b></div>
       </div>
     </section>
 
-    <!-- 액션 영역: 도전 스테이지 · 진행률 · 게임시작 · 하단 3버튼 -->
-    <div class="lobby-footer">
-      <div class="lobby-stage-line">
-        <button class="lobby-stage-badge" id="lobbyStageBadge" type="button" title="스테이지 선택">
-          <img class="lsb-shovel" src="shovel-icon.svg" alt="" aria-hidden="true"><span id="lobbyStageBadgeTxt">도전: 튜토리얼 (1/31)</span><span class="lsb-caret" aria-hidden="true">▾</span>
-        </button>
-        <span class="lobby-best-chip" title="역대 최고 점수">🏅 최고 <b id="lobbyBest">0</b></span>
+    <!-- 메인 CTA: 크고 선명한 3D ▶ 버튼 하나가 주인공 -->
+    <div class="lobby-cta">
+      <button class="lobby-start-btn" id="lobbyStartBtn" type="button" aria-label="게임 시작" title="게임 시작">
+        <svg class="lobby-play-tri" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.4 4.6 19.6 12 7.4 19.4V4.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="lobby-start-cost" id="lobbyStartCost" title="아직 클리어하지 않은 스테이지라 입장 시 하트 1개를 사용해요">♥ -1</span>
+      </button>
+    </div>
+
+    <!-- 하단 보조 아이콘 줄: 아이콘만 (aria-label·title 유지) -->
+    <div class="lobby-icon-row">
+      <button class="lobby-icon-btn" id="lobbyRankDetailBtn" type="button" aria-label="랭킹" title="랭킹">
+        <svg class="lib-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="gmv43Gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#f08c00"/></linearGradient></defs>
+          <path d="M13 8h22v9c0 6.6-4.9 11-11 11s-11-4.4-11-11V8Z" fill="url(#gmv43Gold)" stroke="#8a4b00" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M13 11H8.5c0 6 2.2 9.5 6 10.4M35 11h4.5c0 6-2.2 9.5-6 10.4" fill="none" stroke="#e08a00" stroke-width="3.2" stroke-linecap="round"/>
+          <rect x="21" y="27" width="6" height="5" fill="#e08a00" stroke="#8a4b00" stroke-width="2"/>
+          <rect x="14.5" y="32" width="19" height="6" rx="2" fill="#4aa6ee" stroke="#1565b3" stroke-width="2.2"/>
+          <rect x="12" y="38" width="24" height="5" rx="2.2" fill="#2f90ea" stroke="#1565b3" stroke-width="2.2"/>
+          <path d="M24 12.5l1.9 3.6 4 .6-2.9 2.8.7 4-3.7-1.9-3.7 1.9.7-4-2.9-2.8 4-.6L24 12.5Z" fill="#fff8d6" stroke="#b06a00" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="lobby-icon-btn" id="lobbyStageBadge" type="button" aria-label="스테이지 선택" title="스테이지 선택">
+        <img class="lib-svg" src="shovel-icon.svg" alt="" aria-hidden="true" draggable="false">
+        <span class="lib-num" id="lobbyStageBadgeTxt">1</span>
+      </button>
+      <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적" title="미션·업적">
+        <svg class="lib-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="23" cy="25" r="17" fill="#fff" stroke="#e03131" stroke-width="3"/>
+          <circle cx="23" cy="25" r="12.5" fill="#ff6b6b"/>
+          <circle cx="23" cy="25" r="8" fill="#fff" stroke="#e03131" stroke-width="2"/>
+          <circle cx="23" cy="25" r="4.2" fill="#ffd43b" stroke="#b06a00" stroke-width="1.6"/>
+          <path d="M23 25 39 8.5" stroke="#2f90ea" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M35.5 7.4 42 5l-2.6 6.4-3.9-4Z" fill="#2f90ea" stroke="#1565b3" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+        <span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span>
+      </button>
+      <button class="lobby-icon-btn lobby-map-btn" id="lobbyMapBtn" type="button" aria-label="맵 만들기 (나만의 스테이지 에디터)" title="맵 만들기">
+        <svg class="lib-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M5.5 13 16.5 9.5l13.5 4 11.5-4v26L30 39l-13.5-4-11 4V13Z" fill="#fff7df" stroke="#b77a00" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M16.5 9.5v26M30 13.5v26" stroke="#e0a63b" stroke-width="2"/>
+          <path d="M9.5 20c2.8-1.8 5.8-1.8 8.5 0M11.5 30.5c2.3-1.5 4.7-1.5 7 0" fill="none" stroke="#63c47a" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M36 5.2c-3.7 0-6.6 2.9-6.6 6.5 0 4.7 6.6 11 6.6 11s6.6-6.3 6.6-11c0-3.6-2.9-6.5-6.6-6.5Z" fill="#ff6b6b" stroke="#c92a2a" stroke-width="1.8"/>
+          <circle cx="36" cy="11.6" r="2.2" fill="#fff"/>
+        </svg>
+      </button>
+    </div>
+    <div class="lobby-ver" id="lobbyVer" aria-hidden="true"></div>
+
+    <!-- 랭킹·친구 데이터 저장소(시각적으로 숨김 — 랭킹 모달에서 표시, 기존 렌더링 호환용) -->
+    <div class="lobby-aux hidden" aria-hidden="true">
+      <span id="lobbyDeadline">⏰ 2일 후 마감</span>
+      <span class="test-badge hidden" id="lobbyTestBadge" title="개발자 테스트 모드: 31판 전체 해금">TEST</span>
+      <div class="rank-list" id="lobbyRankList"></div>
+      <div class="friend-bar" id="lobbyFriendBar">
+        <div class="fb-track"><div class="fb-fill" id="lobbyFriendFill"></div><span class="fb-text" id="lobbyFriendText">0 / 100</span></div>
       </div>
-      <div class="lobby-prog-row">
-        <div class="prog-track"><div class="prog-fill" id="lobbyProgFill"></div></div>
-        <b id="lobbyProgTxt">0%</b>
-      </div>
-      <button class="lobby-start-btn" id="lobbyStartBtn" type="button">게임시작</button>
-      <div class="lobby-start-cost" id="lobbyStartCost">♥ -1</div>
-      <div class="lobby-icon-row">
-        <button class="lobby-icon-btn lobby-map-btn" id="lobbyMapBtn" type="button" aria-label="맵 만들기 (나만의 스테이지 에디터)"><span class="lib-ico" aria-hidden="true">🗺️</span><span class="lib-label">맵 만들기</span></button>
-        <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적"><span class="lib-ico" aria-hidden="true">🎯</span><span class="lib-label">미션·업적</span><span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span></button>
-        <button class="lobby-icon-btn" id="lobbySoundBtn" type="button" aria-pressed="false"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span><span class="lib-label" id="lobbySoundLabel">사운드</span></button>
-        <button class="lobby-icon-btn" id="lobbyTitleBtn" type="button"><span class="lib-ico" aria-hidden="true">🏠</span><span class="lib-label">타이틀</span></button>
-      </div>
-      <div class="lobby-ver" id="lobbyVer" aria-hidden="true"></div>
     </div>
   </div>
 </div>
@@ -3686,13 +3944,16 @@
         <div class="ed-tabs" role="tablist" aria-label="팔레트 분류">
           <button class="ed-tab active" id="edTabTerrain" type="button" role="tab" aria-selected="true" aria-label="지형 타일" title="지형 타일">
             <span class="ed-tab-ico"><span class="et-tile t-dirt"></span></span>
+            <span class="ed-tab-tx" aria-hidden="true">지형</span>
           </button>
           <button class="ed-tab" id="edTabEntity" type="button" role="tab" aria-selected="false" aria-label="개체와 도구" title="개체와 도구">
             <img class="ed-tab-sprite" src="sprite-mole.png" alt="" draggable="false">
+            <span class="ed-tab-tx" aria-hidden="true">개체</span>
           </button>
         </div>
         <button class="ed-undo-btn" id="edUndoBtn" type="button" aria-label="되돌리기" title="되돌리기 (최대 40단계)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 5.5 4.5 10l4.7 4.5M5 10h8.5a5 5 0 0 1 0 10H10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="ed-undo-tx" aria-hidden="true">되돌리기</span>
         </button>
       </div>
       <div class="ed-palette" id="edPalette" role="tabpanel" aria-label="지형 타일 팔레트"></div>
@@ -3706,10 +3967,12 @@
           <rect x="9" y="17" width="14" height="10.5" rx="2" fill="#fff7df" stroke="#134f9c" stroke-width="1.6"/>
           <path d="M12 21h8M12 24.5h5.5" stroke="#5b8fc4" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
+        <span class="ed-save-tx" aria-hidden="true">저장</span>
         <span class="ed-save-dot" id="edSaveDot" aria-hidden="true"></span>
       </button>
       <button class="ed-play-btn" id="edTestBtn" type="button" aria-label="테스트 플레이" title="테스트 플레이">
         <svg class="ed-play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 4.5 20 12 7.6 19.5V4.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span class="ed-play-tx" aria-hidden="true">테스트 플레이</span>
       </button>
     </div>
   </div>
@@ -4019,8 +4282,8 @@
       <div class="gm-mascot" aria-hidden="true"><img src="mole-mood-dig.png" alt="" draggable="false"></div>
       <p class="gm-exit-msg" id="exitConfirmMsg">정말로 게임을 종료하시겠습니까?</p>
       <div class="gm-btn-row">
-        <button class="gm-btn gm-btn-teal" id="exitConfirmOkBtn" type="button">확인</button>
-        <button class="gm-btn gm-btn-yellow" id="exitConfirmCancelBtn" type="button">취소</button>
+        <button class="gm-btn gm-btn-teal" id="exitConfirmOkBtn" type="button">네</button>
+        <button class="gm-btn gm-btn-yellow" id="exitConfirmCancelBtn" type="button">아니오</button>
       </div>
     </div>
   </div>
@@ -4120,7 +4383,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.2.0';
+  const APP_VERSION = '4.3.0';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4196,6 +4459,8 @@
   // 로비(주간순위) 화면
   const lobbyScreen = document.getElementById('lobbyScreen');
   const lobbyGold = document.getElementById('lobbyGold');
+  const lobbyStageNum = document.getElementById('lobbyStageNum');
+  const lobbyStageTotal = document.getElementById('lobbyStageTotal');
   const lobbyBest = document.getElementById('lobbyBest');
   const lobbyProgTxt = document.getElementById('lobbyProgTxt');
   const lobbyProgFill = document.getElementById('lobbyProgFill');
@@ -6576,7 +6841,7 @@
     lobbyHeartRow.setAttribute('aria-label', `하트 ${h}/${MAX_HEARTS}`);
     if (lobbyHeartCount) lobbyHeartCount.textContent = `${h}/${MAX_HEARTS}`;
     if (h < MAX_HEARTS) {
-      lobbyHeartTimer.textContent = `다음 ♥ ${fmtMs(nextHeartInMs())}`;
+      lobbyHeartTimer.textContent = `⏱ ${fmtMs(nextHeartInMs())}`;
       lobbyHeartTimer.classList.remove('hidden');
     } else {
       lobbyHeartTimer.textContent = '';
@@ -6599,14 +6864,27 @@
     lobbyProgTxt.textContent = `${pct}%`;
     lobbyProgFill.style.width = `${pct}%`;
     const ci = challengeStageIdx();
-    lobbyStageBadgeTxt.textContent = `도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
+    // 🎮 v4.3.0 대기실: 긴 배지 문구 대신 숫자만 — 중앙 히어로에 현재 스테이지 번호, 하단 아이콘에 번호 배지
+    if (lobbyStageNum) lobbyStageNum.textContent = String(ci + 1);
+    if (lobbyStageTotal) lobbyStageTotal.textContent = `/${STAGES.length}`;
+    if (lobbyStageBadgeTxt) lobbyStageBadgeTxt.textContent = String(ci + 1);
+    if (lobbyStageBadge) {
+      const stageTip = `스테이지 선택 — 도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
+      lobbyStageBadge.setAttribute('aria-label', stageTip);
+      lobbyStageBadge.title = stageTip;
+    }
     if (lobbyStartCost) {
       const freeRetry = isStageCleared(ci);
       lobbyStartCost.classList.toggle('free', freeRetry);
-      lobbyStartCost.textContent = freeRetry ? '무료 재도전' : '♥ -1';
+      lobbyStartCost.textContent = freeRetry ? '♥ 0' : '♥ -1';
       lobbyStartCost.title = freeRetry
         ? '이미 클리어한 스테이지라 하트 없이 다시 도전할 수 있어요'
         : '아직 클리어하지 않은 스테이지라 입장 시 하트 1개를 사용해요';
+    }
+    if (lobbyStartBtn) {
+      const startTip = `게임 시작 — ${STAGES[ci].name} (${ci + 1}/${STAGES.length})` + (isStageCleared(ci) ? ', 무료 재도전' : ', 하트 1개 사용');
+      lobbyStartBtn.setAttribute('aria-label', startTip);
+      lobbyStartBtn.title = startTip;
     }
     if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
     renderLobbyRankList();
@@ -6645,6 +6923,7 @@
     }
     await persist();
     renderLobby();
+    if (!rankModal.classList.contains('hidden')) renderRankWeek();
     const hb = lobbyRankList.querySelector(`.lb-heart[data-rival="${id}"]`);
     if (hb) hb.classList.add('pop');
     lobbyFriendBar.classList.remove('bump');
@@ -6929,7 +7208,9 @@
       // 카카오는 비즈 앱 전환 전까지 이메일을 주지 않을 수 있으므로 provider 기반 표시로 보강
       lobbyAccountSub.textContent = u.email || (u.provider ? loginProviderLabel(u.provider) : '클라우드 동기화 중');
       lobbyAccountSub.classList.remove('hidden');
-      lobbyAccountBtn.textContent = '계정 전환';
+      // 🎮 v4.3.0 아이콘 전용 원형 버튼: 글자 대신 aria-label·title 로 설명
+      lobbyAccountBtn.setAttribute('aria-label', '계정 전환');
+      lobbyAccountBtn.title = '계정 전환';
       lobbyAccountBtn.dataset.act = 'switch';
       lobbyAccountLogoutBtn.classList.remove('hidden');
     } else {
@@ -6938,7 +7219,8 @@
       lobbyAccountName.textContent = '게스트';
       lobbyAccountSub.textContent = '';
       lobbyAccountSub.classList.add('hidden');
-      lobbyAccountBtn.textContent = '로그인';
+      lobbyAccountBtn.setAttribute('aria-label', '로그인');
+      lobbyAccountBtn.title = '로그인';
       lobbyAccountBtn.dataset.act = 'login';
       lobbyAccountLogoutBtn.classList.add('hidden');
     }
@@ -10286,20 +10568,20 @@
   const CUSTOM_VALID_TILES = [0, 1, 2, 4, 6, TILE_HARD, TILE_ONE_L, TILE_ONE_R];
   const CUSTOM_ENEMY_TYPES = ['cat', 'badger', 'fox'];
   const ED_TOOLS = [
-    { id: 'air', group: 'terrain', label: '빈칸', ico: '<span class="et-tile t-air"></span>' },
-    { id: 'dirt', group: 'terrain', label: '흙', ico: '<span class="et-tile t-dirt"></span>' },
-    { id: 'rock', group: 'terrain', label: '암반', ico: '<span class="et-tile t-rock"></span>' },
-    { id: 'hard', group: 'terrain', label: '단단한 흙', ico: '<span class="et-tile t-hard"></span>' },
-    { id: 'ladder', group: 'terrain', label: '사다리', ico: '<span class="et-tile t-ladder"></span>' },
-    { id: 'gold', group: 'terrain', label: '황금', ico: '<span class="et-tile t-gold"><span class="ed-gold"></span></span>' },
-    { id: 'buried', group: 'terrain', label: '묻힌 황금', ico: '<span class="et-tile t-buried"></span>' },
-    { id: 'oneL', group: 'entity', label: '← 일방통행', ico: '<span class="et-tile t-oneL">←</span>' },
-    { id: 'oneR', group: 'entity', label: '→ 일방통행', ico: '<span class="et-tile t-oneR">→</span>' },
-    { id: 'mole', group: 'entity', label: '두더지 시작 위치', ico: '<img class="et-sprite-big" src="sprite-mole.png" alt="" draggable="false">' },
-    { id: 'cat', group: 'entity', label: '고양이', ico: '<img class="et-sprite-big" src="sprite-cat.png" alt="" draggable="false">' },
-    { id: 'badger', group: 'entity', label: '오소리', ico: '<img class="et-sprite-big" src="sprite-badger.png" alt="" draggable="false">' },
-    { id: 'fox', group: 'entity', label: '여우', ico: '<img class="et-sprite-big" src="sprite-fox.png" alt="" draggable="false">' },
-    { id: 'eraser', group: 'entity', label: '지우개', ico: '<svg class="et-eraser-svg" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-16 16 16)"><rect x="5" y="11.5" width="22" height="11" rx="3.5" fill="#ff8fab" stroke="#b8375a" stroke-width="1.8"/><path d="M16.5 11.5h7a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5h-7v-11Z" fill="#74c0fc" stroke="#1f5f99" stroke-width="1.8"/><path d="M10.5 15h3.5M10.5 19h3.5" stroke="#fff0f5" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="7" cy="25.5" r="1.6" fill="#ff8fab"/><circle cx="13" cy="26.5" r="1.2" fill="#74c0fc"/></svg>' }
+    { id: 'air', group: 'terrain', label: '빈칸', short: '빈칸', ico: '<span class="et-tile t-air"></span>' },
+    { id: 'dirt', group: 'terrain', label: '흙', short: '흙', ico: '<span class="et-tile t-dirt"></span>' },
+    { id: 'rock', group: 'terrain', label: '암반', short: '암반', ico: '<span class="et-tile t-rock"></span>' },
+    { id: 'hard', group: 'terrain', label: '단단한 흙', short: '단단흙', ico: '<span class="et-tile t-hard"></span>' },
+    { id: 'ladder', group: 'terrain', label: '사다리', short: '사다리', ico: '<span class="et-tile t-ladder"></span>' },
+    { id: 'gold', group: 'terrain', label: '황금', short: '황금', ico: '<span class="et-tile t-gold"><span class="ed-gold"></span></span>' },
+    { id: 'buried', group: 'terrain', label: '묻힌 황금', short: '묻힌황금', ico: '<span class="et-tile t-buried"></span>' },
+    { id: 'oneL', group: 'entity', label: '← 일방통행', short: '←일방', ico: '<span class="et-tile t-oneL">←</span>' },
+    { id: 'oneR', group: 'entity', label: '→ 일방통행', short: '→일방', ico: '<span class="et-tile t-oneR">→</span>' },
+    { id: 'mole', group: 'entity', label: '두더지 시작 위치', short: '두더지', ico: '<img class="et-sprite-big" src="sprite-mole.png" alt="" draggable="false">' },
+    { id: 'cat', group: 'entity', label: '고양이', short: '고양이', ico: '<img class="et-sprite-big" src="sprite-cat.png" alt="" draggable="false">' },
+    { id: 'badger', group: 'entity', label: '오소리', short: '오소리', ico: '<img class="et-sprite-big" src="sprite-badger.png" alt="" draggable="false">' },
+    { id: 'fox', group: 'entity', label: '여우', short: '여우', ico: '<img class="et-sprite-big" src="sprite-fox.png" alt="" draggable="false">' },
+    { id: 'eraser', group: 'entity', label: '지우개', short: '지우개', ico: '<svg class="et-eraser-svg" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-16 16 16)"><rect x="5" y="11.5" width="22" height="11" rx="3.5" fill="#ff8fab" stroke="#b8375a" stroke-width="1.8"/><path d="M16.5 11.5h7a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5h-7v-11Z" fill="#74c0fc" stroke="#1f5f99" stroke-width="1.8"/><path d="M10.5 15h3.5M10.5 19h3.5" stroke="#fff0f5" stroke-width="1.8" stroke-linecap="round"/></g><circle cx="7" cy="25.5" r="1.6" fill="#ff8fab"/><circle cx="13" cy="26.5" r="1.2" fill="#74c0fc"/></svg>' }
   ];
   let ed = null;                 // 편집 중인 맵 상태 { id, name, time, tiles[99], golds[].player, enemies[], verified }
   let edTool = 'dirt';           // 선택된 팔레트 도구
@@ -10567,7 +10849,7 @@
     if (edPalette.dataset.tab !== edTab) {
       const tools = ED_TOOLS.filter(t => t.group === edTab);
       edPalette.dataset.tab = edTab;
-      edPalette.innerHTML = tools.map(t => `<button class="ed-tool" type="button" data-tool="${t.id}" aria-label="${t.label}" title="${t.label}"><span class="et-ico">${t.ico}</span></button>`).join('');
+      edPalette.innerHTML = tools.map(t => `<button class="ed-tool" type="button" data-tool="${t.id}" aria-label="${t.label}" title="${t.label}"><span class="et-ico">${t.ico}</span><span class="et-label" aria-hidden="true">${t.short || t.label}</span></button>`).join('');
       edPalette.setAttribute('aria-label', edTab === 'terrain' ? '지형 타일 팔레트' : '개체와 도구 팔레트');
     }
     Array.prototype.forEach.call(edPalette.children, btn => {
@@ -11124,6 +11406,82 @@
   if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
   if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
 
+  // TEMP-VERIFY-HOOK (v4.3.0): ?v430test=1 일 때만 노출 — 검증 후 제거 커밋에서 삭제한다
+  if (QUERY.get('v430test') === '1') window.__gm = {
+    state() {
+      const screen = !titleScreen.classList.contains('hidden') ? 'title'
+        : !loginScreen.classList.contains('hidden') ? 'login'
+        : !lobbyScreen.classList.contains('hidden') ? 'lobby'
+        : !editorScreen.classList.contains('hidden') ? 'editor'
+        : !gameScreen.classList.contains('hidden') ? 'game' : 'none';
+      const visibleText = [];
+      const walk = (el) => {
+        if (!el || el.getAttribute && el.getAttribute('aria-hidden') === 'true') return;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        for (const n of el.childNodes) {
+          if (n.nodeType === 3) { const t = n.textContent.trim(); if (t) visibleText.push(t); }
+          else if (n.nodeType === 1) walk(n);
+        }
+      };
+      walk(lobbyScreen);
+      const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), bottom: Math.round(r.bottom) }; };
+      return {
+        screen,
+        exitOpen: !exitConfirmModal.classList.contains('hidden'),
+        exitMsg: exitConfirmMsg.textContent,
+        exitOk: exitConfirmOkBtn.textContent,
+        exitCancel: exitConfirmCancelBtn.textContent,
+        leavingConfirmed, historyGuardArmed, gestureGuardArmed, isGuard: isGuardEntry(), backExitReady,
+        closeWatcherActive: !!closeWatcher,
+        running, finishing, starting, exitHoldGame,
+        custom: !!customStage, timeLeft: Math.round(timeLeft * 100) / 100,
+        editorVisible: !editorScreen.classList.contains('hidden'),
+        testEndVisible: !!(testEndBtn && !testEndBtn.classList.contains('hidden') && testEndBtn.getClientRects().length > 0),
+        overlayHidden: overlay.classList.contains('hidden'),
+        consentOpen: !consentModal.classList.contains('hidden'),
+        lobbyVer: lobbyVer ? lobbyVer.textContent : null,
+        appVersion: APP_VERSION,
+        bgm: BGM.state().wanted,
+        lobbyVisibleText: visibleText,
+        lobbyOverflowX: lobbyScreen.scrollWidth - lobbyScreen.clientWidth,
+        docOverflowX: document.documentElement.scrollWidth - window.innerWidth,
+        lobbyScroll: { sh: lobbyScreen.scrollHeight, ch: lobbyScreen.clientHeight },
+        rects: {
+          head: rect(document.querySelector('.lobby-head')), hero: rect(document.querySelector('.lobby-hero')),
+          art: rect(document.querySelector('.hero-art')), info: rect(document.querySelector('.hero-info')),
+          cta: rect(lobbyStartBtn), cost: rect(lobbyStartCost), ver: rect(lobbyVer),
+          rankBtn: rect(lobbyRankDetailBtn), stageBtn: rect(lobbyStageBadge), missionBtn: rect(lobbyMissionBtn), mapBtn: rect(lobbyMapBtn),
+          hearts: rect(document.querySelector('.lobby-hearts')), gold: rect(document.querySelector('.res-chip.gold')),
+          topBtns: rect(document.querySelector('.lobby-top-btns')), account: rect(document.querySelector('.lobby-account'))
+        },
+        editor: {
+          visible: !editorScreen.classList.contains('hidden'), tab: edTab,
+          tools: edPalette ? Array.from(edPalette.children).map(b => ({ tool: b.dataset.tool, label: (b.querySelector('.et-label') || {}).textContent, aria: b.getAttribute('aria-label'), rect: rect(b) })) : [],
+          board: rect(edBoard), save: rect(edSaveBtn), play: rect(edTestBtn), undo: rect(edUndoBtn),
+          terrainTab: rect(edTabTerrain), entityTab: rect(edTabEntity), saveTx: (edSaveBtn.querySelector('.ed-save-tx') || {}).textContent, playTx: (edTestBtn.querySelector('.ed-play-tx') || {}).textContent,
+          editorOverflowX: editorScreen.scrollWidth - editorScreen.clientWidth
+        },
+        errors: ((window.__errs || (window.parent && window.parent !== window && window.parent.__errs) || [])).slice()
+      };
+    },
+    goLobby: () => { goLobby(); return true; },
+    openEditor: () => { openEditor(); return true; },
+    tab: (t) => { edSetTab(t); return edTab; },
+    fillSample: () => {
+      if (!ed) { const d = edLoadDraft(); ed = d ? edFromRecord(d) : edMakeBlank(); edUndo = []; }
+      if (edIsBlank()) edApplyTemplate('sample');
+      ed.name = '동훈의 첫 광산'; edNameInput.value = ed.name; edRenderAll(); return ed.name;
+    },
+    startStage: (i) => attemptStart(i),
+    startEditorTest: () => { if (!ed) return false; if (!edValidate().ok) { if (edIsBlank()) edApplyTemplate('sample'); } if (!edValidate().ok) return false; startCustomTestPlay(); return !!customStage; },
+    openExit: () => { openExitConfirm(); return true; },
+    click: (id) => { const el = document.getElementById(id); if (!el) return false; el.click(); return true; },
+    back: () => { onBackPressed(); return true; },
+    seedHearts: (n) => { profile.hearts = n; profile.heartUpdatedAt = Date.now(); persist(); if (!lobbyScreen.classList.contains('hidden')) renderLobby(); return profile.hearts; },
+    closeAllModals: () => { closeAllModals(); if (!consentModal.classList.contains('hidden')) closeModal(consentModal); return true; }
+  };
+
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?" (확인: 페이지 나가기 / 취소: 현재 화면 유지·게임 중이면 이어하기)
   //  · 로비로 가는 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다 (뒤로가기 팝업과 분리).
@@ -11193,10 +11551,31 @@
     exitHoldGame = false;   // 취소: 게임 중이었다면 일시정지를 풀고 그대로 이어 간다
   }
   function confirmExit() {
+    const inLobby = !lobbyScreen.classList.contains('hidden');
     closeExitConfirm();
-    // 앱 나가기: 가드 항목이 여러 겹이면 모두 지나 페이지 항목까지 돌아간 뒤, 다음 popstate 에서 페이지를 벗어난다
-    leavingConfirmed = true;
-    try { history.back(); } catch (err) { leavingConfirmed = false; }
+    // 🎮 v4.3.0: 대기실(로비)에서는 기존처럼 앱 종료(페이지 이탈)
+    //  · 가드 항목이 여러 겹이면 모두 지나 페이지 항목까지 돌아간 뒤, 다음 popstate 에서 페이지를 벗어난다
+    if (inLobby) {
+      leavingConfirmed = true;
+      try { history.back(); } catch (err) { leavingConfirmed = false; }
+      return;
+    }
+    // 🎮 v4.3.0: 대기실이 아닌 화면(정규 인게임 · 에디터 테스트 플레이 · 타이틀 · 로그인 · 에디터 등)에서는
+    // 앱을 나가지 않고 즉시 대기실(로비)로 복귀한다.
+    //  · 타이머·루프(running) · 테스트 플래그(customStage) · 테스트 종료 버튼 · BGM · 에디터 초안을 빠짐없이 정리
+    leavingConfirmed = false;
+    exitHoldGame = false;
+    running = false;
+    finishing = false;
+    starting = false;
+    pendingStartIdx = null;
+    if (testEndBtn) testEndBtn.classList.add('hidden');
+    if (typeof endTutorial === 'function') endTutorial(false);
+    closeAllModals();
+    if (!nickModal.classList.contains('hidden')) closeModal(nickModal);
+    if (!consentModal.classList.contains('hidden')) { closeModal(consentModal); consentProceed = null; }
+    if (ed) { try { edSaveDraft(); } catch (err) { /* 무시 */ } }
+    goLobby();   // customStage=null · editor/게임/타이틀/로그인 숨김 · 로비 표시 · 로비 BGM · 뒤로가기 가드 재장전
   }
   // ===== ↩️ Android 뒤로가기 close request (CloseWatcher) =====
   //  · 크롬은 CloseWatcher 가 활성화돼 있으면 Android 뒤로가기(데스크톱은 Esc)를 히스토리 이동 대신
@@ -11420,29 +11799,20 @@
     const wk = ensureWeekly();
     const info = weekInfo(new Date());
     const myName = profile.nickname || '나';
-    let rows;
-    let live = false;
-    if (RankingBackend.enabled && Array.isArray(remoteWeekly)) {
-      live = true;
-      rows = remoteWeekly.map(r => ({ name: r.name, score: r.score, me: isMyRemoteEntry(r) }));
-      const mine = rows.find(r => r.me);
-      if (mine) { mine.score = Math.max(mine.score, wk.score); mine.name = myName; }
-      else rows.push({ name: myName, score: wk.score, me: true });
-      rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
-    } else {
-      rows = RIVALS.map(r => ({ name: r.name, score: r.score, dummy: true }));
-      rows.push({ name: myName, score: wk.score, me: true });
-      rows.sort((a, b) => b.score - a.score || (a.me ? -1 : 1));
-    }
-    const myPos = rows.findIndex(r => r.me) + 1;
+    const live = RankingBackend.enabled && Array.isArray(remoteWeekly);
+    // 🎮 v4.3.0: 로비의 주간순위 카드를 없애고 랭킹 모달에서 라이벌 행동(VS·하트 보내기·닉네임 변경)까지 그대로 제공
+    const all = lobbyRankEntries();
+    const myPos = all.findIndex(r => r.me) + 1;
+    const sentSet = new Set(ensureFriendship().sent);
+    const fr = ensureFriendship();
     let html = `<div class="rank-section-title">이번 주 경쟁 순위</div>`;
     html += `<div class="rank-nick-row"><span>내 닉네임: <b>${escHtml(myName)}</b></span><button class="rank-nick-btn" id="rankNickBtn" type="button">✏️ 변경</button></div>`;
     html += `<div class="rank-meta">이번 주 기간: <b>${info.rangeLabel}</b> · 리셋: <b>매주 월요일 00:00</b><br>` +
-      `집계: 이번 주 플레이한 모든 판의 점수 합 · 내 순위 <b>${myPos}위</b> (${fmt(wk.score)}점)</div>`;
-    rows.forEach((r, i) => {
-      const posLabel = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
-      html += rankRowHtml(posLabel, r);
-    });
+      `집계: 이번 주 플레이한 모든 판의 점수 합 · 내 순위 <b>${myPos || '-'}위</b> (${fmt(wk.score)}점)</div>`;
+    html += `<div class="rank-week-list">` + all.map(r => lobbyRowHtml(r, sentSet)).join('') + `</div>`;
+    html += `<div class="friend-bar rank-friend-bar"><span class="fb-label">우정점수</span>` +
+      `<div class="fb-track"><div class="fb-fill" style="width:${fr.gauge}%"></div><span class="fb-text">${fr.gauge} / 100</span></div>` +
+      `<span class="fb-gift" aria-hidden="true">🎁</span></div>`;
     html += live
       ? `<p class="rank-note">실시간 랭킹 서버(RankingBackend)와 동기화된 주간 순위입니다. 주간 기록은 매주 월요일 00:00에 초기화됩니다.</p>`
       : `<p class="rank-note">내 기기 기록 기준 (서버 연동 시 실시간 합산). 기본 라이벌은 화면 구성용 더미 데이터이며, 주간 기록은 매주 월요일 00:00에 초기화됩니다.</p>`;
@@ -11770,7 +12140,13 @@
   nickSaveBtn.addEventListener('click', saveNickname);
   nickInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNickname(); } });
   nickModal.addEventListener('click', (e) => { if (e.target === nickModal) closeModal(nickModal); });
-  rankWeekPane.addEventListener('click', (e) => { if (e.target.closest('#rankNickBtn')) openNickModal(); });
+  rankWeekPane.addEventListener('click', (e) => {
+    if (e.target.closest('#rankNickBtn') || e.target.closest('.lb-nick')) { openNickModal(); return; }
+    const vsBtn = e.target.closest('.lb-vs');
+    if (vsBtn) { openVsModal(Number(vsBtn.dataset.rival)); return; }
+    const heartBtn = e.target.closest('.lb-heart');
+    if (heartBtn && !heartBtn.disabled) sendHeartToRival(Number(heartBtn.dataset.rival));
+  });
 
   // ===== 백그라운드 전환 시 BGM·AudioContext 자동 일시정지 / 복귀 =====
   function pauseAudioForBackground() { BGM.pauseForBackground(); }

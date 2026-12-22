@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>golden-mole 390x844 v4.3.0 verify (temp)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #f { display: block; width: 390px; height: 844px; border: 0; background: #fff; }
+</style></head>
+<body>
+<iframe id="f" title="verify frame" src="index.html?v=4301&v430test=1&test=1"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('f');
+  window.__errs = [];
+  window.__warns = [];
+  function hookWin(w) {
+    if (!w || w.__errHooked) return;
+    w.__errHooked = true;
+    try {
+      ['error', 'warn'].forEach(function (k) {
+        var o = w.console[k];
+        w.console[k] = function () {
+          var msg = k + ': ' + Array.prototype.slice.call(arguments).map(String).join(' ');
+          if (k === 'error') window.__errs.push(msg); else window.__warns.push(msg);
+          o.apply(w.console, arguments);
+        };
+      });
+      w.addEventListener('error', function (e) { window.__errs.push('onerror: ' + (e.message || e.type)); });
+      w.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); });
+    } catch (err) { window.__errs.push('hook fail: ' + err); }
+  }
+  f.addEventListener('load', function () { try { hookWin(f.contentWindow); } catch (err) { window.__errs.push('load hook fail: ' + err); } });
+  setTimeout(function () { try { hookWin(f.contentWindow); } catch (err) {} }, 50);
+  window.__gm = function () { return f.contentWindow && f.contentWindow.__gm; };
+  window.__st = function () { var g = window.__gm(); return g ? g.state() : { screen: 'no-hook', errors: window.__errs.slice() }; };
+  window.__call = function (name) {
+    var g = window.__gm();
+    if (!g || typeof g[name] !== 'function') return { ok: false, err: 'no ' + name };
+    var args = Array.prototype.slice.call(arguments, 1);
+    return g[name].apply(g, args);
+  };
+  window.__reload = function () { f.src = 'index.html?v=' + Date.now() + '&v430test=1&test=1'; return true; };
+})();
+</script>
+</body></html>

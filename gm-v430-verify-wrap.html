@@ -5,10 +5,13 @@
   #f { display: block; width: 390px; height: 844px; border: 0; background: #fff; }
 </style></head>
 <body>
-<iframe id="f" title="verify frame" src="index.html?v=4301&v430test=1&test=1"></iframe>
+<iframe id="f" title="verify frame"></iframe>
 <script>
 (function () {
   var f = document.getElementById('f');
+  var q = new URLSearchParams(location.search);
+  f.src = 'index.html?v=' + (q.get('v') || Date.now()) + '&v430test=1&test=1';
+  window.__indexFor = function (v) { return 'index.html?v=' + v + '&v430test=1&test=1'; };
   window.__errs = [];
   window.__warns = [];
   function hookWin(w) {

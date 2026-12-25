@@ -3622,28 +3622,46 @@
   .lobby-mapscroll::-webkit-scrollbar { display: none; }
   .stage-map-canvas {
     position: relative; width: 100%; min-height: 600px;
+    /* 🎨 v4.4.2: 땅속 지층 단면 배경 — 위(마스터·고급) 깊은 암반/보석층 → 가운데(중급) 짙은 갈토 → 아래(초급·튜토리얼) 밝은 황토/표토 */
     background:
-      radial-gradient(64px 22px at 16% 3%, rgba(255,255,255,.95) 0 62%, rgba(255,255,255,0) 74%),
-      radial-gradient(48px 18px at 20% 4.3%, rgba(255,255,255,.85) 0 62%, rgba(255,255,255,0) 74%),
-      radial-gradient(74px 24px at 84% 8%, rgba(255,255,255,.9) 0 62%, rgba(255,255,255,0) 74%),
-      radial-gradient(50px 18px at 78% 9.4%, rgba(255,255,255,.8) 0 62%, rgba(255,255,255,0) 74%),
-      radial-gradient(58px 20px at 14% 25%, rgba(255,255,255,.7) 0 62%, rgba(255,255,255,0) 74%),
-      radial-gradient(64px 22px at 86% 32%, rgba(255,255,255,.66) 0 62%, rgba(255,255,255,0) 74%),
-      radial-gradient(circle at 20% 12%, rgba(255,255,255,.95) 0 1.6px, rgba(255,255,255,0) 2.4px),
-      radial-gradient(circle at 62% 7%, rgba(255,255,255,.9) 0 1.4px, rgba(255,255,255,0) 2.2px),
-      radial-gradient(circle at 88% 17%, rgba(255,255,255,.9) 0 1.4px, rgba(255,255,255,0) 2.2px),
-      radial-gradient(circle at 30% 34%, rgba(255,255,255,.75) 0 1.4px, rgba(255,255,255,0) 2.2px),
-      radial-gradient(circle at 38% 37%, rgba(120,190,120,.16) 0 42px, rgba(120,190,120,0) 44px),
-      radial-gradient(circle at 72% 58%, rgba(255,205,110,.18) 0 46px, rgba(255,205,110,0) 48px),
-      radial-gradient(circle at 22% 82%, rgba(120,74,40,.09) 0 44px, rgba(120,74,40,0) 46px),
-      radial-gradient(circle at 76% 93%, rgba(120,74,40,.10) 0 48px, rgba(120,74,40,0) 50px),
-      linear-gradient(180deg, #9fdcff 0%, #c6edff 14%, #dcf5e6 28%, #e9f6c9 42%, #fbf2bf 56%, #ffe3a8 70%, #efc183 85%, #d0924f 100%);
+      radial-gradient(circle at 16% 4%, rgba(226,238,255,.16) 0 40px, rgba(226,238,255,0) 42px),
+      radial-gradient(circle at 82% 12%, rgba(214,230,255,.14) 0 46px, rgba(214,230,255,0) 48px),
+      radial-gradient(circle at 30% 26%, rgba(255,246,236,.10) 0 44px, rgba(255,246,236,0) 46px),
+      radial-gradient(circle at 74% 30%, rgba(255,232,200,.12) 0 50px, rgba(255,232,200,0) 52px),
+      radial-gradient(circle at 24% 46%, rgba(255,224,176,.14) 0 46px, rgba(255,224,176,0) 48px),
+      radial-gradient(circle at 78% 56%, rgba(255,226,180,.13) 0 50px, rgba(255,226,180,0) 52px),
+      radial-gradient(circle at 26% 76%, rgba(255,240,206,.18) 0 48px, rgba(255,240,206,0) 50px),
+      radial-gradient(circle at 74% 90%, rgba(255,246,220,.20) 0 50px, rgba(255,246,220,0) 52px),
+      linear-gradient(180deg, #5d6a86 0%, #66748f 8%, #73829d 14%, #7b89a3 16.2%, #9a8e96 16.6%, #a89490 22%, #b48f80 28%, #b8917c 33%, #b6907f 35.2%, #bd8760 35.6%, #b98055 42%, #b3794c 50%, #ae764a 58%, #b37b4f 61.5%, #cd9660 61.9%, #d8a66c 70%, #e0b076 78%, #e8bc82 84%, #e6ba80 87.9%, #f3d19b 88.3%, #f6d8a6 94%, #edc58c 100%);
   }
   .stage-map-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
   .stage-map-svg path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
   .smp-glow { stroke: rgba(255,255,255,.62); stroke-width: 15; }
   .smp-base { stroke: rgba(255,255,255,.96); stroke-width: 8; }
   .smp-dash { stroke: url(#gmMapPathGrad); stroke-width: 7.5; stroke-dasharray: 0.1 16; }
+
+  /* 🎨 v4.4.2 땅속 배경 장식 — 흙 블록 격자·지층선·균열·아기자기한 소품 (노드·경로 뒤 z-index 0, pointer-events:none) */
+  .sm-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .sm-bg * { pointer-events: none; }
+  .sm-bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,35,15,.07) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(60,35,15,.06) 1px, transparent 1px),
+      repeating-conic-gradient(rgba(255,255,255,.05) 0% 25%, rgba(255,255,255,0) 0% 50%);
+    background-size: 92px 92px, 92px 92px, 92px 92px, 92px 92px, 92px 92px;
+    background-position: 0 0, 0 0, 1px 1px, 1px 1px, 0 0;
+  }
+  .sm-bg-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .sm-bg-lines path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .sm-deco { position: absolute; display: block; transform: translateX(-50%); line-height: 0; opacity: .97; }
+  .sm-deco svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .sm-deco.th-topsoil { --burial: #e7bc82; color: rgba(104,62,22,.36); }
+  .sm-deco.th-clay { --burial: #b47d51; color: rgba(70,42,18,.40); }
+  .sm-deco.th-ore { --burial: #ab9087; color: rgba(58,38,40,.38); }
+  .sm-deco.th-gem { --burial: #6d7b97; color: rgba(16,22,48,.44); }
 
   .sm-chip {
     position: absolute; left: 50%; transform: translateX(-50%); z-index: 2;
@@ -4712,7 +4730,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.4.1';
+  const APP_VERSION = '4.4.2';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -7227,6 +7245,166 @@
 
   function tierKeyOf(tier) { return SECTION_TIER_KEY[tier] || 'beginner'; }
 
+  // 🎨 v4.4.2 스테이지 맵 땅속 배경 장식 — 아래(1판·초급) 밝은 표토 → 중급 짙은 갈토 → 고급·마스터 깊은 암반/보석층
+  //  · 모두 인라인 SVG(외부 파일 0). .sm-bg(z-index 0·pointer-events:none) 안에 넣어 S자 경로(1)·구간 칩(2)·노드(3) 뒤에 깔린다.
+  //  · 소품은 S자 노드·두더지가 지나가는 쪽을 피해 반대쪽 빈 여백에만 놓는다 (ks = sin(iπ/4) 로 계산).
+  //  · 색 테마(--burial: 흙에 파묻힌 부분 색, color: 균열 선)는 .sm-deco.th-* 클래스가 정한다.
+  const SM_DECO_ART = {
+    tire: { w: 64, h: 58, svg: `<svg viewBox="0 0 64 58" aria-hidden="true" focusable="false"><ellipse cx="32" cy="49" rx="25" ry="6" fill="rgba(70,40,15,.20)"/><g transform="rotate(-16 32 30)"><circle cx="32" cy="30" r="21" fill="#4f505b" stroke="#2a2b33" stroke-width="2.6"/><circle cx="32" cy="30" r="17.4" fill="none" stroke="#75768a" stroke-width="3.2" stroke-dasharray="3.4 5.6"/><circle cx="32" cy="30" r="9.4" fill="var(--burial,#e3b478)" stroke="#2a2b33" stroke-width="2.4"/><path d="M16 19.5A18.5 18.5 0 0 1 26.4 12.6" fill="none" stroke="#9293a6" stroke-width="2.8" stroke-linecap="round" opacity=".85"/></g><path d="M2 50c8-8 18-9 28-5.6 8 2.6 17 2 24-2.4 4-2.4 7-2.6 8-1.4V58H2Z" fill="var(--burial,#e3b478)"/><path d="M2 50c8-8 18-9 28-5.6 8 2.6 17 2 24-2.4 4-2.4 7-2.6 8-1.4" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.8" stroke-linecap="round"/><path d="M45 43.6c-.6-5.4 1.4-8.8 5.8-11-.8 5.2-2.2 8.8-5.8 11Z" fill="#8fd46a" stroke="#3f8a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M47.8 42c2.6-1.8 5.4-2.2 8.2-1.2-2.2 2.2-5 2.8-8.2 1.2Z" fill="#8fd46a" stroke="#3f8a2f" stroke-width="1.5" stroke-linejoin="round"/></svg>` },
+    worm: { w: 44, h: 40, svg: `<svg viewBox="0 0 44 40" aria-hidden="true" focusable="false"><ellipse cx="22" cy="33" rx="13" ry="4.8" fill="rgba(70,40,15,.32)"/><path d="M22 34c-5-1-7-5-4-8.4 2-2.4 5.4-2.6 7.6-.6" fill="none" stroke="#c85a80" stroke-width="7.4" stroke-linecap="round"/><path d="M22 34c-5-1-7-5-4-8.4 2-2.4 5.4-2.6 7.6-.6" fill="none" stroke="#ffb3c7" stroke-width="4.8" stroke-linecap="round"/><circle cx="17" cy="18.6" r="7.6" fill="#ffb3c7" stroke="#c85a80" stroke-width="2.2"/><circle cx="14.6" cy="17.4" r="1.6" fill="#4a2233"/><circle cx="19.6" cy="17.4" r="1.6" fill="#4a2233"/><path d="M15.6 21.4c1.4 1.3 3.4 1.3 4.8 0" fill="none" stroke="#c85a80" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.6" cy="20.6" rx="1.8" ry="1.1" fill="#ff7fa3" opacity=".7"/><ellipse cx="23" cy="20.6" rx="1.8" ry="1.1" fill="#ff7fa3" opacity=".7"/></svg>` },
+    roots: { w: 48, h: 48, svg: `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 9c2.6 8 1 15 3.6 26M18 7c1 8-2 15 0 23M24 7c0 9 3 16 1 31M31 8c-2 8 2 13 1 22M38 9c-4 8 0 14 2 22" fill="none" stroke="#b98554" stroke-width="2.2" stroke-linecap="round"/><path d="M9 9c2-6 5-8 8.6-7.6M16 7c2-5 5.6-6.6 9-6.4M24 6c1-4 4-5.6 7.6-5.4M31 7c2-4.4 5.6-5.6 8.6-4.6M38 8c1.6-3.6 4.6-5 8-4.4" fill="none" stroke="#8fd46a" stroke-width="2.8" stroke-linecap="round"/></svg>` },
+    sprout: { w: 42, h: 44, svg: `<svg viewBox="0 0 42 44" aria-hidden="true" focusable="false"><ellipse cx="21" cy="39.6" rx="13" ry="3.6" fill="rgba(70,40,15,.26)"/><path d="M21 39V23" stroke="#4a9a3a" stroke-width="3" stroke-linecap="round"/><path d="M21 27c-9-1-14.6-6-14.6-13.6 8.4.4 13.6 5.6 14.6 13.6Z" fill="#8fd46a" stroke="#3f8a2f" stroke-width="2" stroke-linejoin="round"/><path d="M21 22.6c8.6-1 13.6-5.6 14.6-13.2-8.4 1-13.6 5-14.6 13.2Z" fill="#a8e37f" stroke="#3f8a2f" stroke-width="2" stroke-linejoin="round"/><path d="M8 40.4c4-2.8 9-2.8 13 0 4-2.8 9-2.8 13 0" fill="none" stroke="var(--burial,#e3b478)" stroke-width="3.4" stroke-linecap="round"/></svg>` },
+    shovel: { w: 46, h: 52, svg: `<svg viewBox="0 0 46 52" aria-hidden="true" focusable="false"><g transform="rotate(20 23 26)"><rect x="20.4" y="3" width="5.2" height="21" rx="2.6" fill="#d9a066" stroke="#8a5a2b" stroke-width="1.9"/><path d="M18.6 5.4h8.8" stroke="#8a5a2b" stroke-width="3.8" stroke-linecap="round"/><path d="M13.6 23h18.8c1 8-1 15.4-9.4 21.4-8.4-6-10.4-13.4-9.4-21.4Z" fill="#d3dce6" stroke="#5a6b7d" stroke-width="2.1" stroke-linejoin="round"/><path d="M23 25.4v15" stroke="#93a1b2" stroke-width="2" stroke-linecap="round"/></g><path d="M5 47.6c5.6-4 12.6-4.8 18-1.4 5-3 11.6-2.4 16 1.2" fill="none" stroke="var(--burial,#e3b478)" stroke-width="4" stroke-linecap="round"/></svg>` },
+    potshard: { w: 44, h: 42, svg: `<svg viewBox="0 0 44 42" aria-hidden="true" focusable="false"><g transform="rotate(-12 22 21)"><path d="M8 12.6c5.6-6 14.6-8 24-5 4 1.4 6.4 3.8 6.4 7.4 0 8-3.6 15.6-3.6 19.6-4 2.2-8.4 2.2-12.6 0-2-5-4-10-8-14-3-3-6.2-4.8-6.2-8Z" fill="#d98850" stroke="#8a4a22" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 14.2c6-3 13.4-4 20.4-2" fill="none" stroke="#f5bd96" stroke-width="2.2" stroke-linecap="round"/><path d="M11.4 25c3-2 7-3 11.4-2M17.4 33.4c2-2 5-2 8-1" fill="none" stroke="#8a4a22" stroke-width="1.8" stroke-linecap="round" opacity=".65"/></g><ellipse cx="24" cy="37.6" rx="14" ry="3.4" fill="rgba(70,40,15,.24)"/></svg>` },
+    beetle: { w: 34, h: 32, svg: `<svg viewBox="0 0 34 32" aria-hidden="true" focusable="false"><g fill="none" stroke="#2f2a4a" stroke-width="1.6" stroke-linecap="round"><path d="M8 12 4 8M26 12l4-4M7 18H3M27 18h4M9 23l-3 4M25 23l3 4"/></g><ellipse cx="17" cy="17.4" rx="9.6" ry="8.8" fill="#7b6bd6" stroke="#3b3186" stroke-width="2"/><path d="M17 9v17" stroke="#3b3186" stroke-width="1.8"/><circle cx="12.4" cy="15.4" r="1.9" fill="#3b3186"/><circle cx="21.6" cy="15.4" r="1.9" fill="#3b3186"/><circle cx="13.2" cy="21.4" r="1.5" fill="#3b3186"/><circle cx="17" cy="7.4" r="3.6" fill="#5d4cc0" stroke="#3b3186" stroke-width="1.8"/><path d="M15 4l-2-3M19 4l2-3" stroke="#3b3186" stroke-width="1.4"/></svg>` },
+    ammonite: { w: 48, h: 46, svg: `<svg viewBox="0 0 48 46" aria-hidden="true" focusable="false"><ellipse cx="24" cy="43" rx="16" ry="3.2" fill="rgba(60,35,15,.24)"/><circle cx="24" cy="22.6" r="18" fill="#e2cfa8" stroke="#7a5a34" stroke-width="2.4"/><path d="M24 22.6c0-2 2.2-3 3.8-1.6 2.8 2.4 1.8 7.4-1.8 9-5.2 2.4-11-1-12-6.8C12.8 15.6 19 8.6 26.6 9.2c8.2.6 12.8 8.6 11.6 16.4" fill="none" stroke="#8a6a40" stroke-width="2.4" stroke-linecap="round"/><path d="M24 23c-.4-.5-.2-1.1.5-1.3" fill="none" stroke="#8a6a40" stroke-width="2.4" stroke-linecap="round"/><path d="M11.4 17c2-4 5.4-6.8 9.6-8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>` },
+    footprint: { w: 44, h: 46, svg: `<svg viewBox="0 0 44 46" aria-hidden="true" focusable="false"><g transform="rotate(-12 22 23)" fill="#8a5f36" opacity=".62"><ellipse cx="22" cy="30" rx="8.6" ry="7.4"/><path d="M22 34c-3 0-5-2-4.6-4.6L20.4 8c.2-1.4 1.4-1.4 1.6 0l2.4 20.4c.4 3-1 5.6-2.4 5.6Z"/><path d="M15 31.4 8.4 17.6c-.6-1.2.4-2 1.4-1.2l8.4 11.2Z"/><path d="M29 31.4 35.6 17.6c.6-1.2-.4-2-1.4-1.2l-8.4 11.2Z"/></g><path d="M15.6 37.6c3.6 1.6 7 1.6 10 0" fill="none" stroke="#ffe9c4" stroke-width="1.8" stroke-linecap="round" opacity=".6"/></svg>` },
+    bone: { w: 50, h: 38, svg: `<svg viewBox="0 0 50 38" aria-hidden="true" focusable="false"><g transform="rotate(-18 25 19)" stroke="#8a6a40" stroke-width="2.2"><rect x="13" y="13.6" width="24" height="10.8" rx="5.4" fill="#fff7e6"/><circle cx="12.6" cy="12.6" r="5.6" fill="#fff7e6"/><circle cx="12.6" cy="25.4" r="5.6" fill="#fff7e6"/><circle cx="37.4" cy="12.6" r="5.6" fill="#fff7e6"/><circle cx="37.4" cy="25.4" r="5.6" fill="#fff7e6"/><rect x="15" y="15.4" width="20" height="7.2" fill="#fff7e6" stroke="none"/><path d="M18 19c4 1.2 10 1.2 14 0" fill="none" stroke="#e3d3b6" stroke-width="1.8" stroke-linecap="round"/></g></svg>` },
+    goldore: { w: 52, h: 48, svg: `<svg viewBox="0 0 52 48" aria-hidden="true" focusable="false"><ellipse cx="26" cy="44" rx="18" ry="3.4" fill="rgba(50,30,10,.24)"/><path d="M8 36l4-16 9-8 10 2 9 9 4 13-6 8H14Z" fill="#9a7a58" stroke="#5a3e22" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 28l4-7 7 1 4 8-5 6-7-2Z" fill="#ffd43b" stroke="#b06a00" stroke-width="1.9" stroke-linejoin="round"/><path d="M31 21l4.6 3-2 5.4-4.4-2Z" fill="#ffc53d" stroke="#b06a00" stroke-width="1.7" stroke-linejoin="round"/><path d="M12.4 30l3 2-2 4-3-2Z" fill="#ffe066" stroke="#b06a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M18.4 25.6l2.4-3.8" stroke="#fff8d6" stroke-width="1.9" stroke-linecap="round"/><path d="M40 7l1.4 3.6L45 12l-3.6 1.4L40 17l-1.4-3.6L35 12l3.6-1.4Z" fill="#fff3a6"/></svg>` },
+    goldnugget: { w: 44, h: 40, svg: `<svg viewBox="0 0 44 40" aria-hidden="true" focusable="false"><ellipse cx="22" cy="36" rx="15" ry="3.2" fill="rgba(50,30,10,.24)"/><path d="M7 25c1-7 8-12.4 15-11.4 7.4 1 12.6 5 14.6 11.4 1.4 4.2-2 9.2-8.2 10.2-9.4 2-19.6 1-22.8-3-1-2-.4-5 .4-7.2Z" fill="#ffd43b" stroke="#b06a00" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 22c2-4 6-6.4 10.4-6.4" fill="none" stroke="#fff8d6" stroke-width="2.8" stroke-linecap="round"/><path d="M31.6 11.6l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3Z" fill="#fff3a6"/></svg>` },
+    goldingot: { w: 56, h: 46, svg: `<svg viewBox="0 0 56 46" aria-hidden="true" focusable="false"><ellipse cx="28" cy="42" rx="20" ry="3.4" fill="rgba(30,26,56,.30)"/><g stroke="#a86a00" stroke-width="2.2" stroke-linejoin="round"><path d="M16.6 26.6 20.6 15h14.8l4 11.6 3 12.4H13.6Z" fill="#ffc53d"/><path d="M16.6 26.6h22.8l3 12.4H13.6Z" fill="#ffd43b"/><path d="M21 26.6h14.6l2.4 4H18.6Z" fill="#ffe066" stroke="none"/><path d="M20 17.8 22.4 9h11.2l2.4 8.8 1.6 8.8H18.4Z" fill="#ffd43b"/><path d="M20 17.8h16l1.6 8.8H18.4Z" fill="#ffe066"/></g><path d="M25 19.6h6.4" stroke="#fff8d6" stroke-width="2" stroke-linecap="round"/><path d="M46.4 5.2l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9-3.9-1.5 3.9-1.5Z" fill="#fff3a6"/></svg>` },
+    diamond: { w: 44, h: 44, svg: `<svg viewBox="0 0 44 44" aria-hidden="true" focusable="false"><ellipse cx="22" cy="40.6" rx="11" ry="2.6" fill="rgba(20,30,60,.26)"/><path d="M11 8.6h22l7.4 10.4L22 40.6 3.6 19Z" fill="#bfe4ff" stroke="#2b6cb0" stroke-width="2.2" stroke-linejoin="round"/><path d="M3.6 19h36.8" stroke="#2b6cb0" stroke-width="1.8"/><path d="M11 8.6 15 19l-3 21.6M33 8.6 29 19l3 21.6M15 19l7-10.4 7 10.4-7 21.6Z" fill="none" stroke="#5aa7e8" stroke-width="1.4" opacity=".85"/><path d="M11 8.6 15 19H7.6Z" fill="#eef8ff"/><path d="M15 19h14l-7 21.6Z" fill="#e2f2ff" opacity=".9"/><path d="M33 8.6 29 19l7.4 0Z" fill="#9fd0ff"/><path d="M36.6 2.6 38 6.2l3.6 1.4L38 9l-1.4 3.6L35.2 9l-3.6-1.4L35.2 6.2Z" fill="#fff"/><path d="M7.4 27.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z" fill="#fff" opacity=".9"/></svg>` },
+    bigdiamond: { w: 60, h: 56, svg: `<svg viewBox="0 0 60 56" aria-hidden="true" focusable="false"><ellipse cx="30" cy="51" rx="20" ry="4" fill="rgba(20,30,60,.28)"/><path d="M8 18l5-9 5 9-5 22Z" fill="#b197fc" stroke="#5f3dc4" stroke-width="2" stroke-linejoin="round"/><path d="M8 18h10" stroke="#5f3dc4" stroke-width="1.6"/><path d="M42 16l5-9 5 9-5 24Z" fill="#8ce99a" stroke="#2b8a3e" stroke-width="2" stroke-linejoin="round"/><path d="M42 16h10" stroke="#2b8a3e" stroke-width="1.6"/><path d="M16 12h22l8 11-19 26L8 23Z" fill="#bfe4ff" stroke="#2b6cb0" stroke-width="2.3" stroke-linejoin="round"/><path d="M8 23h38" stroke="#2b6cb0" stroke-width="1.8"/><path d="M16 12l4.6 11-3.4 26M38 12l-4.6 11 3.4 26M20.6 23 27 12l6.4 11L27 49Z" fill="none" stroke="#5aa7e8" stroke-width="1.4" opacity=".85"/><path d="M16 12l4.6 11H12.6Z" fill="#eef8ff"/><path d="M20.6 23h12.8L27 49Z" fill="#e2f2ff" opacity=".9"/><path d="M52 3l1.6 4.2 4.2 1.6-4.2 1.6L52 14.6l-1.6-4.2L46.2 8.8l4.2-1.6Z" fill="#fff"/><path d="M8 38l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#fff" opacity=".9"/></svg>` },
+    emerald: { w: 40, h: 42, svg: `<svg viewBox="0 0 40 42" aria-hidden="true" focusable="false"><ellipse cx="20" cy="38.4" rx="11" ry="3" fill="rgba(20,30,60,.26)"/><path d="M12 6.6h16l8 8.4v13l-16 13-16-13V15Z" fill="#69db7c" stroke="#2b8a3e" stroke-width="2.2" stroke-linejoin="round"/><rect x="12.6" y="15" width="14.8" height="13.6" rx="1.6" fill="#8ce99a" stroke="#2b8a3e" stroke-width="1.6"/><path d="M12.6 15l7.4-8.4L27.4 15M12.6 28.6l7.4 12.4 7.4-12.4" fill="none" stroke="#2b8a3e" stroke-width="1.4" opacity=".8"/><path d="M15.6 18.4h5" stroke="#e7ffe9" stroke-width="2" stroke-linecap="round"/><path d="M34 3.2l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2Z" fill="#fff"/></svg>` },
+    ruby: { w: 40, h: 42, svg: `<svg viewBox="0 0 40 42" aria-hidden="true" focusable="false"><ellipse cx="20" cy="38.6" rx="11" ry="2.8" fill="rgba(20,30,60,.26)"/><path d="M11 7h18l7.4 9L20 38.6 3.6 16Z" fill="#ff8a8a" stroke="#c92a2a" stroke-width="2.2" stroke-linejoin="round"/><path d="M3.6 16h32.8" stroke="#c92a2a" stroke-width="1.8"/><path d="M11 7l4 9-3 22M29 7l-4 9 3 22M15 16l5-9 5 9-5 22.6Z" fill="none" stroke="#e03131" stroke-width="1.4" opacity=".8"/><path d="M11 7l4 9h-6Z" fill="#ffc9c9"/><path d="M15 16h10l-5 22.6Z" fill="#ffb3b3" opacity=".9"/><path d="M34.4 2.6l1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2 3.2-1.2Z" fill="#fff"/></svg>` },
+    crystal: { w: 48, h: 48, svg: `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke="#3b4a8a" stroke-width="2" stroke-linejoin="round"><path d="M7 42V28l5.4-8 5.4 8v14Z" fill="#c7d2fe"/><path d="M27 42V27l5.4-9 5.4 9v15Z" fill="#93c5fd"/><path d="M16 42V19l6.4-12L29 19v23Z" fill="#a5b4fc"/></g><path d="M22.4 7v35M12.4 20v22M32.4 18v24" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M3 42.6c6-2.6 12-2.6 18-.6 7-2.6 15-2.4 24 .6v5H3Z" fill="var(--burial,#74829d)"/></svg>` },
+    dirtmonster: { w: 56, h: 52, svg: `<svg viewBox="0 0 56 52" aria-hidden="true" focusable="false"><ellipse cx="28" cy="47.6" rx="22" ry="4.2" fill="rgba(50,30,10,.26)"/><path d="M8 46c0-9.4 4-16.4 10-20.4 3.4-6 16.6-6 20 0 6 4 10 11 10 20.4 0 2.2-1.8 3.4-4 3.4H12c-2.2 0-4-1.2-4-3.4Z" fill="#b98455" stroke="#5c3a1c" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 30.6c4-4 9-5 14-4" fill="none" stroke="#e0b07a" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><ellipse cx="21" cy="29.6" rx="5.6" ry="6.4" fill="#fff" stroke="#3a2410" stroke-width="2"/><ellipse cx="35" cy="29.6" rx="5.6" ry="6.4" fill="#fff" stroke="#3a2410" stroke-width="2"/><circle cx="22.6" cy="30.8" r="2.7" fill="#2b1a0c"/><circle cx="36.6" cy="30.8" r="2.7" fill="#2b1a0c"/><circle cx="21.4" cy="29.2" r=".9" fill="#fff"/><circle cx="35.4" cy="29.2" r=".9" fill="#fff"/><path d="M24.6 39.6c2.2 1.8 4.6 1.8 6.8 0" fill="none" stroke="#3a2410" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12.6" cy="37" rx="2.8" ry="1.6" fill="#ff9db1" opacity=".75"/><ellipse cx="43.4" cy="37" rx="2.8" ry="1.6" fill="#ff9db1" opacity=".75"/></svg>` },
+    slime: { w: 44, h: 40, svg: `<svg viewBox="0 0 44 40" aria-hidden="true" focusable="false"><ellipse cx="22" cy="35.6" rx="15" ry="3.4" fill="rgba(30,40,40,.24)"/><path d="M6 31c0-12 7.4-22 16-22s16 10 16 22c0 4.2-3 6.4-7.4 6.4H13.4C9 37.4 6 35.2 6 31Z" fill="#7fe3d4" stroke="#1f8a7e" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="15.6" cy="22" rx="5.4" ry="2.6" fill="#fff" opacity=".55" transform="rotate(-28 15.6 22)"/><circle cx="16.6" cy="25.4" r="2.3" fill="#134a44"/><circle cx="27.6" cy="25.4" r="2.3" fill="#134a44"/><circle cx="15.8" cy="24.6" r=".8" fill="#fff"/><circle cx="26.8" cy="24.6" r=".8" fill="#fff"/><path d="M19.4 30.6c1.8 1.3 3.6 1.3 5.4 0" fill="none" stroke="#134a44" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+    cavemonster: { w: 60, h: 56, svg: `<svg viewBox="0 0 60 56" aria-hidden="true" focusable="false"><ellipse cx="30" cy="51.6" rx="24" ry="4" fill="rgba(15,20,45,.32)"/><path d="M15.4 22.6c-1.4-5.2-.4-8.6 2.8-10.8 2.2 3 2.4 6.2 1.2 9.4" fill="#ffe066" stroke="#8a6a00" stroke-width="1.9" stroke-linejoin="round"/><path d="M44.6 22.6c1.4-5.2.4-8.6-2.8-10.8-2.2 3-2.4 6.2-1.2 9.4" fill="#ffe066" stroke="#8a6a00" stroke-width="1.9" stroke-linejoin="round"/><path d="M11 47.6c0-15.4 7.6-28 19-28s19 12.6 19 28c0 3-2.4 4.6-5.4 4.6H16.4c-3 0-5.4-1.6-5.4-4.6Z" fill="#8f7ae6" stroke="#46368f" stroke-width="2.4" stroke-linejoin="round"/><path d="M16.6 28.4c3.4-5 8-7.4 13.4-7.6" fill="none" stroke="#c9baff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><ellipse cx="22.6" cy="31.6" rx="5.4" ry="6.2" fill="#fff" stroke="#46368f" stroke-width="2"/><ellipse cx="37.4" cy="31.6" rx="5.4" ry="6.2" fill="#fff" stroke="#46368f" stroke-width="2"/><circle cx="24" cy="32.8" r="2.7" fill="#2a1f55"/><circle cx="38.8" cy="32.8" r="2.7" fill="#2a1f55"/><circle cx="22.8" cy="31.2" r=".9" fill="#fff"/><circle cx="37.6" cy="31.2" r=".9" fill="#fff"/><path d="M26.4 42.6c2.4 1.8 4.8 1.8 7.2 0" fill="none" stroke="#46368f" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="13.6" cy="39.6" rx="2.8" ry="1.6" fill="#ffa8c4" opacity=".7"/><ellipse cx="46.4" cy="39.6" rx="2.8" ry="1.6" fill="#ffa8c4" opacity=".7"/><path d="M26.6 41.2l1.4 2.8 1.6-2.6M31 41.2l1.4 2.8 1.6-2.6" fill="#fff" stroke="#46368f" stroke-width="1.2" stroke-linejoin="round"/></svg>` },
+    pebble: { w: 38, h: 26, svg: `<svg viewBox="0 0 38 26" aria-hidden="true" focusable="false"><ellipse cx="12" cy="17.4" rx="7.6" ry="5.6" fill="#7a5a3a" opacity=".5"/><ellipse cx="10.6" cy="15.6" rx="3" ry="1.8" fill="#fff" opacity=".26"/><ellipse cx="25.4" cy="14.4" rx="5.8" ry="4.4" fill="#a98a66" opacity=".62"/><ellipse cx="30" cy="21" rx="4.2" ry="3" fill="#6b4e32" opacity=".5"/></svg>` },
+    sparkle: { w: 20, h: 20, svg: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1.6l1.9 6.5 6.5 1.9-6.5 1.9L10 18.4l-1.9-6.5L1.6 10l6.5-1.9Z" fill="#fff8d6"/><circle cx="10" cy="10" r="1.6" fill="#fff"/></svg>` },
+    crack1: { w: 34, h: 22, svg: `<svg viewBox="0 0 34 22" aria-hidden="true" focusable="false"><path d="M2 6l7 4-3 6 6 4M9 10l8-4 5 3 7-5M22 5l3-4M27 13l5 5-2 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+    crack2: { w: 30, h: 22, svg: `<svg viewBox="0 0 30 22" aria-hidden="true" focusable="false"><path d="M3 16l6-5 4 4 6-7M13 8l4-6M19 11l7 2-2 6 4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+    crack3: { w: 32, h: 20, svg: `<svg viewBox="0 0 32 20" aria-hidden="true" focusable="false"><path d="M2 10l6 2 2-5 6 1M16 8l5 5-3 5 6 2M22 4l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+    stalactite: { w: 72, h: 46, svg: `<svg viewBox="0 0 72 46" aria-hidden="true" focusable="false"><path d="M2 0h68v6l-8 4-6 14-5 8-5-10-4 14-6 10-6-12-4-8-6 6-5-10-6 4-7-4Z" fill="#4d5873" stroke="#2e3650" stroke-width="2" stroke-linejoin="round"/><path d="M36 8l4 4-2 9-3 7-3-8-2-8Z" fill="#bfe4ff" stroke="#2b6cb0" stroke-width="1.6" stroke-linejoin="round"/><path d="M56 10l3 3-1.6 7-2.4 6-2.4-6-1.6-7Z" fill="#c9baff" stroke="#5f3dc4" stroke-width="1.4" stroke-linejoin="round"/></svg>` },
+    tuft: { w: 48, h: 30, svg: `<svg viewBox="0 0 48 30" aria-hidden="true" focusable="false"><path d="M6 30C7 20 11 12 16 6c1.4 8 1 16 .4 24Z" fill="#8fd46a" stroke="#3f8a2f" stroke-width="1.9" stroke-linejoin="round"/><path d="M18 30c1-12 5-20 9-26 1.6 8 1 18 .6 26Z" fill="#a3dd78" stroke="#3f8a2f" stroke-width="1.9" stroke-linejoin="round"/><path d="M30 30c2-9 6-14 11-18-1 6-2 12-4 18Z" fill="#8fd46a" stroke="#3f8a2f" stroke-width="1.9" stroke-linejoin="round"/></svg>` },
+    flower: { w: 30, h: 32, svg: `<svg viewBox="0 0 30 32" aria-hidden="true" focusable="false"><path d="M15 31V15" stroke="#3f8a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M15 24c-4-.6-6.4-2.6-7-6 4 .6 6.4 2.6 7 6Z" fill="#8fd46a" stroke="#3f8a2f" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="5.6" r="3.4" fill="#ff9db1" stroke="#c8557a" stroke-width="1.4"/><circle cx="9.6" cy="10" r="3.4" fill="#ff9db1" stroke="#c8557a" stroke-width="1.4"/><circle cx="20.4" cy="10" r="3.4" fill="#ff9db1" stroke="#c8557a" stroke-width="1.4"/><circle cx="11.4" cy="15.4" r="3.4" fill="#ff9db1" stroke="#c8557a" stroke-width="1.4"/><circle cx="18.6" cy="15.4" r="3.4" fill="#ff9db1" stroke="#c8557a" stroke-width="1.4"/><circle cx="15" cy="10.6" r="4" fill="#ffe066" stroke="#b58a00" stroke-width="1.6"/></svg>` }
+  };
+  // 판 번호별 대표 소품 (0 = 1판 … 30 = 31판) — 구간 테마에 맞춰 고르게 섞었다
+  const SM_DECO_PLAN = [
+    'worm', 'tire', 'potshard', 'shovel', 'sprout', 'roots', 'beetle', 'potshard', 'sprout', 'worm', 'roots',
+    'ammonite', 'dirtmonster', 'goldore', 'footprint', 'bone', 'slime', 'goldnugget', 'ammonite', 'goldore', 'dirtmonster',
+    'diamond', 'goldingot', 'emerald', 'crystal', 'ruby', 'diamond', 'goldingot', 'emerald',
+    'cavemonster', 'bigdiamond'
+  ];
+  // 홀수 행 반대쪽 여백에 하나씩 놓는 작은 친구들(균열·자갈·반짝임·딱정벌레)
+  const SM_DECO_SMALL = {
+    topsoil: ['crack1', 'pebble', 'beetle', 'crack2', 'pebble', 'crack3'],
+    clay: ['crack1', 'pebble', 'sparkle', 'crack2', 'pebble', 'crack3'],
+    ore: ['sparkle', 'crack3', 'pebble', 'sparkle', 'crack2'],
+    gem: ['sparkle', 'crack1', 'sparkle', 'pebble']
+  };
+  function smDecoRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // y 위치(px)로 테마 결정 — 구간 경계 표시 칩(3105·2177·1249·579)과 맞춘다
+  function smDecoThemeAt(y) { return y > 2200 ? 'topsoil' : y > 1260 ? 'clay' : y > 585 ? 'ore' : 'gem'; }
+  // 땅속 배경 장식 HTML — 지층 경계선 SVG + 소품 span 들. buildStageMap() 이 html 맨 앞에 붙인다
+  function buildStageDeco(H, ys, ks) {
+    const rng = smDecoRng(0x4420);
+    // 1) 지층 경계선 — 구간 경계(2.6px)는 뚜렷하게, 그 사이 층리는 가늘게. 한 SVG 에 모두 담고 선 굵기는 non-scaling-stroke 로 고정
+    const tones = {
+      rock: ['rgba(22,28,56,.34)', 'rgba(216,230,255,.16)'],
+      mix: ['rgba(70,44,34,.24)', 'rgba(255,238,210,.20)'],
+      soil: ['rgba(96,58,22,.20)', 'rgba(255,246,220,.28)']
+    };
+    const lines = [
+      [579, 2.6, 'mix'], [1249, 2.6, 'mix'], [2177, 2.6, 'soil'], [3105, 2.6, 'soil'],
+      [96, 1.5, 'rock'], [214, 1.5, 'rock'], [330, 1.5, 'rock'], [452, 1.4, 'rock'], [700, 1.5, 'rock'], [840, 1.4, 'rock'],
+      [1000, 1.5, 'mix'], [1120, 1.4, 'mix'], [1400, 1.4, 'soil'], [1580, 1.5, 'soil'], [1740, 1.4, 'soil'], [1930, 1.5, 'soil'],
+      [2060, 1.4, 'soil'], [2360, 1.4, 'soil'], [2500, 1.5, 'soil'], [2660, 1.4, 'soil'], [2800, 1.4, 'soil'], [2960, 1.5, 'soil'],
+      [3270, 1.4, 'soil'], [3390, 1.4, 'soil'], [3480, 1.4, 'soil']
+    ];
+    const wavy = (y0) => {
+      const a = rng() * 10 - 5, b = rng() * 12 - 6, c = rng() * 8 - 4;
+      return `M -2 ${y0.toFixed(1)} C 12 ${(y0 + a).toFixed(1)} 22 ${(y0 - a).toFixed(1)} 38 ${(y0 + b * .5).toFixed(1)} S 64 ${(y0 - b * .8).toFixed(1)} 78 ${(y0 + c).toFixed(1)} S 92 ${(y0 - c).toFixed(1)} 102 ${(y0 + a * .4).toFixed(1)}`;
+    };
+    let lp = '';
+    for (const ln of lines) {
+      lp += `<path d="${wavy(ln[0])}" stroke="${tones[ln[2]][0]}" stroke-width="${ln[1]}"/>`;
+      lp += `<path d="${wavy(ln[0] + ln[1] + 1.1)}" stroke="${tones[ln[2]][1]}" stroke-width="${Math.max(1, ln[1] * 0.62)}"/>`;
+    }
+    const out = [`<div class="sm-bg" id="stageMapBg" aria-hidden="true"><div class="sm-bg-grid"></div><svg class="sm-bg-lines" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lp}</svg>`];
+    // 2) 소품 — 노드(i) 반대쪽 빈 여백 구간에만 놓는다
+    const body = [];
+    const put = (art, xPct, yCenter, theme, opts) => {
+      const a = SM_DECO_ART[art];
+      if (!a) return;
+      const top = (opts && opts.top != null) ? opts.top : (yCenter - a.h / 2);
+      body.push(`<span class="sm-deco th-${theme}" data-deco="${art}" style="left:${xPct.toFixed(2)}%;top:${top.toFixed(1)}px;width:${a.w}px;height:${a.h}px">${a.svg}</span>`);
+    };
+    const zoneFor = (i, side) => {
+      const k = ks[i] || 0;
+      const cx = 50 + STAGE_MAP_AMP * k;
+      const moleLeft = k > -0.35;   // 코드의 side-l 판정과 같다(두더지가 노드 왼쪽 = 화면 가운데 쪽)
+      const occL = cx - (moleLeft ? 28 : 12);
+      const occR = cx + (moleLeft ? 12 : 28);
+      return side === 'L' ? [3.5, Math.max(3.5, occL - 2.5)] : [Math.min(96.5, occR + 2.5), 96.5];
+    };
+    const pickX = (i, side, w) => {
+      const z = zoneFor(i, side);
+      const hw = (w / 2) / 375 * 100;
+      const lo = z[0] + hw, hi = z[1] - hw;
+      if (hi < lo) return null;
+      return lo + (hi - lo) * (0.2 + 0.6 * rng());
+    };
+    for (let i = 0; i < ys.length; i++) {
+      const y = ys[i];
+      const theme = smDecoThemeAt(y);
+      const side = (ks[i] > 0.35) ? 'L' : 'R';   // 노드가 오른쪽이면 왼쪽 여백, 왼쪽·가운데면 오른쪽 여백
+      const name = SM_DECO_PLAN[i] || 'pebble';
+      const a = SM_DECO_ART[name];
+      if (a) {
+        const x = pickX(i, side, a.w);
+        if (x != null) put(name, x, y, theme);
+      }
+      if (i % 2 === 1) {
+        const pool = SM_DECO_SMALL[theme];
+        const small = pool[(i + 1) % pool.length];
+        const sa = SM_DECO_ART[small];
+        if (sa) {
+          const sx = pickX(i, side === 'L' ? 'R' : 'L', sa.w);
+          if (sx != null) put(small, sx, y + 6, theme);
+        }
+      }
+    }
+    // 3) 맨 위 동굴 천장 — 종유석·수정·보석 (마스터 31판 위)
+    put('stalactite', 22, 0, 'gem', { top: 0 });
+    put('stalactite', 50, 0, 'gem', { top: 0 });
+    put('stalactite', 78, 0, 'gem', { top: 0 });
+    put('diamond', 31, 122, 'gem');
+    put('crystal', 69, 124, 'gem');
+    put('bigdiamond', 50, 178, 'gem');
+    put('goldingot', 81, 196, 'gem');
+    put('emerald', 18, 172, 'gem');
+    put('ruby', 63, 96, 'gem');
+    put('sparkle', 41, 84, 'gem');
+    put('sparkle', 58, 150, 'gem');
+    put('sparkle', 25, 104, 'gem');
+    // 4) 맨 아래 지표 — 새싹·뿌리·자갈·풀·꽃 (표토)
+    put('sprout', 25, 3366, 'topsoil');
+    put('pebble', 66, 3320, 'topsoil');
+    put('roots', 84, 3306, 'topsoil');
+    put('crack2', 57, 3300, 'topsoil');
+    put('crack1', 13, 3240, 'topsoil');
+    put('tuft', 11, 3504, 'topsoil');
+    put('flower', 23, 3494, 'topsoil');
+    put('tuft', 35, 3508, 'topsoil');
+    put('pebble', 45, 3460, 'topsoil');
+    put('flower', 57, 3496, 'topsoil');
+    put('tuft', 69, 3504, 'topsoil');
+    put('tuft', 88, 3508, 'topsoil');
+    out.push(body.join(''));
+    out.push('</div>');
+    return out.join('');
+  }
+
   // 31판을 아래(1판) → 위(31판)로 쌓는 S자 맵을 한 번만 만든다
   function buildStageMap() {
     if (stageMapBuilt) return;
@@ -7270,7 +7448,9 @@
       const c2y = p2.y - (p3.y - p1.y) / 6;
       d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
     }
-    let html = `<svg class="stage-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
+    // 🎨 v4.4.2: 지층·균열·소품 배경 레이어를 맨 앞(가장 아래 z-index 0)에 깐다
+    let html = buildStageDeco(H, ys, ks);
+    html += `<svg class="stage-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
       `<defs><linearGradient id="gmMapPathGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">` +
       `<stop offset="0" stop-color="#ffb703"/><stop offset=".28" stop-color="#ffd43b"/><stop offset=".52" stop-color="#4aa6ee"/><stop offset="1" stop-color="#74c0fc"/>` +
       `</linearGradient></defs>` +

@@ -3863,6 +3863,50 @@
   .ls-item .ls-val { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #2a64a8; font-style: normal; }
   .ls-foot { margin: 2px 0 0; text-align: center; font-size: 10.5px; font-weight: 800; color: #8aa6c2; }
 
+  /* 📷 v4.4.3 프로필 사진 (설정 시트 프로필 동그라미 + 로비 상단 좌측 아바타) */
+  .ls-acc-ico.ls-avatar-btn {
+    position: relative; width: 54px; height: 54px; padding: 0; font-family: inherit;
+    cursor: pointer; -webkit-appearance: none; appearance: none;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ls-avatar-btn:active { transform: translateY(1px); }
+  .ls-avatar-btn:focus-visible { outline: 3px solid #2f90ea; outline-offset: 3px; }
+  .ls-avatar-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%;
+    object-fit: cover; display: block; -webkit-user-drag: none; pointer-events: none;
+  }
+  .ls-avatar-img.hidden { display: none; }
+  .ls-avatar-emoji { font-size: 25px; line-height: 1; pointer-events: none; }
+  .ls-avatar-btn.has-photo .ls-avatar-emoji { display: none; }
+  .ls-avatar-cam {
+    position: absolute; right: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center; pointer-events: none;
+    background: linear-gradient(180deg, #6cc0ff 0%, #2f90ea 60%, #1a6ed4 100%);
+    border: 2px solid #fff; box-shadow: 0 2px 4px rgba(15, 70, 140, .35);
+  }
+  .ls-avatar-cam svg { width: 12px; height: 12px; display: block; }
+  .ls-acc-actions { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+  .ls-acc-mini {
+    height: 26px; padding: 0 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 3px;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; line-height: 1; white-space: nowrap;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ls-acc-mini.change { border: 1.5px solid #8ec8f8; background: linear-gradient(180deg, #ffffff, #e8f4ff); color: #1a6ed4; box-shadow: 0 2px 0 rgba(60, 130, 210, .25); }
+  .ls-acc-mini.reset { border: 1.5px solid #cfdceb; background: linear-gradient(180deg, #ffffff, #f3f7fb); color: #5a7694; box-shadow: 0 2px 0 rgba(120, 140, 165, .22); }
+  .ls-acc-mini:active { transform: translateY(1px); }
+  .ls-acc-mini:focus-visible { outline: 3px solid #2f90ea; outline-offset: 2px; }
+  .ls-acc-mini.hidden { display: none; }
+  .ls-avatar-file { display: none; }
+  .ls-avatar-note { margin: -2px 2px 0; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #8aa6c2; line-height: 1.3; }
+  .ls-avatar-note svg { width: 11px; height: 11px; flex: none; }
+  .lt-avatar .lt-avatar-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%;
+    object-fit: cover; display: block; -webkit-user-drag: none; pointer-events: none;
+  }
+  .lt-avatar .lt-avatar-img.hidden { display: none; }
+  .lt-avatar.has-photo .lt-avatar-ico,
+  .lt-avatar.has-photo.signed .lt-user { display: none; }
+
   .gold-panel { max-width: 340px; }
   .gold-body { padding: 6px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
   .gold-big { display: inline-flex; align-items: center; gap: 6px; font-size: 34px; font-weight: 900; color: #b06a00; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -4004,6 +4048,7 @@
     <!-- 상단 슬림 리소스 바: 프로필 아바타 + 황금 캡슐 + 하트 캡슐 -->
     <div class="lobby-topbar" aria-label="프로필과 재화">
       <button class="lt-avatar" id="lobbyAccountBar" type="button" aria-label="계정·설정 열기" title="계정·설정">
+        <img class="lt-avatar-img hidden" id="lobbyTopAvatarImg" alt="" draggable="false" referrerpolicy="no-referrer">
         <span class="lt-avatar-ico lt-guest" aria-hidden="true">🎮</span>
         <span class="lt-avatar-ico lt-user" aria-hidden="true">👤</span>
       </button>
@@ -4555,12 +4600,22 @@
     </div>
     <div class="ls-body">
       <div class="ls-account">
-        <span class="ls-acc-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
+        <button class="ls-acc-ico ls-avatar-btn" id="lobbyAccountIco" type="button" aria-label="프로필 사진 등록" title="프로필 사진 등록">
+          <img class="ls-avatar-img hidden" id="lobbySettingsAvatarImg" alt="" draggable="false" referrerpolicy="no-referrer">
+          <span class="ls-avatar-emoji" id="lobbySettingsAvatarEmoji" aria-hidden="true">🎮</span>
+          <span class="ls-avatar-cam" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.4 5.2 8.5 6.9H5.7A2.5 2.5 0 0 0 3.2 9.4v7.4a2.5 2.5 0 0 0 2.5 2.5h12.6a2.5 2.5 0 0 0 2.5-2.5V9.4a2.5 2.5 0 0 0-2.5-2.5h-2.8l-.9-1.7a1.5 1.5 0 0 0-1.3-.8H10.7a1.5 1.5 0 0 0-1.3.8Z" fill="#fff"/><circle cx="12" cy="13.1" r="3.4" fill="#2e8fe9"/><circle cx="12" cy="13.1" r="1.7" fill="#fff"/><circle cx="17.3" cy="9.9" r=".9" fill="#bfe3ff"/></svg></span>
+        </button>
         <div class="ls-acc-info">
           <b class="la-name" id="lobbyAccountName">게스트</b>
           <span class="la-sub" id="lobbyAccountSub">게스트로 플레이 중</span>
+          <div class="ls-acc-actions">
+            <button class="ls-acc-mini change" id="lobbyAvatarChangeBtn" type="button">📷 사진 변경</button>
+            <button class="ls-acc-mini reset hidden" id="lobbyAvatarResetBtn" type="button">기본</button>
+          </div>
         </div>
+        <input class="ls-avatar-file" id="lobbyAvatarFileInput" type="file" accept="image/*" aria-hidden="true" tabindex="-1">
       </div>
+      <p class="ls-avatar-note"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="#8aa6c2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#8aa6c2" stroke-width="2.2" stroke-linecap="round"/></svg>사진은 이 기기에만 저장돼요</p>
       <div class="ls-row">
         <button class="ls-btn blue" id="lobbyAccountBtn" type="button" data-act="login" aria-label="로그인">👤 로그인</button>
         <button class="ls-btn ghost hidden" id="lobbyAccountLogoutBtn" type="button" aria-label="로그아웃">↩ 로그아웃</button>
@@ -4730,7 +4785,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.4.2';
+  const APP_VERSION = '4.4.3';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4938,6 +4993,13 @@
   const lobbyAccountSub = document.getElementById('lobbyAccountSub');
   const lobbyAccountBtn = document.getElementById('lobbyAccountBtn');
   const lobbyAccountLogoutBtn = document.getElementById('lobbyAccountLogoutBtn');
+  // 📷 v4.4.3 프로필 사진 (설정 시트 프로필 동그라미 · 로비 상단 좌측 아바타 · 사진 변경/기본 버튼)
+  const lobbyTopAvatarImg = document.getElementById('lobbyTopAvatarImg');
+  const lobbySettingsAvatarImg = document.getElementById('lobbySettingsAvatarImg');
+  const lobbySettingsAvatarEmoji = document.getElementById('lobbySettingsAvatarEmoji');
+  const lobbyAvatarChangeBtn = document.getElementById('lobbyAvatarChangeBtn');
+  const lobbyAvatarResetBtn = document.getElementById('lobbyAvatarResetBtn');
+  const lobbyAvatarFileInput = document.getElementById('lobbyAvatarFileInput');
   const vsModal = document.getElementById('vsModal');
   const vsCloseBtn = document.getElementById('vsCloseBtn');
   const vsCloseGhost = document.getElementById('vsCloseGhost');
@@ -7974,12 +8036,158 @@
       lobbyAccountLogoutBtn.disabled = false;
     }
   }
+  // ===== 📷 v4.4.3 프로필 사진 — 별도 서버 업로드 없이 이 기기(localStorage)에만 저장, 계정별 분리 =====
+  const AVATAR_GUEST_KEY = 'gm_avatar_guest';   // 비로그인(게스트) 전용 키 · 로그인 계정은 gm_avatar_{uid}
+  const AVATAR_SIZE = 256;                      // 가운데 정사각형 크롭 → 256×256 리사이즈
+  const AVATAR_QUALITY = 0.85;                  // JPEG 0.85 압축 (약 10~30KB)
+  let avatarBusy = false;
+  const avatarFailedUrls = Object.create(null);  // 로드 실패한 사진 주소 → 다음 우선순위로 자동 폴백
+  function avatarKeyFor(uid) { return uid ? ('gm_avatar_' + uid) : AVATAR_GUEST_KEY; }
+  function currentAvatarKey() {
+    let uid = '';
+    try {
+      if (CLOUD.isSignedIn()) uid = CLOUD.userId() || ((CLOUD.currentUser() || {}).id) || '';
+    } catch (err) { uid = ''; }
+    return avatarKeyFor(uid);
+  }
+  function readCustomAvatar() {
+    try {
+      const v = localStorage.getItem(currentAvatarKey());
+      return (v && /^data:image\//.test(v)) ? v : '';
+    } catch (err) { return ''; }
+  }
+  function getGoogleAvatarUrl() {
+    try {
+      if (!CLOUD.isSignedIn()) return '';
+      const u = CLOUD.currentUser() || {};
+      const meta = (u && u.user_metadata) || {};
+      const url = meta.avatar_url || meta.picture || '';
+      return (typeof url === 'string' && /^https?:\/\//.test(url)) ? url : '';
+    } catch (err) { return ''; }
+  }
+  // 우선순위: ① 사용자가 올린 커스텀 사진 → ② Google 로그인 기본 사진 → ③ 기본 실루엣 아이콘(빈 문자열)
+  function getEffectiveAvatarUrl() {
+    const custom = readCustomAvatar();
+    if (custom && !avatarFailedUrls[custom]) return custom;
+    const google = getGoogleAvatarUrl();
+    if (google && !avatarFailedUrls[google]) return google;
+    return '';
+  }
+  function setAvatarImg(img, url) {
+    if (!img) return;
+    if (!url) {
+      img.classList.add('hidden');
+      img.onerror = null;
+      img.removeAttribute('src');
+      img.dataset.src = '';
+      return;
+    }
+    if (img.dataset.src !== url) {
+      img.dataset.src = url;
+      img.onerror = function () {
+        if (img.dataset.src !== url) return;
+        avatarFailedUrls[url] = true;   // 로드 실패 → 이 주소를 건너뛰고 다음 우선순위로 자동 폴백
+        img.onerror = null;
+        img.classList.add('hidden');
+        img.removeAttribute('src');
+        img.dataset.src = '';
+        applyAvatarUI();
+      };
+      img.src = url;
+    }
+    img.classList.remove('hidden');
+  }
+  function applyAvatarUI() {
+    const url = getEffectiveAvatarUrl();
+    const hasPhoto = !!url;
+    const hasCustom = !!readCustomAvatar();
+    if (lobbyAccountBar) lobbyAccountBar.classList.toggle('has-photo', hasPhoto);
+    setAvatarImg(lobbyTopAvatarImg, url);
+    if (lobbyAccountIco) lobbyAccountIco.classList.toggle('has-photo', hasPhoto);
+    setAvatarImg(lobbySettingsAvatarImg, url);
+    if (lobbyAvatarResetBtn) lobbyAvatarResetBtn.classList.toggle('hidden', !hasCustom);
+    if (lobbyAccountIco) {
+      const label = hasCustom ? '프로필 사진 변경' : '프로필 사진 등록';
+      lobbyAccountIco.setAttribute('aria-label', label);
+      lobbyAccountIco.title = label;
+    }
+  }
+  function cropAvatarToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('decode'));
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (!w || !h) { reject(new Error('empty')); return; }
+            const side = Math.min(w, h);                  // 가운데 정사각형 크롭
+            const sx = Math.floor((w - side) / 2);
+            const sy = Math.floor((h - side) / 2);
+            const c = document.createElement('canvas');
+            c.width = AVATAR_SIZE; c.height = AVATAR_SIZE;
+            const ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+            ctx.fillStyle = '#ffffff';                    // 투명 PNG → JPEG 변환 시 검은 배경 방지
+            ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+            resolve(c.toDataURL('image/jpeg', AVATAR_QUALITY));
+          } catch (err) { reject(err); }
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  async function saveAvatarFromFile(file) {
+    if (!file || avatarBusy) return;
+    if (file.type && !/^image\//.test(file.type)) {
+      showToast('이미지 파일만 고를 수 있어요', 2200);
+      return;
+    }
+    avatarBusy = true;
+    try {
+      let dataUrl = '';
+      try { dataUrl = await cropAvatarToDataUrl(file); } catch (err) { dataUrl = ''; }
+      if (!dataUrl) {
+        showToast('사진을 불러오지 못했어요', 2400);
+        return;
+      }
+      try {
+        localStorage.setItem(currentAvatarKey(), dataUrl);
+      } catch (err) {
+        const quota = err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014);
+        showToast(quota
+          ? '⚠️ 저장 공간이 부족해 사진을 저장하지 못했어요'
+          : '⚠️ 사진을 저장하지 못했어요. 잠시 후 다시 시도해 주세요', 3000);
+        return;
+      }
+      delete avatarFailedUrls[dataUrl];
+      applyAvatarUI();
+      showToast('프로필 사진이 저장되었어요', 2200);
+    } finally {
+      avatarBusy = false;
+    }
+  }
+  function resetAvatarToDefault() {
+    try { localStorage.removeItem(currentAvatarKey()); } catch (err) { /* 무시 */ }
+    applyAvatarUI();
+    showToast('기본 이미지로 되돌렸어요', 2200);
+  }
+  function pickAvatarFile() {
+    if (!lobbyAvatarFileInput) return;
+    try { lobbyAvatarFileInput.click(); } catch (err) { /* 무시 */ }
+  }
   function updateAccountUI() {
     if (!lobbyAccountBar) return;
     if (CLOUD.isSignedIn()) {
       const u = CLOUD.currentUser() || {};
       lobbyAccountBar.classList.add('signed');
-      lobbyAccountIco.textContent = '👤';
+      if (lobbySettingsAvatarEmoji) lobbySettingsAvatarEmoji.textContent = '👤';
       lobbyAccountName.textContent = (profile.nickname || '나') + '님';
       // 카카오는 비즈 앱 전환 전까지 이메일을 주지 않을 수 있으므로 provider 기반 표시로 보강
       lobbyAccountSub.textContent = u.email || (u.provider ? loginProviderLabel(u.provider) : '클라우드 동기화 중');
@@ -7992,7 +8200,7 @@
       lobbyAccountLogoutBtn.classList.remove('hidden');
     } else {
       lobbyAccountBar.classList.remove('signed');
-      lobbyAccountIco.textContent = '🎮';
+      if (lobbySettingsAvatarEmoji) lobbySettingsAvatarEmoji.textContent = '🎮';
       lobbyAccountName.textContent = '게스트';
       lobbyAccountSub.textContent = '';
       lobbyAccountSub.classList.add('hidden');
@@ -8002,6 +8210,7 @@
       lobbyAccountBtn.textContent = '👤 로그인';
       lobbyAccountLogoutBtn.classList.add('hidden');
     }
+    applyAvatarUI();   // 📷 계정 전환·로그아웃·로그인 직후에도 그 계정의 프로필 사진으로 즉시 갱신
   }
   async function onLoginSubmit(e) {
     if (e) e.preventDefault();
@@ -12279,6 +12488,15 @@
   if (lobbyAccountBar) lobbyAccountBar.addEventListener('click', openLobbySettings);
   if (lobbySettingsCloseBtn) lobbySettingsCloseBtn.addEventListener('click', closeLobbySettings);
   if (lobbySettingsModal) lobbySettingsModal.addEventListener('click', (e) => { if (e.target === lobbySettingsModal) closeLobbySettings(); });
+  // 📷 v4.4.3 프로필 사진: 동그라미·'사진 변경' → 파일 선택, '기본' → 커스텀 사진 삭제
+  if (lobbyAccountIco) lobbyAccountIco.addEventListener('click', pickAvatarFile);
+  if (lobbyAvatarChangeBtn) lobbyAvatarChangeBtn.addEventListener('click', pickAvatarFile);
+  if (lobbyAvatarResetBtn) lobbyAvatarResetBtn.addEventListener('click', resetAvatarToDefault);
+  if (lobbyAvatarFileInput) lobbyAvatarFileInput.addEventListener('change', () => {
+    const f = lobbyAvatarFileInput.files && lobbyAvatarFileInput.files[0];
+    lobbyAvatarFileInput.value = '';
+    if (f) saveAvatarFromFile(f);
+  });
   buildStageMap();
   buildJumpList();
   updateNoticeBadge();

@@ -3513,237 +3513,376 @@
   .lobby-ver { align-self: center; margin-top: -1px; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; color: #8aa6c2; opacity: .9; line-height: 1.2; }
 
   /* =====================================================================
-     🎮 v4.3.0 대기실(로비) — 아이콘 중심 & 확실한 위계 (설명 텍스트 최소화)
+     🗺️ v4.4.0 대기실(로비) — S자 스테이지 맵 · 상단 슬림 리소스 바 · 하단 6칸 독
      ===================================================================== */
   .lobby-screen {
-    padding: calc(10px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+    padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+    overflow: hidden;
+    touch-action: manipulation;
   }
   .lobby-inner {
-    width: 100%; max-width: 420px; margin: auto;
-    min-height: calc(100vh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    min-height: calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; gap: 10px;
+    width: 100%; max-width: 420px; margin: 0 auto;
+    height: calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: 0;
+    display: flex; flex-direction: column; gap: 6px;
   }
-  .lobby-screen:not(.hidden) .lobby-head,
-  .lobby-screen:not(.hidden) .lobby-hero,
-  .lobby-screen:not(.hidden) .lobby-cta,
-  .lobby-screen:not(.hidden) .lobby-icon-row { animation: lobbyCardIn .32s ease both; }
-  .lobby-screen:not(.hidden) .lobby-hero { animation-delay: .04s; }
-  .lobby-screen:not(.hidden) .lobby-cta { animation-delay: .08s; }
-  .lobby-screen:not(.hidden) .lobby-icon-row { animation-delay: .12s; }
+  .lobby-screen:not(.hidden) .lobby-topbar { animation: lobbyCardIn .28s ease both; }
+  .lobby-screen:not(.hidden) .lobby-progress { animation: lobbyCardIn .28s ease .04s both; }
+  .lobby-screen:not(.hidden) .lobby-dock { animation: lobbyCardIn .28s ease .08s both; }
+  .lobby-aux.hidden { display: none !important; }
 
-  /* 🛠️ v4.3.2 상단 2단 바 — 1단: 아바타·닉네임 + 큰 원형 아이콘 버튼 / 2단: 하트·황금 알약 + 이벤트 배지 */
-  .lobby-head {
-    flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px;
-    padding: 8px 9px 9px; border-radius: 22px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(240, 248, 255, .95) 100%);
+  /* ---- 상단 슬림 리소스 바 (아바타 + 황금 캡슐 + 하트 캡슐) ---- */
+  .lobby-topbar {
+    flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; height: 56px; padding: 0 7px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(236,247,255,.95) 100%);
     border: 1.5px solid #c3e2ff;
-    box-shadow: 0 3px 0 rgba(90, 160, 225, .22), 0 8px 16px rgba(50, 110, 170, .12), inset 0 1.5px 0 #fff;
+    box-shadow: 0 3px 0 rgba(90,160,225,.25), 0 8px 16px rgba(50,110,170,.12), inset 0 1.5px 0 #fff;
   }
-  .lobby-head-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .lobby-head-top { justify-content: space-between; min-height: 42px; }
-  .lobby-head-res { justify-content: flex-start; gap: 6px; }
-  .lobby-account { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 0 0 1px; }
-  .lobby-account .la-ico {
-    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 19px; line-height: 1; flex: none;
-    background: linear-gradient(180deg, #d9f1ff 0%, #7cc9ff 100%);
-    border: 2px solid #fff; box-shadow: 0 0 0 1.5px #4aa6ee, 0 2px 4px rgba(40, 110, 180, .25);
+  .lt-avatar {
+    position: relative; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    border: 3px solid #fff; background: linear-gradient(180deg,#d9f1ff 0%,#7cc9ff 100%);
+    box-shadow: 0 0 0 2px #4aa6ee, 0 3px 0 rgba(40,110,180,.3);
+    display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; font-family: inherit;
   }
-  .lobby-account .la-name {
-    flex: 0 1 auto; min-width: 0; max-width: 132px;
-    font-size: 15px; font-weight: 900; color: #17365c; letter-spacing: -.3px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  .lt-avatar:active { transform: translateY(1px); }
+  .lt-avatar-ico { font-size: 21px; line-height: 1; pointer-events: none; }
+  .lt-avatar .lt-user { display: none; }
+  .lt-avatar.signed { background: linear-gradient(180deg,#fff6c6 0%,#ffd43b 60%,#f5a623 100%); box-shadow: 0 0 0 2px #e08a00, 0 3px 0 rgba(150,90,0,.3); }
+  .lt-avatar.signed .lt-guest { display: none; }
+  .lt-avatar.signed .lt-user { display: inline; }
+  .lt-avatar:focus-visible, .pill-plus:focus-visible, .dock-btn:focus-visible, .mf-btn:focus-visible, .map-jump-btn:focus-visible, .sm-node:focus-visible { outline: 3px solid #2f90ea; outline-offset: 2px; }
+
+  .lt-res { position: relative; display: inline-flex; align-items: center; height: 36px; border-radius: 999px; min-width: 0; }
+  .lt-gold {
+    flex: 1 1 auto; gap: 4px; padding: 0 3px 0 5px; min-width: 0;
+    background: linear-gradient(180deg,#fffbe0 0%,#ffe680 100%); border: 1.5px solid #f2b62e;
+    box-shadow: inset 0 1px 0 #fffbe0, 0 2px 0 rgba(200,130,20,.35);
   }
-  .lobby-account .la-sub { display: none !important; }
-  .lobby-resrow { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; margin-left: 0; min-width: 0; }
-  .lobby-hearts {
-    position: relative; flex: none;
-    display: inline-flex; align-items: center; gap: 3px;
-    height: 38px; padding: 0 4px 0 7px; border-radius: 999px;
-    background: #fff7fa; border: 1.5px solid #ffc9da;
-    box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(220, 120, 150, .18);
+  .lt-gold .res-ico {
+    width: 26px; height: 26px; flex: none; border-radius: 50%;
+    background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%);
+    box-shadow: inset 0 0 0 1.5px #b06a00, inset 0 0 0 3px rgba(255,246,189,.55), 0 1px 0 rgba(150,90,0,.35);
   }
-  .lh-list { display: flex; align-items: center; }
-  .lh-heart { display: inline-flex; font-size: 18px; line-height: 1; }
-  .lh-heart svg { width: 18px; height: 18px; display: block; }
+  .lt-gold b {
+    flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 900; color: #5a3405; letter-spacing: -.2px;
+    text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .lt-heart {
+    flex: none; gap: 3px; padding: 0 3px 0 6px;
+    background: #fff5f8; border: 1.5px solid #ffc9da;
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(220,120,150,.2);
+  }
+  .lh-list { display: inline-flex; align-items: center; }
+  .lh-heart { display: inline-flex; font-size: 20px; line-height: 1; }
+  .lh-heart svg { width: 20px; height: 20px; display: block; }
   .lh-heart.on { color: #ff4d79; filter: drop-shadow(0 1px 0 #c9184a); animation: heartBeat 2.4s ease-in-out infinite; }
   .lh-heart.off { color: #ecd2d8; }
-  .lh-count { flex: none; margin: 0 2px; font-size: 14.5px; font-weight: 900; color: #e8436f; letter-spacing: -.3px; font-variant-numeric: tabular-nums; line-height: 1; }
-  /* 회복 타이머는 상단 바 폭을 차지하지 않도록 하트 칩 아래에 작게 띄운다 */
-  .lh-timer { position: absolute; top: calc(100% + 4px); right: 8px; z-index: 3; font-size: 9.5px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 6px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(180, 110, 20, .18); }
+  .lh-count { flex: none; margin: 0 1px; font-size: 14.5px; font-weight: 900; color: #e8436f; letter-spacing: -.3px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .lh-timer { flex: none; font-size: 9.5px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 4px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .lh-timer.hidden { display: none; }
-  .lh-gold {
-    flex: none; height: 28px; padding: 0 6px; border-radius: 999px; border: 1.5px solid #d98a00;
-    background: linear-gradient(180deg, #fff6c6 0%, #ffd43b 55%, #f7a10a 100%); color: #4a2400;
-    font-family: inherit; font-size: 11.5px; font-weight: 900; line-height: 1;
-    display: inline-flex; align-items: center; gap: 1px; white-space: nowrap;
-    box-shadow: 0 1.5px 0 #b47000; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  .pill-plus {
+    flex: none; width: 27px; height: 27px; padding: 0 0 2px; border-radius: 50%; border: 2px solid #fff;
+    background: radial-gradient(circle at 35% 25%, #ffd8a8 0%, #ffa41b 46%, #f08c00 100%); color: #fff;
+    font-size: 19px; font-weight: 900; line-height: 1; display: grid; place-items: center;
+    box-shadow: 0 0 0 1.5px #d98a00, 0 2px 0 rgba(150,90,0,.35); cursor: pointer; font-family: inherit;
+    -webkit-tap-highlight-color: transparent; text-shadow: 0 1px 0 rgba(150,80,0,.5);
   }
-  .lh-gold:active { transform: translateY(1px); box-shadow: 0 .5px 0 #b47000; }
-  .lh-gold.dim { filter: grayscale(.55); opacity: .55; }
-  .lh-plus {
-    flex: none; width: 28px; height: 28px; padding: 0 0 2px; border-radius: 50%; border: 1.5px solid #c9184a;
-    background: radial-gradient(circle at 35% 25%, #ffd3de 0%, #ff86a6 40%, #ef4370 100%); color: #fff;
-    font-size: 18px; font-weight: 900; line-height: 1; display: grid; place-items: center;
-    box-shadow: 0 1.5px 0 #a61e4d; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent;
-  }
-  .lh-plus:active { transform: translateY(1px); box-shadow: 0 .5px 0 #a61e4d; }
-  .res-chip.gold {
-    flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px;
-    height: 38px; padding: 0 10px 0 5px; border-radius: 999px; min-width: 0;
-    border: 1.5px solid #f2b62e; background: linear-gradient(180deg, #fffbe0 0%, #ffe680 100%);
-    box-shadow: inset 0 1px 0 #fffbe0, 0 2px 0 rgba(200, 130, 20, .35);
-  }
-  .res-chip .res-ico {
-    width: 24px; height: 24px; border-radius: 50%; display: block; flex: none; font-size: 0; line-height: 0;
-    background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%);
-    box-shadow: inset 0 0 0 1.5px #b06a00, inset 0 0 0 3px rgba(255, 246, 189, .55), 0 1px 0 rgba(150, 90, 0, .35);
-  }
-  .res-chip b { font-size: 15.5px; font-weight: 900; color: #5a3405; letter-spacing: -.2px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
-  .lobby-top-btns { flex: none; display: flex; align-items: center; gap: 5px; margin-left: auto; }
-  .lobby-round-btn {
-    flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%;
-    border: 1.5px solid #b9dcf8; background: linear-gradient(180deg, #ffffff 0%, #eaf5ff 100%);
-    color: #2a64a8; display: inline-flex; align-items: center; justify-content: center;
-    box-shadow: 0 2.5px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  }
-  .lobby-round-btn:active { transform: translateY(1.5px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
-  .lobby-round-btn.hidden { display: none; }
-  .lobby-round-btn svg { width: 22px; height: 22px; display: block; }
-  .lobby-round-btn .lib-ico { font-size: 20px; line-height: 1; }
-  .lobby-round-btn.muted .lib-ico { filter: grayscale(.85); opacity: .55; }
-  .lobby-round-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-start-btn:focus-visible, .lobby-event-badge:focus-visible { outline: 3px solid #2f90ea; outline-offset: 2px; }
-  /* 이벤트 팝업 소형 재오픈 배지 — 하루 보지 않기·세션 1회로 안 뜰 때도 다시 열 수 있다 */
-  .lobby-event-badge {
-    flex: none; margin-left: auto; height: 34px; padding: 0 10px 0 8px; border-radius: 999px;
-    border: 1.5px solid #3B7A57; background: linear-gradient(180deg, #ffffff 0%, #e8f6ee 100%);
-    color: #235c3d; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px; line-height: 1;
-    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer;
-    box-shadow: 0 2px 0 rgba(59, 122, 87, .3), inset 0 1px 0 #fff;
-    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  }
-  .lobby-event-badge:active { transform: translateY(1px); box-shadow: 0 .5px 0 rgba(59, 122, 87, .3), inset 0 1px 0 #fff; }
-  .lobby-event-badge .leb-ico { font-size: 14px; line-height: 1; }
-  .lobby-event-badge.hidden { display: none; }
+  .pill-plus:active { transform: translateY(1px); box-shadow: 0 0 0 1.5px #d98a00, 0 0 0 rgba(150,90,0,.35); }
+  .lt-heart .pill-plus { background: radial-gradient(circle at 35% 25%, #ffd3de 0%, #ff86a6 40%, #ef4370 100%); box-shadow: 0 0 0 1.5px #e85a86, 0 2px 0 rgba(160,30,70,.35); }
 
-  /* 중앙 히어로 — 도트 두더지 + 현재 스테이지 번호·진행률 (v4.3.2: 상단 2단 바·플레이 버튼과 균형을 맞춰 축소) */
-  .lobby-hero {
-    flex: none; min-height: 0;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 2px 0; position: relative;
+  /* ---- 상단 진행 바 배너 (전체 클리어 x / 31 · 진행 막대 · 별 합계) ---- */
+  .lobby-progress {
+    flex: none; display: flex; align-items: center; gap: 5px; min-width: 0; height: 38px; padding: 0 9px 0 7px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(240,248,255,.92) 100%);
+    border: 1.5px solid #c3e2ff;
+    box-shadow: 0 3px 0 rgba(90,160,225,.2), 0 6px 14px rgba(50,110,170,.1), inset 0 1.5px 0 #fff;
   }
-  .hero-art { position: relative; flex: none; width: 118px; height: 128px; display: flex; align-items: center; justify-content: center; }
-  .hero-glow { position: absolute; inset: 0 -4px; border-radius: 50%; background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .98) 0%, rgba(255, 248, 214, .85) 40%, rgba(255, 248, 214, 0) 72%); }
-  .hero-shadow { position: absolute; left: 50%; bottom: 8px; width: 92px; height: 16px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(60, 110, 170, .3) 0%, rgba(60, 110, 170, 0) 72%); }
-  .hero-mole { position: relative; width: 104px; height: 104px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 4px 4px rgba(40, 80, 130, .22)); animation: heroBob 2.8s ease-in-out infinite; }
-  @keyframes heroBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
-  .hero-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%); box-shadow: inset 0 0 0 2px #b06a00, inset 0 0 0 3.5px rgba(255, 246, 189, .5), 0 2px 4px rgba(150, 90, 0, .3); }
-  .hero-coin.hc1 { left: 5px; top: 16px; width: 15px; height: 15px; animation: coinFloat 3.2s ease-in-out infinite; }
-  .hero-coin.hc2 { right: 4px; top: 30px; width: 21px; height: 21px; animation: coinFloat 3.8s ease-in-out .5s infinite; }
-  .hero-coin.hc3 { right: 16px; bottom: 18px; width: 12px; height: 12px; animation: coinFloat 3.4s ease-in-out 1s infinite; }
-  @keyframes coinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  .hero-info {
-    flex: 0 1 168px; min-width: 0;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-    padding: 10px 11px 9px; border-radius: 20px;
-    background: linear-gradient(180deg, #ffffff 0%, #f1f8ff 100%);
+  .lp-label { flex: none; font-size: 9.5px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#57b6ff,#2e8fe9); padding: 4px 6px; border-radius: 999px; letter-spacing: -.3px; box-shadow: 0 1px 0 #1a66c4; white-space: nowrap; line-height: 1; }
+  .lp-count { flex: none; font-size: 13px; font-weight: 900; color: #17365c; font-variant-numeric: tabular-nums; letter-spacing: -.3px; white-space: nowrap; line-height: 1; }
+  .lp-count #lobbyClearedCount { color: #1a62b3; font-size: 16px; }
+  .lp-track { flex: 1 1 auto; min-width: 22px; height: 11px; border-radius: 999px; background: #fff; border: 1.5px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60,120,180,.2); }
+  .lp-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#ff9f1a,#ffc83d 60%,#ffe98a); transition: width .45s ease; }
+  .lp-pct { flex: none; font-size: 11px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
+  .lp-stars { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 900; color: #b06a00; background: #fff7dc; border: 1px solid #ffd58a; border-radius: 999px; padding: 3px 6px; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; }
+  .lp-stars .lp-star-ico { color: #ffb703; font-size: 12px; line-height: 1; text-shadow: 0 1px 0 #b06a00; }
+  .lp-stars b { color: #e8590c; }
+
+  /* ---- 중앙 S자 스테이지 맵 영역 ---- */
+  .lobby-mapwrap {
+    position: relative; flex: 1 1 auto; min-height: 0; border-radius: 22px; overflow: hidden;
     border: 1.5px solid #bfe1ff;
-    box-shadow: 0 3px 0 rgba(90, 160, 225, .28), 0 8px 14px rgba(50, 110, 170, .12), inset 0 1.5px 0 #fff;
+    box-shadow: inset 0 2px 8px rgba(60,120,180,.16), 0 10px 20px rgba(50,110,170,.14);
+    background: #cfeafc;
   }
-  .hero-stage { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
-  .hero-shovel { width: 24px; height: 24px; align-self: center; flex: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, .25)); }
-  .hero-stage-num { font-size: 42px; font-weight: 900; color: #1a62b3; letter-spacing: -1.5px; line-height: .86; text-shadow: 0 2px 0 rgba(255, 255, 255, .9), 0 3px 0 rgba(90, 160, 225, .3); font-variant-numeric: tabular-nums; }
-  .hero-stage-total { font-size: 12px; font-weight: 900; color: #7a97b5; letter-spacing: -.3px; }
-  .hero-prog { width: 100%; display: flex; align-items: center; gap: 5px; }
-  .hero-prog .prog-track { flex: 1 1 auto; height: 10px; border-radius: 999px; background: #fff; border: 1px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 120, 180, .2); }
-  .hero-prog .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ff9f1a, #ffc83d 60%, #ffe98a); transition: width .45s ease; }
-  .hero-prog b { flex: none; font-size: 11.5px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; }
-  .hero-best { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 900; color: #3a78b8; background: #eef7ff; border: 1px solid #bfe1ff; border-radius: 999px; padding: 3px 7px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .hero-best span { font-size: 11px; line-height: 1; }
-  .hero-best b { color: #e8590c; font-weight: 900; }
-
-  /* 메인 CTA — v4.3.2: 기존 332×100 의 약 1/3 부피(168×64)로 줄여 두더지 마크와 하단 아이콘 줄 사이 중앙에 배치 */
-  .lobby-cta { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 2px 0; min-height: 80px; }
-  .lobby-start-btn {
-    position: relative; width: 168px; height: 64px; padding: 0; border-radius: 22px;
-    border: 2px solid #1a66c4; color: #fff;
+  .lobby-mapscroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none; }
+  .lobby-mapscroll::-webkit-scrollbar { display: none; }
+  .stage-map-canvas {
+    position: relative; width: 100%; min-height: 600px;
     background:
-      radial-gradient(100% 70% at 50% 0%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 60%),
-      linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, .9),
-      inset 0 -4px 0 rgba(12, 72, 150, .42),
-      0 4px 0 #134f9c,
-      0 10px 16px rgba(20, 80, 160, .3),
-      0 0 0 3px #ffe066;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-    transition: transform 70ms ease, box-shadow 70ms ease, filter 70ms ease;
-    font-family: inherit;
+      radial-gradient(64px 22px at 16% 3%, rgba(255,255,255,.95) 0 62%, rgba(255,255,255,0) 74%),
+      radial-gradient(48px 18px at 20% 4.3%, rgba(255,255,255,.85) 0 62%, rgba(255,255,255,0) 74%),
+      radial-gradient(74px 24px at 84% 8%, rgba(255,255,255,.9) 0 62%, rgba(255,255,255,0) 74%),
+      radial-gradient(50px 18px at 78% 9.4%, rgba(255,255,255,.8) 0 62%, rgba(255,255,255,0) 74%),
+      radial-gradient(58px 20px at 14% 25%, rgba(255,255,255,.7) 0 62%, rgba(255,255,255,0) 74%),
+      radial-gradient(64px 22px at 86% 32%, rgba(255,255,255,.66) 0 62%, rgba(255,255,255,0) 74%),
+      radial-gradient(circle at 20% 12%, rgba(255,255,255,.95) 0 1.6px, rgba(255,255,255,0) 2.4px),
+      radial-gradient(circle at 62% 7%, rgba(255,255,255,.9) 0 1.4px, rgba(255,255,255,0) 2.2px),
+      radial-gradient(circle at 88% 17%, rgba(255,255,255,.9) 0 1.4px, rgba(255,255,255,0) 2.2px),
+      radial-gradient(circle at 30% 34%, rgba(255,255,255,.75) 0 1.4px, rgba(255,255,255,0) 2.2px),
+      radial-gradient(circle at 38% 37%, rgba(120,190,120,.28) 0 44px, rgba(120,190,120,0) 46px),
+      radial-gradient(circle at 72% 58%, rgba(255,205,110,.32) 0 50px, rgba(255,205,110,0) 52px),
+      radial-gradient(circle at 22% 82%, rgba(120,74,40,.22) 0 54px, rgba(120,74,40,0) 56px),
+      radial-gradient(circle at 76% 93%, rgba(120,74,40,.24) 0 60px, rgba(120,74,40,0) 62px),
+      linear-gradient(180deg, #9fdcff 0%, #c6edff 14%, #dcf5e6 28%, #e9f6c9 42%, #fbf2bf 56%, #ffe3a8 70%, #efc183 85%, #d0924f 100%);
   }
-  .lobby-start-btn:active {
-    transform: translateY(3px); filter: brightness(1.06);
-    box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, .75),
-      inset 0 -2px 0 rgba(12, 72, 150, .42),
-      0 1.5px 0 #134f9c,
-      0 4px 8px rgba(20, 80, 160, .3),
-      0 0 0 3px #ffe066;
-  }
-  .lobby-play-tri { width: 36px; height: 36px; display: block; margin-left: 4px; color: #fff; filter: drop-shadow(0 2px 0 rgba(10, 60, 130, .62)); }
-  .lobby-start-cost {
-    position: absolute; right: 7px; bottom: 6px;
-    display: inline-flex; align-items: center; gap: 2px;
-    font-size: 9.5px; font-weight: 900; color: #fff; line-height: 1;
-    background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .55);
-    border-radius: 999px; padding: 3px 5px; text-shadow: 0 1px 0 rgba(10, 60, 130, .5);
-    white-space: nowrap;
-  }
-  .lobby-start-cost.free { background: rgba(43, 138, 62, .88); border-color: rgba(255, 255, 255, .7); }
+  .stage-map-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .stage-map-svg path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .smp-glow { stroke: rgba(255,255,255,.62); stroke-width: 15; }
+  .smp-base { stroke: rgba(255,255,255,.96); stroke-width: 8; }
+  .smp-dash { stroke: url(#gmMapPathGrad); stroke-width: 7.5; stroke-dasharray: 0.1 16; }
 
-  /* 하단 보조 아이콘 줄 — 아이콘만, 메인 CTA 와 확실한 위계 */
-  .lobby-icon-row { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; padding: 0 6px; }
-  .lobby-icon-btn {
-    position: relative; height: 58px; padding: 0; border-radius: 20px;
-    background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
-    border: 1.5px solid #bfe1ff;
-    box-shadow: 0 4px 0 rgba(90, 160, 225, .38), 0 8px 12px rgba(50, 110, 170, .14), inset 0 1.5px 0 #fff;
-    color: #1e5fa8; font-family: inherit;
+  .sm-chip {
+    position: absolute; left: 50%; transform: translateX(-50%); z-index: 2;
+    padding: 4px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 900; letter-spacing: .2px;
+    color: #fff; border: 2px solid #fff; white-space: nowrap; pointer-events: none; line-height: 1;
+    box-shadow: 0 2px 0 rgba(40,80,120,.22), 0 4px 10px rgba(40,90,150,.18);
+    text-shadow: 0 1px 0 rgba(0,0,0,.22);
+  }
+  .sm-chip.tier-tutorial { background: linear-gradient(180deg,#6dcf92,#3B7A57); }
+  .sm-chip.tier-beginner { background: linear-gradient(180deg,#7cc9ff,#2e8fe9); }
+  .sm-chip.tier-mid { background: linear-gradient(180deg,#4fd1c5,#0e9384); }
+  .sm-chip.tier-high { background: linear-gradient(180deg,#ffb07a,#e8590c); }
+  .sm-chip.tier-master { background: linear-gradient(180deg,#b197fc,#7048e8); }
+
+  .sm-node {
+    position: absolute; left: calc(50% + var(--dx, 0%)); transform: translateX(-50%);
+    width: 58px; height: 58px; padding: 0; border: 0; background: transparent;
+    font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    z-index: 3; display: block;
+  }
+  .sm-disc {
+    position: absolute; inset: 0; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg,#ffffff 0%,#e3f2ff 52%,#b9dcff 100%);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #7cc4ff, 0 4px 0 #5aa7e8, 0 6px 10px rgba(40,100,160,.22);
+    color: #1a62b3; transition: transform .12s ease;
+  }
+  .sm-node:active .sm-disc { transform: scale(.94); }
+  .sm-num { font-size: 22px; font-weight: 900; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+  /* 클리어한 판: 밝은 골드 */
+  .sm-node.is-clear .sm-disc {
+    background: linear-gradient(180deg,#fff8c9 0%,#ffd84d 55%,#f5a623 100%);
+    box-shadow: 0 0 0 2px #e08a00, 0 4px 0 #c27a00, 0 6px 10px rgba(150,90,0,.25);
+    color: #5a3405;
+  }
+  /* 잠긴 판: 차분한 회색 돌 */
+  .sm-node.is-lock .sm-disc {
+    background: linear-gradient(180deg,#c9d3dd 0%,#94a2b0 52%,#6f7d8a 100%);
+    box-shadow: 0 0 0 2px #7b8894, 0 4px 0 #586571, 0 6px 10px rgba(50,70,90,.2);
+    color: #eef3f8;
+  }
+  .sm-node.is-lock .sm-num { opacity: .92; }
+  /* 현재 도전 판: 크게 강조된 파랑/금빛 글로우 */
+  .sm-node.is-cur { z-index: 5; }
+  .sm-node.is-cur .sm-disc {
+    inset: -10px;
+    background: linear-gradient(180deg,#e8fbff 0%,#7fd4ff 40%,#2f90ea 100%);
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 3px #ffd43b, 0 0 22px 8px rgba(255,214,59,.9), 0 6px 0 #1760b3, 0 10px 18px rgba(10,60,130,.35);
+    color: #fff;
+  }
+  .sm-node.is-cur .sm-num { font-size: 29px; text-shadow: 0 2px 0 rgba(12,66,140,.6); }
+  .sm-node.is-cur:active .sm-disc { transform: scale(.96); }
+
+  .sm-arrow {
+    display: none; position: absolute; left: 50%; top: -34px; transform: translateX(-50%);
+    font-size: 22px; line-height: 1; color: #ffd43b; pointer-events: none; z-index: 2;
+    -webkit-text-stroke: 1px #b06a00;
+    text-shadow: 0 2px 0 #b06a00, 0 0 8px rgba(255,255,255,.95);
+  }
+  .sm-node.is-cur .sm-arrow { display: block; animation: smArrowBounce .78s ease-in-out infinite; }
+  @keyframes smArrowBounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+
+  .sm-mole {
+    display: none; position: absolute; top: 50%; width: 50px; height: 50px; margin-top: -25px;
+    border-radius: 14px; background: #fff; border: 2.5px solid #fff; padding: 3px; box-sizing: border-box;
+    box-shadow: 0 0 0 2px #ffd43b, 0 4px 10px rgba(20,60,110,.3); pointer-events: none; z-index: 1;
+  }
+  .sm-mole img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
+  .sm-node.side-l .sm-mole { right: calc(100% + 13px); }
+  .sm-node.side-r .sm-mole { left: calc(100% + 13px); }
+  .sm-node.is-cur .sm-mole { display: block; animation: smMoleBob 2.6s ease-in-out infinite; }
+  @keyframes smMoleBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+
+  .sm-stars {
+    display: none; position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%);
+    align-items: center; gap: 1px; white-space: nowrap; line-height: 1; pointer-events: none;
+    filter: drop-shadow(0 1px 0 rgba(120,70,0,.4));
+  }
+  .sm-stars i { font-style: normal; font-size: 13px; color: #c7d3df; }
+  .sm-stars i.on { color: #ffb703; text-shadow: 0 0 5px rgba(255,214,59,.9); }
+  .sm-node.is-clear:not(.is-cur) .sm-stars { display: inline-flex; }
+
+  .sm-sub {
+    display: none; position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%);
+    padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 900; white-space: nowrap; line-height: 1;
+    background: #fff; color: #e8436f; border: 1.5px solid #ffc9da; box-shadow: 0 2px 0 rgba(220,120,150,.25); pointer-events: none;
+  }
+  .sm-sub.free { color: #2b8a3e; border-color: #b2e2c0; box-shadow: 0 2px 0 rgba(43,138,62,.2); }
+  .sm-node.is-cur .sm-sub { display: inline-flex; }
+
+  .sm-lock {
+    display: none; position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 1.5px solid #c9d3dd; align-items: center; justify-content: center;
+    font-size: 11px; line-height: 1; box-shadow: 0 1px 2px rgba(0,0,0,.18); pointer-events: none;
+  }
+  .sm-node.is-lock:not(.is-cur) .sm-lock { display: flex; }
+
+  /* ---- 좌·우 플로팅 버튼 ---- */
+  .map-float { position: absolute; top: 10px; z-index: 8; display: flex; flex-direction: column; gap: 8px; }
+  .map-float.left { left: 4px; }
+  .map-float.right { right: 4px; }
+  .mf-btn {
+    width: 56px; padding: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .mf-ico {
+    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; line-height: 1;
+    background: radial-gradient(circle at 50% 28%, #ffffff 0%, #ffe9a8 58%, #ffc83d 100%);
+    border: 2.5px solid #fff; box-shadow: 0 0 0 2px #e08a00, 0 4px 0 rgba(150,90,0,.35), 0 6px 12px rgba(40,80,130,.25);
+    transition: transform .1s ease;
+  }
+  .mf-cur .mf-ico { background: radial-gradient(circle at 50% 28%, #ffffff 0%, #bfe6ff 58%, #6bc0ff 100%); box-shadow: 0 0 0 2px #2f90ea, 0 4px 0 rgba(20,90,170,.35), 0 6px 12px rgba(40,80,130,.25); }
+  .mf-btn:active .mf-ico { transform: translateY(2px) scale(.96); }
+  .mf-label {
+    display: inline-block; padding: 2.5px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; line-height: 1.1;
+    letter-spacing: -.3px; white-space: nowrap; color: #235c3d; background: #fff; border: 1.5px solid #3B7A57;
+    box-shadow: 0 2px 0 rgba(59,122,87,.35); text-shadow: none;
+  }
+  .mf-cur .mf-label { color: #1a5aa8; border-color: #2f90ea; box-shadow: 0 2px 0 rgba(47,144,234,.35); }
+  .mf-event .mf-ico { animation: mfFloat 3.2s ease-in-out infinite; }
+  @keyframes mfFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+  /* ---- 구간 이동 버튼 (독 바로 위 우하단) ---- */
+  .map-jump-btn {
+    position: absolute; right: 6px; bottom: 10px; z-index: 8; display: inline-flex; align-items: center; gap: 4px;
+    height: 38px; padding: 0 11px 0 7px; border-radius: 999px;
+    background: linear-gradient(180deg,#ffffff 0%,#e9f4ff 100%); border: 1.5px solid #a9d2f5;
+    box-shadow: 0 3px 0 #a9cbee, 0 6px 12px rgba(40,90,150,.2); color: #1a62b3;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px; white-space: nowrap;
     cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
-  .lobby-icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(90, 160, 225, .38), 0 3px 6px rgba(50, 110, 170, .12); }
-  .lobby-icon-btn .lib-svg { width: 38px; height: 38px; display: block; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(40, 70, 110, .25)); }
-  .lobby-icon-btn .lib-ic { width: 38px; height: 38px; display: block; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(40, 70, 110, .25)); }
-  .lib-num {
-    position: absolute; right: 7px; bottom: 5px; min-width: 18px; height: 16px; padding: 0 4px; border-radius: 999px;
-    background: linear-gradient(180deg, #ffd43b, #ffa41b); color: #4a2400; font-size: 10px; font-weight: 900;
-    display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #fff;
-    box-shadow: 0 1px 2px rgba(120, 70, 0, .3); line-height: 1; font-variant-numeric: tabular-nums;
+  .map-jump-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a9cbee; }
+  .map-jump-btn .mj-ico { font-size: 17px; line-height: 1; }
+
+  /* ---- 하단 고정 독 6칸 (아이콘 + 짧은 1줄 라벨) ---- */
+  .lobby-dock {
+    flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; align-items: stretch;
+    padding: 5px 5px 4px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(238,248,255,.96) 100%);
+    border: 1.5px solid #c3e2ff;
+    box-shadow: 0 -2px 0 rgba(90,160,225,.2), 0 -8px 18px rgba(50,110,170,.14), inset 0 1.5px 0 #fff;
   }
-  .mission-dot { top: 5px; right: 5px; box-shadow: 0 0 0 2px #eef8ff, 0 0 8px rgba(255, 140, 40, .9); }
-  .lobby-ver { align-self: center; margin-top: -2px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #8aa6c2; opacity: .9; line-height: 1.2; }
-  .lobby-aux.hidden { display: none !important; }
+  .dock-btn {
+    position: relative; min-width: 0; height: 56px; padding: 4px 1px 3px; border: 0; border-radius: 14px;
+    background: transparent; font-family: inherit; color: #1e5fa8; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .dock-btn:active { background: #e3f1ff; transform: translateY(1px); }
+  .dock-ico { width: 30px; height: 30px; display: grid; place-items: center; flex: none; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(40,70,110,.22)); }
+  .dock-ico svg { width: 30px; height: 30px; display: block; }
+  .dock-label { display: block; font-size: 10.5px; font-weight: 900; line-height: 1.05; letter-spacing: -.4px; color: #24568f; white-space: nowrap; pointer-events: none; }
+  .dock-btn .mission-dot { top: 2px; right: calc(50% - 20px); box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255,140,40,.9); }
+  .notice-dot {
+    position: absolute; top: 2px; right: calc(50% - 20px); width: 11px; height: 11px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffb3b3 0%, #ff4d4d 45%, #d1232c 100%);
+    box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255,60,60,.9); display: none; pointer-events: none;
+  }
+  .notice-dot.show { display: block; animation: missionDotPulse 1.1s ease-in-out infinite; }
+
+  /* ---- v4.4.0 공지 · 설정 · 황금 · 구간 이동 모달 ---- */
+  .notice-panel { max-width: 400px; }
+  .notice-list { padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+  .notice-item {
+    display: flex; flex-direction: column; gap: 6px; text-align: left; width: 100%; box-sizing: border-box;
+    padding: 11px 12px; border-radius: 16px; border: 1.5px solid #cfe6fb; background: #fff;
+    box-shadow: 0 2px 0 rgba(120,170,220,.16); color: #23405e; font-family: inherit;
+  }
+  .notice-item.tap { cursor: pointer; border-color: #9fd0b4; background: linear-gradient(180deg,#ffffff,#f1fbf5); box-shadow: 0 3px 0 rgba(59,122,87,.28); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .notice-item.tap:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(59,122,87,.28); }
+  .notice-tag { align-self: flex-start; font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px; color: #fff; line-height: 1; }
+  .notice-tag.event { background: #3B7A57; }
+  .notice-tag.update { background: #2e8fe9; }
+  .notice-tag.guide { background: #e8590c; }
+  .notice-title { font-size: 13.5px; font-weight: 900; line-height: 1.35; letter-spacing: -.3px; color: #17365c; }
+  .notice-desc { font-size: 11.5px; font-weight: 700; line-height: 1.6; color: #5a7694; word-break: keep-all; }
+  .notice-desc b { color: #24568f; }
+  .notice-go { align-self: flex-end; font-size: 11px; font-weight: 900; color: #2b7a4b; }
+
+  .settings-panel { max-width: 380px; }
+  .ls-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .ls-account { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #fff; border: 1.5px solid #cfe6fb; box-shadow: 0 2px 0 rgba(120,170,220,.16); }
+  .ls-acc-ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; flex: none; background: linear-gradient(180deg,#d9f1ff,#7cc9ff); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #4aa6ee; }
+  .ls-acc-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+  .ls-acc-info .la-name { font-size: 15px; font-weight: 900; color: #17365c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ls-acc-info .la-sub { font-size: 11px; font-weight: 700; color: #6a8fb5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ls-row { display: flex; gap: 8px; }
+  .ls-btn { flex: 1 1 0; min-width: 0; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; white-space: nowrap; }
+  .ls-btn.blue { border: 2px solid #1a66c4; background: linear-gradient(180deg,#8ed9ff 0%,#2f90ea 46%,#1a6ed4 100%); color: #fff; box-shadow: 0 4px 0 #134f9c, inset 0 2px 0 rgba(255,255,255,.55); text-shadow: 0 1px 0 rgba(12,66,140,.6); }
+  .ls-btn.ghost { border: 1.5px solid #ffc9da; background: linear-gradient(180deg,#ffffff 0%,#fff0f5 100%); color: #b8375a; box-shadow: 0 3px 0 #f3b6c9, inset 0 1px 0 #fff; }
+  .ls-btn:active { transform: translateY(2px); }
+  .ls-btn.hidden { display: none; }
+  .ls-item { width: 100%; height: 50px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #cfe6fb; background: linear-gradient(180deg,#ffffff,#f4faff); display: flex; align-items: center; gap: 10px; font-family: inherit; font-size: 13.5px; font-weight: 900; color: #1c4674; cursor: pointer; box-shadow: 0 2px 0 rgba(120,170,220,.2), inset 0 1px 0 #fff; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .ls-item:active { transform: translateY(2px); }
+  .ls-item .ls-ic { width: 30px; height: 30px; display: grid; place-items: center; font-size: 18px; border-radius: 9px; background: #eaf5ff; flex: none; font-style: normal; }
+  .ls-item .ls-val { margin-left: auto; font-size: 11.5px; font-weight: 800; color: #2a64a8; font-style: normal; }
+  .ls-foot { margin: 2px 0 0; text-align: center; font-size: 10.5px; font-weight: 800; color: #8aa6c2; }
+
+  .gold-panel { max-width: 340px; }
+  .gold-body { padding: 6px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .gold-big { display: inline-flex; align-items: center; gap: 6px; font-size: 34px; font-weight: 900; color: #b06a00; line-height: 1; font-variant-numeric: tabular-nums; }
+  .gold-big b { color: #a15d00; }
+  .gold-desc { margin: 0; font-size: 12px; font-weight: 700; color: #5a7694; line-height: 1.6; word-break: keep-all; }
+  .gold-desc b { color: #24568f; }
+  .gold-exchange-btn { width: 100%; height: 48px; border-radius: 14px; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .gold-exchange-btn.off, .gold-exchange-btn:disabled { filter: grayscale(.55); opacity: .65; cursor: default; }
+  .gold-note { margin: 0; min-height: 15px; font-size: 11px; font-weight: 800; color: #b06a00; }
+
+  .jump-panel { max-width: 360px; }
+  .jump-list { padding: 2px 14px 16px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+  .jump-item { width: 100%; height: 48px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #cfe6fb; background: linear-gradient(180deg,#ffffff,#f4faff); display: flex; align-items: center; gap: 9px; font-family: inherit; cursor: pointer; box-shadow: 0 2px 0 rgba(120,170,220,.2); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .jump-item:active { transform: translateY(2px); }
+  .jump-item.cur { border-color: #2f90ea; background: linear-gradient(180deg,#eef8ff,#d9eeff); }
+  .jump-item .ji-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; flex: none; }
+  .jump-item .ji-name { font-size: 13.5px; font-weight: 900; color: #17365c; }
+  .jump-item .ji-range { margin-left: auto; font-size: 11px; font-weight: 800; color: #6a8fb5; }
+  .jump-item .ji-arrow { font-size: 18px; font-weight: 900; color: #8bb2d6; line-height: 1; }
+
+  /* 로비가 열려 있으면 토스트는 하단 독 위로 띄운다 */
+  .lobby-screen:not(.hidden) ~ #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+  /* ---- 짧은 화면(390×700 등) 보정 ---- */
   @media (max-height: 720px) {
-    .lobby-inner { gap: 7px; }
-    .lobby-head { padding: 6px 8px 7px; gap: 5px; }
-    .lobby-head-top { min-height: 38px; }
-    .lobby-round-btn { width: 38px; height: 38px; }
-    .lobby-round-btn svg { width: 20px; height: 20px; }
-    .lobby-account .la-ico { width: 34px; height: 34px; font-size: 17px; }
-    .lobby-account .la-name { font-size: 14px; }
-    .lobby-hearts, .res-chip.gold { height: 34px; }
-    .hero-art { width: 100px; height: 108px; }
-    .hero-mole { width: 88px; height: 88px; }
-    .hero-stage-num { font-size: 36px; }
-    .lobby-cta { min-height: 64px; }
-    .lobby-start-btn { width: 150px; height: 56px; border-radius: 20px; }
-    .lobby-play-tri { width: 30px; height: 30px; }
-    .lobby-icon-btn { height: 50px; }
-    .lobby-icon-btn .lib-svg, .lobby-icon-btn .lib-ic { width: 32px; height: 32px; }
+    .lobby-topbar { height: 50px; }
+    .lt-avatar { width: 40px; height: 40px; }
+    .lt-res { height: 33px; }
+    .lt-gold .res-ico { width: 23px; height: 23px; }
+    .lt-gold b { font-size: 15px; }
+    .pill-plus { width: 25px; height: 25px; font-size: 17px; }
+    .lobby-progress { height: 34px; }
+    .lobby-dock { padding: 4px 4px 3px; }
+    .dock-btn { height: 50px; }
+    .dock-ico, .dock-ico svg { width: 26px; height: 26px; }
+    .dock-label { font-size: 10px; }
   }
+
   @media (max-height: 720px) {
     .ed-board { --cs: min(37.5px, calc((100vw - 16px) / 9)); }
     .ed-tool { height: 56px; }
@@ -3840,113 +3979,136 @@
   </div>
 </div>
 
-<!-- 🎮 v4.3.0 대기실(로비) — 아이콘 중심 · 설명 텍스트 최소화 (밝은 연하늘·크림 화이트 톤) -->
+<!-- 🗺️ v4.4.0 대기실(로비) — S자 스테이지 맵 로비 (상단 슬림 리소스 바 · 31판 맵 · 하단 6칸 독) -->
 <div class="lobby-screen hidden" id="lobbyScreen">
   <div class="lobby-inner">
-    <!-- 상단 2단 바 (v4.3.2): 1단 아바타·닉네임 + 큰 원형 아이콘 버튼 / 2단 하트·황금 알약 + 이벤트 배지 -->
-    <div class="lobby-head">
-      <div class="lobby-head-row lobby-head-top">
-        <div class="lobby-account" id="lobbyAccountBar">
-          <span class="la-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
-          <b class="la-name" id="lobbyAccountName">게스트</b>
-          <span class="la-sub hidden" id="lobbyAccountSub"></span>
-        </div>
-        <div class="lobby-top-btns">
-          <button class="lobby-round-btn hidden" id="lobbyAccountLogoutBtn" type="button" aria-label="로그아웃" title="로그아웃"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v11.6a1.7 1.7 0 0 0 1.7 1.7H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M13.5 8 18 12l-4.5 4M18 12H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="lobby-round-btn" id="lobbyAccountBtn" type="button" data-act="login" aria-label="로그인" title="로그인"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.6" fill="currentColor"/><path d="M4.8 19.4c0-3.4 3.2-5.6 7.2-5.6s7.2 2.2 7.2 5.6" fill="currentColor" opacity=".85"/></svg></button>
-          <button class="lobby-round-btn" id="lobbySoundBtn" type="button" aria-pressed="false" aria-label="사운드 음소거" title="사운드 음소거"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span></button>
-          <button class="lobby-round-btn" id="lobbyTitleBtn" type="button" aria-label="타이틀 화면으로" title="타이틀 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.3l8 6.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.3 10.2v8.4a1.4 1.4 0 0 0 1.4 1.4h8.6a1.4 1.4 0 0 0 1.4-1.4v-8.4" fill="currentColor" opacity=".85"/><rect x="10.2" y="13.2" width="3.6" height="6.8" rx="1" fill="#eaf5ff"/></svg></button>
-        </div>
+    <!-- 상단 슬림 리소스 바: 프로필 아바타 + 황금 캡슐 + 하트 캡슐 -->
+    <header class="lobby-topbar" aria-label="프로필과 재화">
+      <button class="lt-avatar" id="lobbyAccountBar" type="button" aria-label="계정·설정 열기" title="계정·설정">
+        <span class="lt-avatar-ico lt-guest" aria-hidden="true">🎮</span>
+        <span class="lt-avatar-ico lt-user" aria-hidden="true">👤</span>
+      </button>
+      <div class="lt-res lt-gold" title="누적 황금">
+        <span class="res-ico" aria-hidden="true"></span>
+        <b id="lobbyGold">0</b>
+        <button class="pill-plus" id="lobbyGoldPlus" type="button" aria-label="황금 교환 안내 열기" title="황금 교환">+</button>
       </div>
-      <div class="lobby-head-row lobby-head-res">
-        <div class="lobby-resrow">
-          <div class="lobby-hearts" title="하트 (10분마다 1개 회복)">
-            <span class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5"><span class="lh-heart on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.7 17.2 3 13.4 3 8.9 3 6.2 5 4.2 7.6 4.2c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4C19 4.2 21 6.2 21 8.9c0 4.5-4.7 8.3-8.2 11.4-.2.2-.5.3-.8.3Z" fill="currentColor"/></svg></span></span>
-            <b class="lh-count" id="lobbyHeartCount">5/5</b>
-            <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
-            <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전"><span aria-hidden="true">🪙</span>50</button>
-            <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
-          </div>
-          <div class="res-chip gold" title="누적 황금">
-            <span class="res-ico" aria-hidden="true"></span>
-            <b id="lobbyGold">0</b>
-          </div>
-        </div>
-        <button class="lobby-event-badge" id="lobbyEventBadge" type="button" aria-label="반려동물과 사진 찍기 이벤트 팝업 다시 보기" title="이벤트 팝업 다시 보기"><span class="leb-ico" aria-hidden="true">🎁</span>이벤트</button>
+      <div class="lt-res lt-heart" title="하트 (10분마다 1개 회복)">
+        <span class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5"><span class="lh-heart on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.7 17.2 3 13.4 3 8.9 3 6.2 5 4.2 7.6 4.2c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4C19 4.2 21 6.2 21 8.9c0 4.5-4.7 8.3-8.2 11.4-.2.2-.5.3-.8.3Z" fill="currentColor"/></svg></span></span>
+        <b class="lh-count" id="lobbyHeartCount">5/5</b>
+        <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
+        <button class="pill-plus" id="lobbyHeartPlus" type="button" aria-label="하트 충전" title="하트 충전">+</button>
       </div>
+    </header>
+
+    <!-- 상단 진행 바 배너: 전체 클리어 x / 31 + 진행 막대 + 모은 별 -->
+    <div class="lobby-progress" aria-label="전체 클리어 진행률">
+      <span class="lp-label">전체 클리어</span>
+      <b class="lp-count"><span id="lobbyClearedCount">0</span> / <span id="lobbyStageTotal">31</span></b>
+      <div class="lp-track"><div class="lp-fill" id="lobbyProgFill"></div></div>
+      <b class="lp-pct" id="lobbyProgTxt">0%</b>
+      <span class="lp-stars" title="모은 별"><span class="lp-star-ico" aria-hidden="true">★</span><b id="lobbyStarTotal">0</b> / <span id="lobbyStarMax">93</span></span>
     </div>
 
-    <!-- 중앙 주인공 영역: 도트 두더지 비주얼 + 현재 스테이지 번호·진행률 -->
-    <section class="lobby-hero" aria-label="현재 스테이지">
-      <div class="hero-art" aria-hidden="true">
-        <span class="hero-glow"></span>
-        <span class="hero-shadow"></span>
-        <img class="hero-mole" src="sprite-mole.png" alt="" draggable="false">
-        <span class="hero-coin hc1"></span>
-        <span class="hero-coin hc2"></span>
-        <span class="hero-coin hc3"></span>
+    <!-- 중앙 S자 스테이지 맵 (1판 아래 → 31판 위) + 플로팅 버튼 -->
+    <div class="lobby-mapwrap">
+      <div class="lobby-mapscroll" id="lobbyMapScroll">
+        <div class="stage-map-canvas" id="stageMapCanvas"></div>
       </div>
-      <div class="hero-info">
-        <div class="hero-stage">
-          <img class="hero-shovel" src="shovel-icon.svg" alt="" aria-hidden="true" draggable="false">
-          <b class="hero-stage-num" id="lobbyStageNum">1</b>
-          <span class="hero-stage-total" id="lobbyStageTotal">/31</span>
-        </div>
-        <div class="hero-prog" title="스테이지 진행률">
-          <div class="prog-track"><div class="prog-fill" id="lobbyProgFill"></div></div>
-          <b id="lobbyProgTxt">0%</b>
-        </div>
-        <div class="hero-best" title="역대 최고 점수"><span aria-hidden="true">🏅</span><b id="lobbyBest">0</b></div>
+      <!-- 좌측 상단 플로팅: 이벤트 팝업 재오픈 -->
+      <div class="map-float left">
+        <button class="mf-btn mf-event" id="lobbyEventBadge" type="button" aria-label="반려동물과 사진 찍기 이벤트 팝업 다시 보기" title="이벤트 팝업 다시 보기">
+          <span class="mf-ico" aria-hidden="true">🎁</span>
+          <span class="mf-label">이벤트</span>
+        </button>
       </div>
-    </section>
-
-    <!-- 메인 CTA: 크고 선명한 3D ▶ 버튼 하나가 주인공 -->
-    <div class="lobby-cta">
-      <button class="lobby-start-btn" id="lobbyStartBtn" type="button" aria-label="게임 시작" title="게임 시작">
-        <svg class="lobby-play-tri" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.4 4.6 19.6 12 7.4 19.4V4.6Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <span class="lobby-start-cost" id="lobbyStartCost" title="아직 클리어하지 않은 스테이지라 입장 시 하트 1개를 사용해요">♥ -1</span>
+      <!-- 우측 상단 플로팅: 현재 도전 판으로 이동 -->
+      <div class="map-float right">
+        <button class="mf-btn mf-cur" id="lobbyCurrentBtn" type="button" aria-label="현재 도전 스테이지로 이동" title="현재 도전 스테이지로 이동">
+          <span class="mf-ico" aria-hidden="true">📍</span>
+          <span class="mf-label">현재 판</span>
+        </button>
+      </div>
+      <!-- 우하단(독 바로 위): 구간 이동 -->
+      <button class="map-jump-btn" id="lobbyJumpBtn" type="button" aria-label="구간 이동" aria-haspopup="dialog" aria-expanded="false">
+        <span class="mj-ico" aria-hidden="true">🧭</span><span class="mj-label">구간 이동</span>
       </button>
     </div>
 
-    <!-- 하단 보조 아이콘 줄: 아이콘만 (aria-label·title 유지) -->
-    <div class="lobby-icon-row">
-      <button class="lobby-icon-btn" id="lobbyRankDetailBtn" type="button" aria-label="랭킹" title="랭킹">
-        <svg class="lib-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <defs><linearGradient id="gmv43Gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#f08c00"/></linearGradient></defs>
-          <path d="M13 8h22v9c0 6.6-4.9 11-11 11s-11-4.4-11-11V8Z" fill="url(#gmv43Gold)" stroke="#8a4b00" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M13 11H8.5c0 6 2.2 9.5 6 10.4M35 11h4.5c0 6-2.2 9.5-6 10.4" fill="none" stroke="#e08a00" stroke-width="3.2" stroke-linecap="round"/>
-          <rect x="21" y="27" width="6" height="5" fill="#e08a00" stroke="#8a4b00" stroke-width="2"/>
-          <rect x="14.5" y="32" width="19" height="6" rx="2" fill="#4aa6ee" stroke="#1565b3" stroke-width="2.2"/>
-          <rect x="12" y="38" width="24" height="5" rx="2.2" fill="#2f90ea" stroke="#1565b3" stroke-width="2.2"/>
-          <path d="M24 12.5l1.9 3.6 4 .6-2.9 2.8.7 4-3.7-1.9-3.7 1.9.7-4-2.9-2.8 4-.6L24 12.5Z" fill="#fff8d6" stroke="#b06a00" stroke-width="1.2" stroke-linejoin="round"/>
-        </svg>
+    <!-- 하단 고정 독 6칸: 아이콘 + 짧은 한글 라벨 -->
+    <nav class="lobby-dock" aria-label="대기실 메뉴">
+      <button class="dock-btn" id="lobbyRankDetailBtn" type="button" aria-label="랭킹" title="랭킹">
+        <span class="dock-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <defs><linearGradient id="gm44Trophy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#f08c00"/></linearGradient></defs>
+            <path d="M13 8h22v9c0 6.6-4.9 11-11 11s-11-4.4-11-11V8Z" fill="url(#gm44Trophy)" stroke="#8a4b00" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M13 11H8.5c0 6 2.2 9.5 6 10.4M35 11h4.5c0 6-2.2 9.5-6 10.4" fill="none" stroke="#e08a00" stroke-width="3.2" stroke-linecap="round"/>
+            <rect x="21" y="27" width="6" height="5" fill="#e08a00" stroke="#8a4b00" stroke-width="2"/>
+            <rect x="14.5" y="32" width="19" height="6" rx="2" fill="#4aa6ee" stroke="#1565b3" stroke-width="2.2"/>
+            <rect x="12" y="38" width="24" height="5" rx="2.2" fill="#2f90ea" stroke="#1565b3" stroke-width="2.2"/>
+            <path d="M24 12.5l1.9 3.6 4 .6-2.9 2.8.7 4-3.7-1.9-3.7 1.9.7-4-2.9-2.8 4-.6L24 12.5Z" fill="#fff8d6" stroke="#b06a00" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="dock-label">랭킹</span>
       </button>
-      <button class="lobby-icon-btn" id="lobbyStageBadge" type="button" aria-label="스테이지 선택" title="스테이지 선택">
-        <img class="lib-svg" src="shovel-icon.svg" alt="" aria-hidden="true" draggable="false">
-        <span class="lib-num" id="lobbyStageBadgeTxt">1</span>
-      </button>
-      <button class="lobby-icon-btn lobby-mission-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적" title="미션·업적">
-        <svg class="lib-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <circle cx="23" cy="25" r="17" fill="#fff" stroke="#e03131" stroke-width="3"/>
-          <circle cx="23" cy="25" r="12.5" fill="#ff6b6b"/>
-          <circle cx="23" cy="25" r="8" fill="#fff" stroke="#e03131" stroke-width="2"/>
-          <circle cx="23" cy="25" r="4.2" fill="#ffd43b" stroke="#b06a00" stroke-width="1.6"/>
-          <path d="M23 25 39 8.5" stroke="#2f90ea" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M35.5 7.4 42 5l-2.6 6.4-3.9-4Z" fill="#2f90ea" stroke="#1565b3" stroke-width="1.2" stroke-linejoin="round"/>
-        </svg>
+      <button class="dock-btn" id="lobbyMissionBtn" type="button" aria-label="미션·업적" title="미션·업적">
+        <span class="dock-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <circle cx="23" cy="25" r="17" fill="#fff" stroke="#e03131" stroke-width="3"/>
+            <circle cx="23" cy="25" r="12.5" fill="#ff6b6b"/>
+            <circle cx="23" cy="25" r="8" fill="#fff" stroke="#e03131" stroke-width="2"/>
+            <circle cx="23" cy="25" r="4.2" fill="#ffd43b" stroke="#b06a00" stroke-width="1.6"/>
+            <path d="M23 25 39 8.5" stroke="#2f90ea" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M35.5 7.4 42 5l-2.6 6.4-3.9-4Z" fill="#2f90ea" stroke="#1565b3" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span class="mission-dot" id="lobbyMissionDot" aria-hidden="true"></span>
+        <span class="dock-label">미션</span>
       </button>
-      <button class="lobby-icon-btn lobby-map-btn" id="lobbyMapBtn" type="button" aria-label="맵 만들기 (나만의 스테이지 에디터)" title="맵 만들기">
-        <svg class="lib-ic" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <path d="M5.5 13 16.5 9.5l13.5 4 11.5-4v26L30 39l-13.5-4-11 4V13Z" fill="#fff7df" stroke="#b77a00" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M16.5 9.5v26M30 13.5v26" stroke="#e0a63b" stroke-width="2"/>
-          <path d="M9.5 20c2.8-1.8 5.8-1.8 8.5 0M11.5 30.5c2.3-1.5 4.7-1.5 7 0" fill="none" stroke="#63c47a" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M36 5.2c-3.7 0-6.6 2.9-6.6 6.5 0 4.7 6.6 11 6.6 11s6.6-6.3 6.6-11c0-3.6-2.9-6.5-6.6-6.5Z" fill="#ff6b6b" stroke="#c92a2a" stroke-width="1.8"/>
-          <circle cx="36" cy="11.6" r="2.2" fill="#fff"/>
-        </svg>
+      <button class="dock-btn" id="lobbyDockHeartBtn" type="button" aria-label="하트 충전·보상" title="하트 충전·보상">
+        <span class="dock-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <defs><linearGradient id="gm44Heart" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".55" stop-color="#ff5c8a"/><stop offset="1" stop-color="#d6336c"/></linearGradient></defs>
+            <path d="M24 41c-.7 0-1.4-.3-2-.8C12.4 32.4 5.5 26.2 5.5 18.2 5.5 12.2 10 7.6 15.8 7.6c3.4 0 6.4 1.7 8.2 4.4 1.8-2.7 4.8-4.4 8.2-4.4 5.8 0 10.3 4.6 10.3 10.6 0 8-6.9 14.2-16.5 22-.6.5-1.3.8-2 .8Z" fill="url(#gm44Heart)" stroke="#b02a56" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M13.5 14.5c1.4-2 3.4-3.1 5.6-3.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+          </svg>
+        </span>
+        <span class="dock-label">하트</span>
       </button>
-    </div>
-    <div class="lobby-ver" id="lobbyVer" aria-hidden="true"></div>
+      <button class="dock-btn" id="lobbyMapBtn" type="button" aria-label="맵 만들기 (나만의 스테이지 에디터)" title="맵 만들기">
+        <span class="dock-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="M5.5 13 16.5 9.5l13.5 4 11.5-4v26L30 39l-13.5-4-11 4V13Z" fill="#fff7df" stroke="#b77a00" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M16.5 9.5v26M30 13.5v26" stroke="#e0a63b" stroke-width="2"/>
+            <path d="M9.5 20c2.8-1.8 5.8-1.8 8.5 0M11.5 30.5c2.3-1.5 4.7-1.5 7 0" fill="none" stroke="#63c47a" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M36 5.2c-3.7 0-6.6 2.9-6.6 6.5 0 4.7 6.6 11 6.6 11s6.6-6.3 6.6-11c0-3.6-2.9-6.5-6.6-6.5Z" fill="#ff6b6b" stroke="#c92a2a" stroke-width="1.8"/>
+            <circle cx="36" cy="11.6" r="2.2" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="dock-label">맵</span>
+      </button>
+      <button class="dock-btn" id="lobbyNoticeBtn" type="button" aria-label="공지사항" title="공지사항">
+        <span class="dock-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <rect x="6" y="11" width="36" height="26" rx="5" fill="#eaf5ff" stroke="#2f90ea" stroke-width="2.6"/>
+            <path d="M8 14.5 24 26l16-11.5" fill="none" stroke="#2f90ea" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="24" cy="27" r="5" fill="#ff6b6b" stroke="#c92a2a" stroke-width="1.8"/>
+          </svg>
+        </span>
+        <span class="notice-dot" id="lobbyNoticeDot" aria-hidden="true"></span>
+        <span class="dock-label">공지</span>
+      </button>
+      <button class="dock-btn" id="lobbySettingsBtn" type="button" aria-label="설정 (계정·로그아웃·사운드·타이틀)" title="설정">
+        <span class="dock-ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="M24 6.8l3 4.3 5.1-.9 1.6 5 5 1.6-.6 5.2 4.4 3-4.4 3 .6 5.2-5 1.6-1.6 5-5.1-.9-3 4.3-3-4.3-5.1.9-1.6-5-5-1.6.6-5.2-4.4-3 4.4-3-.6-5.2 5-1.6 1.6-5 5.1.9 3-4.3Z" fill="#cfd8e3" stroke="#5a6b7d" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="6.2" fill="#fff" stroke="#5a6b7d" stroke-width="2.4"/>
+            <circle cx="24" cy="24" r="2.4" fill="#7f93a8"/>
+          </svg>
+        </span>
+        <span class="dock-label">설정</span>
+      </button>
+    </nav>
 
     <!-- 랭킹·친구 데이터 저장소(시각적으로 숨김 — 랭킹 모달에서 표시, 기존 렌더링 호환용) -->
     <div class="lobby-aux hidden" aria-hidden="true">
@@ -4365,6 +4527,96 @@
   </div>
 </div>
 
+<!-- ⚙️ v4.4.0 대기실 설정 시트 (계정·로그아웃·사운드·타이틀·버전) -->
+<div class="modal hidden" id="lobbySettingsModal" role="dialog" aria-modal="true" aria-labelledby="lobbySettingsTitle">
+  <div class="modal-panel settings-panel">
+    <div class="modal-head">
+      <h2 id="lobbySettingsTitle">⚙️ 설정</h2>
+      <button class="modal-close" id="lobbySettingsCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="ls-body">
+      <div class="ls-account">
+        <span class="ls-acc-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
+        <div class="ls-acc-info">
+          <b class="la-name" id="lobbyAccountName">게스트</b>
+          <span class="la-sub" id="lobbyAccountSub">게스트로 플레이 중</span>
+        </div>
+      </div>
+      <div class="ls-row">
+        <button class="ls-btn blue" id="lobbyAccountBtn" type="button" data-act="login" aria-label="로그인">👤 로그인</button>
+        <button class="ls-btn ghost hidden" id="lobbyAccountLogoutBtn" type="button" aria-label="로그아웃">↩ 로그아웃</button>
+      </div>
+      <button class="ls-item" id="lobbySoundBtn" type="button" aria-pressed="false" aria-label="사운드 음소거">
+        <span class="ls-ic" id="lobbySoundIco" aria-hidden="true">🔊</span>
+        <b>사운드</b>
+        <em class="ls-val" id="lobbySoundVal">켜짐</em>
+      </button>
+      <button class="ls-item" id="lobbyTitleBtn" type="button" aria-label="타이틀 화면으로">
+        <span class="ls-ic" aria-hidden="true">🏠</span>
+        <b>타이틀 화면</b>
+        <em class="ls-val" aria-hidden="true">›</em>
+      </button>
+      <p class="ls-foot"><span id="lobbyVer" aria-hidden="true">v4.4.0</span> · 황금 두더지</p>
+    </div>
+  </div>
+</div>
+
+<!-- 📢 공지사항 모달 -->
+<div class="modal hidden" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="modal-panel notice-panel">
+    <div class="modal-head">
+      <h2 id="noticeTitle">📢 공지사항</h2>
+      <button class="modal-close" id="noticeCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="notice-list">
+      <button class="notice-item tap" id="noticeEventItem" type="button" aria-label="반려동물과 사진 찍기 이벤트 — 이벤트 팝업 열기">
+        <span class="notice-tag event">이벤트</span>
+        <b class="notice-title">반려동물과 사진 찍기 이벤트 (12.25 ~ 12.31)</b>
+        <span class="notice-desc">사랑스러운 반려동물과 함께 찍은 사진을 올려 주세요!<br>· 상품: 신세계상품권 5만 원권 · 대상: 선착순 50명</span>
+        <span class="notice-go">눌러서 이벤트 팝업 보기 ›</span>
+      </button>
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.4.0 스테이지 맵 로비 오픈</b>
+        <span class="notice-desc">1~31판 전체가 <b>S자 스테이지 맵</b>으로 바뀌었어요. 빛나는 현재 판을 눌러 바로 도전하고, 우하단 <b>구간 이동</b>으로 튜토리얼·초급·중급·고급·마스터를 건너뛰어 보세요. 하단 <b>공지</b>에서 새 소식을 다시 볼 수 있어요.</span>
+      </div>
+      <div class="notice-item">
+        <span class="notice-tag guide">안내</span>
+        <b class="notice-title">하트 무료 수급 방법</b>
+        <span class="notice-desc">· <b>클리어한 스테이지</b>는 하트 없이 무료 재도전<br>· <b>🪙 황금 50개 → ♥ 하트 +1</b> 교환 (상단 황금 + 버튼)<br>· 오늘 첫 접속 보너스와 <b>일일 미션 보상</b> (♥ 하트)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🪙 황금 교환 모달 -->
+<div class="modal hidden" id="goldModal" role="dialog" aria-modal="true" aria-labelledby="goldTitle">
+  <div class="modal-panel gold-panel">
+    <div class="modal-head">
+      <h2 id="goldTitle">🪙 황금</h2>
+      <button class="modal-close" id="goldCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="gold-body">
+      <div class="gold-big"><span aria-hidden="true">🪙</span> <b id="goldSheetGold">0</b></div>
+      <p class="gold-desc">스테이지에서 모은 황금 동전을 합산한 숫자예요.<br>황금 <b>50개</b>로 하트 <b>1개</b>를 충전할 수 있어요.</p>
+      <button class="btn gold-exchange-btn" id="goldExchangeBtn" type="button">🪙 황금 50개로 ♥ 하트 +1</button>
+      <p class="gold-note" id="goldSheetNote"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 🧭 구간 이동 시트 -->
+<div class="modal hidden" id="lobbyJumpModal" role="dialog" aria-modal="true" aria-labelledby="lobbyJumpTitle">
+  <div class="modal-panel jump-panel">
+    <div class="modal-head">
+      <h2 id="lobbyJumpTitle">🧭 구간 이동</h2>
+      <button class="modal-close" id="lobbyJumpCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub">누르면 맵이 그 구간으로 부드럽게 이동해요.</p>
+    <div class="jump-list" id="lobbyJumpList"></div>
+  </div>
+</div>
+
 <!-- 🗺️ 맵 에디터 보조 모달: 확인 · 공유 코드 · 코드 불러오기 -->
 <div class="modal hidden" id="edConfirmModal" role="dialog" aria-modal="true" aria-labelledby="edConfirmTitle">
   <div class="modal-panel ed-mp">
@@ -4459,7 +4711,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.3.2';
+  const APP_VERSION = '4.4.0';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4563,6 +4815,33 @@
   const lobbyMissionBtn = document.getElementById('lobbyMissionBtn');
   const lobbyMapBtn = document.getElementById('lobbyMapBtn');
   const lobbyVer = document.getElementById('lobbyVer');
+  // 🗺️ v4.4.0 스테이지 맵 로비 요소
+  const lobbyClearedCount = document.getElementById('lobbyClearedCount');
+  const lobbyStarTotal = document.getElementById('lobbyStarTotal');
+  const lobbyStarMax = document.getElementById('lobbyStarMax');
+  const lobbyGoldPlus = document.getElementById('lobbyGoldPlus');
+  const lobbyDockHeartBtn = document.getElementById('lobbyDockHeartBtn');
+  const lobbySettingsBtn = document.getElementById('lobbySettingsBtn');
+  const lobbyNoticeBtn = document.getElementById('lobbyNoticeBtn');
+  const lobbyNoticeDot = document.getElementById('lobbyNoticeDot');
+  const lobbyCurrentBtn = document.getElementById('lobbyCurrentBtn');
+  const lobbyJumpBtn = document.getElementById('lobbyJumpBtn');
+  const lobbySoundVal = document.getElementById('lobbySoundVal');
+  const lobbyMapScroll = document.getElementById('lobbyMapScroll');
+  const stageMapCanvas = document.getElementById('stageMapCanvas');
+  const noticeModal = document.getElementById('noticeModal');
+  const noticeCloseBtn = document.getElementById('noticeCloseBtn');
+  const noticeEventItem = document.getElementById('noticeEventItem');
+  const goldModal = document.getElementById('goldModal');
+  const goldCloseBtn = document.getElementById('goldCloseBtn');
+  const goldSheetGold = document.getElementById('goldSheetGold');
+  const goldExchangeBtn = document.getElementById('goldExchangeBtn');
+  const goldSheetNote = document.getElementById('goldSheetNote');
+  const lobbySettingsModal = document.getElementById('lobbySettingsModal');
+  const lobbySettingsCloseBtn = document.getElementById('lobbySettingsCloseBtn');
+  const lobbyJumpModal = document.getElementById('lobbyJumpModal');
+  const lobbyJumpCloseBtn = document.getElementById('lobbyJumpCloseBtn');
+  const lobbyJumpList = document.getElementById('lobbyJumpList');
   // 🗺️ 맵 에디터 요소
   const editorScreen = document.getElementById('editorScreen');
   const edBoard = document.getElementById('edBoard');
@@ -4948,6 +5227,7 @@
       lobbySoundBtn.setAttribute('aria-label', m ? '사운드 켜기' : '사운드 음소거');
     }
     if (lobbySoundLabel) lobbySoundLabel.textContent = m ? '음소거' : '사운드';
+    if (lobbySoundVal) lobbySoundVal.textContent = m ? '꺼짐' : '켜짐';
     BGM.setMuted(m);   // goldenMole.sound.v1 토글 하나로 SFX 와 BGM 을 함께 ON/OFF
   }
 
@@ -6928,6 +7208,247 @@
     lobbyDeadline.textContent = `⏰ ${dl.days}일 후 마감`;
     lobbyDeadline.title = `이번 주 일요일 자정 마감 · ${weekInfo().rangeLabel}`;
   }
+  // ===== 🗺️ v4.4.0 스테이지 맵 로비 (S자 31판 맵 · 구간 이동 · 공지 · 황금 교환 · 설정) =====
+  const NOTICE_SEEN_KEY = 'gm_notice_seen_ver';
+  const STAGE_MAP_ROW_H = 86;          // 노드 한 칸 세로 간격(px)
+  const STAGE_MAP_GROUP_GAP = 68;      // 구간 경계마다 추가로 벌리는 간격(px) — 구간 라벨 칩 자리
+  const STAGE_MAP_PAD_TOP = 330;       // 맨 위(31판)도 화면 중앙에 올 수 있게 넉넉히
+  const STAGE_MAP_PAD_BOTTOM = 340;    // 맨 아래(1판)도 화면 중앙에 올 수 있게 넉넉히
+  const STAGE_MAP_AMP = 21;            // 화면 폭에 대한 좌우 흔들림(%) — 좌우 플로팅 버튼과 겹치지 않는 폭
+  const STAGE_MAP_NODE = 58;
+  const SECTION_TIER_KEY = { '튜토리얼': 'tutorial', '초급': 'beginner', '중급': 'mid', '고급': 'high', '마스터': 'master' };
+  const SECTION_TIER_COLOR = { tutorial: '#3B7A57', beginner: '#2f90ea', mid: '#0e9384', high: '#e8590c', master: '#7048e8' };
+  let stageMapBuilt = false;
+  let stageMapSections = [];
+  let stageMapNodesY = [];
+  let stageMapK = [];
+  let stageMapHeight = 0;
+
+  function tierKeyOf(tier) { return SECTION_TIER_KEY[tier] || 'beginner'; }
+
+  // 31판을 아래(1판) → 위(31판)로 쌓는 S자 맵을 한 번만 만든다
+  function buildStageMap() {
+    if (stageMapBuilt) return;
+    if (!stageMapCanvas) return;
+    const N = STAGES.length;
+    if (!N) return;
+    // 구간(튜토리얼·초급·중급·고급·마스터) 경계 — STAGES 의 tier 순서를 그대로 따른다
+    const sections = [];
+    for (let i = 0; i < N; i++) {
+      const tier = STAGES[i].tier || '초급';
+      const last = sections[sections.length - 1];
+      if (last && last.tier === tier) last.to = i;
+      else sections.push({ tier, from: i, to: i });
+    }
+    stageMapSections = sections;
+    const H = STAGE_MAP_PAD_TOP + STAGE_MAP_PAD_BOTTOM + (N - 1) * STAGE_MAP_ROW_H + (sections.length - 1) * STAGE_MAP_GROUP_GAP;
+    stageMapHeight = H;
+    const ys = new Array(N);
+    const ks = new Array(N);
+    const starts = sections.slice(1).map(s => s.from);
+    for (let i = 0; i < N; i++) {
+      let gaps = 0;
+      for (const st of starts) if (i >= st) gaps += 1;
+      ys[i] = H - STAGE_MAP_PAD_BOTTOM - i * STAGE_MAP_ROW_H - gaps * STAGE_MAP_GROUP_GAP;
+      ks[i] = Math.sin(i * Math.PI / 4);   // 8칸 주기의 매끄러운 S 곡선 (0 → 1 → 0 → -1 …)
+    }
+    stageMapNodesY = ys;
+    stageMapK = ks;
+
+    // 점선 경로 SVG (Catmull-Rom → Bezier). viewBox 폭 100 이 화면 폭에 그대로 늘어나고, 선 굵기는 non-scaling-stroke 로 고정
+    const pts = ys.map((y, i) => ({ x: 50 + STAGE_MAP_AMP * ks[i], y }));
+    let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    for (let i = 0; i < N - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(N - 1, i + 2)];
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+    let html = `<svg class="stage-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
+      `<defs><linearGradient id="gmMapPathGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">` +
+      `<stop offset="0" stop-color="#ffb703"/><stop offset=".28" stop-color="#ffd43b"/><stop offset=".52" stop-color="#4aa6ee"/><stop offset="1" stop-color="#74c0fc"/>` +
+      `</linearGradient></defs>` +
+      `<path class="smp-glow" d="${d}"/><path class="smp-base" d="${d}"/><path class="smp-dash" d="${d}"/></svg>`;
+
+    // 스테이지 노드 (버튼) — 숫자·별·현재 표시·잠금은 renderStageMap 이 상태에 맞게 갱신
+    for (let i = 0; i < N; i++) {
+      const dx = (ks[i] * STAGE_MAP_AMP).toFixed(3);
+      const side = ks[i] > -0.35 ? 'side-l' : 'side-r';   // 두더지가 화면 가운데 쪽을 향하도록
+      html += `<button class="sm-node ${side}" type="button" data-idx="${i}" style="top:${(ys[i] - STAGE_MAP_NODE / 2).toFixed(1)}px; --dx:${dx}%">` +
+        `<span class="sm-arrow" aria-hidden="true">▼</span>` +
+        `<span class="sm-disc"><span class="sm-num">${i + 1}</span></span>` +
+        `<span class="sm-mole" aria-hidden="true"><img src="sprite-mole.png" alt="" draggable="false"></span>` +
+        `<span class="sm-stars" aria-hidden="true"></span>` +
+        `<span class="sm-sub" aria-hidden="true"></span>` +
+        `<span class="sm-lock" aria-hidden="true">🔒</span>` +
+        `</button>`;
+    }
+    // 구간 라벨 칩 — 각 구간의 가장 위 노드 위쪽 여백 한가운데
+    for (const sec of sections) {
+      const chipY = ys[sec.to] - (STAGE_MAP_ROW_H + STAGE_MAP_GROUP_GAP) / 2;
+      const key = tierKeyOf(sec.tier);
+      html += `<span class="sm-chip tier-${key}" style="top:${(chipY - 11).toFixed(1)}px">${escHtml(sec.tier)}</span>`;
+    }
+    stageMapCanvas.style.height = H + 'px';
+    stageMapCanvas.innerHTML = html;
+    stageMapBuilt = true;
+    buildJumpList();
+  }
+
+  function buildJumpList() {
+    if (!lobbyJumpList) return;
+    lobbyJumpList.innerHTML = stageMapSections.map((sec, k) => {
+      const key = tierKeyOf(sec.tier);
+      const mid = Math.round((sec.from + sec.to) / 2);
+      const range = sec.from === sec.to ? `${sec.from + 1}판` : `${sec.from + 1}~${sec.to + 1}판`;
+      return `<button class="jump-item" type="button" data-jump="${mid}" data-from="${sec.from}" data-to="${sec.to}" aria-label="${escHtml(sec.tier)} 구간 ${range}로 이동">` +
+        `<span class="ji-dot" style="background:${SECTION_TIER_COLOR[key]}" aria-hidden="true">${k + 1}</span>` +
+        `<span class="ji-name">${escHtml(sec.tier)}</span>` +
+        `<span class="ji-range">${range}</span>` +
+        `<span class="ji-arrow" aria-hidden="true">›</span></button>`;
+    }).join('');
+  }
+
+  // 노드 상태(클리어·현재·잠김·별·비용)를 지금 진행도에 맞게 갱신
+  function renderStageMap(curIdx) {
+    buildStageMap();
+    if (!stageMapCanvas) return;
+    const cur = (typeof curIdx === 'number') ? curIdx : challengeStageIdx();
+    const nodes = stageMapCanvas.querySelectorAll('.sm-node');
+    for (const node of nodes) {
+      const i = Number(node.dataset.idx);
+      const s = STAGES[i];
+      if (!s) continue;
+      const rec = stageRecord(i);
+      const cleared = isStageCleared(i);
+      const unlocked = isStageUnlocked(i);
+      const isCur = i === cur;
+      const free = cleared;   // 클리어한 판은 무료 재도전
+      node.classList.toggle('is-clear', cleared);
+      node.classList.toggle('is-cur', isCur);
+      node.classList.toggle('is-lock', !unlocked);
+      const starsEl = node.querySelector('.sm-stars');
+      if (starsEl) {
+        starsEl.innerHTML = cleared
+          ? [0, 1, 2].map(k => `<i${k < (rec.stars || 0) ? ' class="on"' : ''}>★</i>`).join('')
+          : '';
+      }
+      const sub = node.querySelector('.sm-sub');
+      if (sub) {
+        sub.textContent = isCur ? (free ? '무료 도전' : `♥ -${stageHeartCost(i)}`) : '';
+        sub.className = 'sm-sub' + (free ? ' free' : '');
+      }
+      const stateTxt = isCur ? '현재 도전 스테이지' : cleared ? `클리어 · 별 ${rec.stars || 0}개` : unlocked ? '도전 가능' : '잠김';
+      const label = `${i + 1}번 스테이지 ${s.name} — ${stateTxt}`;
+      node.setAttribute('aria-label', label);
+      node.title = label;
+    }
+    if (lobbyJumpList) {
+      const items = lobbyJumpList.querySelectorAll('.jump-item');
+      for (const it of items) {
+        const from = Number(it.dataset.from), to = Number(it.dataset.to);
+        it.classList.toggle('cur', cur >= from && cur <= to);
+      }
+    }
+  }
+
+  // 노드 탭 — 잠김이면 기존 규칙 안내, 열려 있으면 기존 attemptStart 그대로(하트 차감·하트 0 모달·튜토리얼 포함)
+  function onStageNodeTap(i) {
+    if (!(i >= 0 && i < STAGES.length)) return;
+    if (!isStageUnlocked(i)) {
+      showToast('이전 스테이지를 먼저 클리어하면 열려요');
+      return;
+    }
+    SoundFX.unlock();
+    attemptStart(i);
+  }
+
+  // 맵을 해당 스테이지가 화면 가운데에 오도록 스크롤
+  function scrollMapToStage(idx, behavior = 'auto') {
+    const node = stageMapCanvas && stageMapCanvas.querySelector(`.sm-node[data-idx="${idx}"]`);
+    if (!lobbyMapScroll || !node) return;
+    const top = node.offsetTop + node.offsetHeight / 2 - lobbyMapScroll.clientHeight / 2;
+    const maxTop = Math.max(0, lobbyMapScroll.scrollHeight - lobbyMapScroll.clientHeight);
+    const target = Math.min(maxTop, Math.max(0, top));
+    try { lobbyMapScroll.scrollTo({ top: target, behavior }); }
+    catch (err) { lobbyMapScroll.scrollTop = target; }
+  }
+  function centerStageMapOnCurrent(smooth = false) {
+    const run = () => scrollMapToStage(challengeStageIdx(), smooth ? 'smooth' : 'auto');
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(run));
+    else setTimeout(run, 30);
+  }
+
+  function openJumpModal() {
+    if (!lobbyJumpModal) return;
+    renderStageMap(challengeStageIdx());
+    openModal(lobbyJumpModal);
+  }
+
+  // ----- 📢 공지사항 (미확인 빨간 점 배지 · 읽음 기록 gm_notice_seen_ver) -----
+  function noticeSeenCurrent() {
+    try { return localStorage.getItem(NOTICE_SEEN_KEY) === APP_VERSION; } catch (err) { return false; }
+  }
+  function updateNoticeBadge() {
+    const unseen = !noticeSeenCurrent();
+    if (lobbyNoticeDot) lobbyNoticeDot.classList.toggle('show', unseen);
+    if (lobbyNoticeBtn) {
+      lobbyNoticeBtn.setAttribute('aria-label', unseen ? '공지사항 (새 소식 있음)' : '공지사항');
+      lobbyNoticeBtn.title = unseen ? '공지사항 (새 소식 있음)' : '공지사항';
+    }
+  }
+  function markNoticeSeen() {
+    try { localStorage.setItem(NOTICE_SEEN_KEY, APP_VERSION); } catch (err) { /* 무시 */ }
+    updateNoticeBadge();
+  }
+  function openNoticeModal() {
+    if (!noticeModal) return;
+    markNoticeSeen();   // 모달을 열면 미확인 배지를 읽음 처리
+    openModal(noticeModal);
+  }
+
+  // ----- 🪙 황금 교환 모달 -----
+  function updateGoldSheetUI() {
+    if (!goldModal) return;
+    refreshHearts();
+    const gold = profile.totalGold || 0;
+    const h = profile.hearts;
+    if (goldSheetGold) goldSheetGold.textContent = fmt(gold);
+    const can = gold >= GOLD_HEART_COST && h < MAX_HEARTS;
+    if (goldExchangeBtn) {
+      goldExchangeBtn.disabled = !can;
+      goldExchangeBtn.classList.toggle('off', !can);
+    }
+    if (goldSheetNote) {
+      goldSheetNote.textContent = h >= MAX_HEARTS
+        ? '♥ 하트가 가득 차 있어요 (최대 5개)'
+        : gold < GOLD_HEART_COST
+          ? `🪙 황금이 ${GOLD_HEART_COST - gold}개 더 필요해요 (필요 ${GOLD_HEART_COST}개)`
+          : `🪙 황금 ${GOLD_HEART_COST}개로 ♥ 하트 1개를 충전할 수 있어요`;
+    }
+  }
+  function openGoldModal() {
+    if (!goldModal) return;
+    updateGoldSheetUI();
+    openModal(goldModal);
+  }
+
+  // ----- ⚙️ 계정·설정 시트 -----
+  function openLobbySettings() {
+    if (!lobbySettingsModal) return;
+    updateAccountUI();
+    applyMuteUI();
+    openModal(lobbySettingsModal);
+  }
+  function closeLobbySettings() {
+    if (lobbySettingsModal) closeModal(lobbySettingsModal);
+  }
+
   function renderLobby() {
     refreshHearts();
     ensureWeekly();
@@ -6937,32 +7458,17 @@
     const cleared = clearedStageCount();
     const pct = Math.round((cleared / STAGES.length) * 100);
     lobbyGold.textContent = fmt(profile.totalGold || 0);
-    lobbyBest.textContent = fmt(profile.bestScore || 0);
+    if (lobbyClearedCount) lobbyClearedCount.textContent = String(cleared);
+    if (lobbyStageTotal) lobbyStageTotal.textContent = String(STAGES.length);
+    if (lobbyStarTotal) lobbyStarTotal.textContent = String(totalStars());
+    if (lobbyStarMax) lobbyStarMax.textContent = String(STAGES.length * 3);
     lobbyProgTxt.textContent = `${pct}%`;
     lobbyProgFill.style.width = `${pct}%`;
     const ci = challengeStageIdx();
-    // 🎮 v4.3.0 대기실: 긴 배지 문구 대신 숫자만 — 중앙 히어로에 현재 스테이지 번호, 하단 아이콘에 번호 배지
-    if (lobbyStageNum) lobbyStageNum.textContent = String(ci + 1);
-    if (lobbyStageTotal) lobbyStageTotal.textContent = `/${STAGES.length}`;
-    if (lobbyStageBadgeTxt) lobbyStageBadgeTxt.textContent = String(ci + 1);
-    if (lobbyStageBadge) {
-      const stageTip = `스테이지 선택 — 도전: ${STAGES[ci].name} (${ci + 1}/${STAGES.length})`;
-      lobbyStageBadge.setAttribute('aria-label', stageTip);
-      lobbyStageBadge.title = stageTip;
-    }
-    if (lobbyStartCost) {
-      const freeRetry = isStageCleared(ci);
-      lobbyStartCost.classList.toggle('free', freeRetry);
-      lobbyStartCost.textContent = freeRetry ? '♥ 0' : '♥ -1';
-      lobbyStartCost.title = freeRetry
-        ? '이미 클리어한 스테이지라 하트 없이 다시 도전할 수 있어요'
-        : '아직 클리어하지 않은 스테이지라 입장 시 하트 1개를 사용해요';
-    }
-    if (lobbyStartBtn) {
-      const startTip = `게임 시작 — ${STAGES[ci].name} (${ci + 1}/${STAGES.length})` + (isStageCleared(ci) ? ', 무료 재도전' : ', 하트 1개 사용');
-      lobbyStartBtn.setAttribute('aria-label', startTip);
-      lobbyStartBtn.title = startTip;
-    }
+    // 🗺️ v4.4.0: S자 스테이지 맵 노드 상태(클리어·현재·잠김·별)와 구간 칩을 갱신
+    renderStageMap(ci);
+    updateNoticeBadge();     // 📢 공지 미확인 빨간 점
+    updateGoldSheetUI();     // 🪙 황금 교환 모달 상태
     if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
     renderLobbyRankList();
     renderLobbyFriendBar();
@@ -7146,6 +7652,7 @@
     if (loginFrom === 'lobby') {
       lobbyScreen.classList.remove('hidden');
       renderLobby();
+      centerStageMapOnCurrent(false);   // 🗺️ v4.4.0: 로비로 돌아오면 현재 도전 판으로 자동 스크롤
       updateAccountUI();
       maybeShowEventPop();   // 🐾 로비로 되돌아온 이 경로에서도 이벤트 팝업 1회 노출 기회를 준다
     } else {
@@ -7290,6 +7797,7 @@
       lobbyAccountBtn.setAttribute('aria-label', '계정 전환');
       lobbyAccountBtn.title = '계정 전환';
       lobbyAccountBtn.dataset.act = 'switch';
+      lobbyAccountBtn.textContent = '🔄 계정 전환';
       lobbyAccountLogoutBtn.classList.remove('hidden');
     } else {
       lobbyAccountBar.classList.remove('signed');
@@ -7300,6 +7808,7 @@
       lobbyAccountBtn.setAttribute('aria-label', '로그인');
       lobbyAccountBtn.title = '로그인';
       lobbyAccountBtn.dataset.act = 'login';
+      lobbyAccountBtn.textContent = '👤 로그인';
       lobbyAccountLogoutBtn.classList.add('hidden');
     }
   }
@@ -7413,6 +7922,7 @@
     const visitMsg = visit ? visit.text : '';
     persist();
     renderLobby();
+    centerStageMapOnCurrent(false);   // 🗺️ v4.4.0: 현재 도전 판이 화면 중앙 부근에 오도록 자동 스크롤
     updateAccountUI();
     updateHeartUI();
     BGM.setTrack('lobby');   // 로비 BGM (멈춰 있었다면 이어서 재개)
@@ -7614,6 +8124,7 @@
         : `보유 황금 ${fmt(gold)}개 · 황금 ${GOLD_HEART_COST}개 = ♥ 하트 1개`;
     }
     if (lobbyHeartGold) lobbyHeartGold.classList.toggle('dim', !can);
+    updateGoldSheetUI();   // 🪙 황금 교환 모달 값·버튼 상태도 함께 갱신
   }
   function updateHUDHeartOnly() {
     heartMini.textContent = `${profile.hearts}/${MAX_HEARTS}`;
@@ -10589,6 +11100,10 @@
     closeModal(heartModal);
     closeModal(vsModal);
     closeModal(missionModal);
+    if (noticeModal) closeModal(noticeModal);
+    if (goldModal) closeModal(goldModal);
+    if (lobbySettingsModal) closeModal(lobbySettingsModal);
+    if (lobbyJumpModal) closeModal(lobbyJumpModal);
     vsRivalId = null;
     pendingStartIdx = null;
   }
@@ -11539,6 +12054,44 @@
   if (lobbyMapBtn) lobbyMapBtn.addEventListener('click', openEditor);
   if (lobbyVer) lobbyVer.textContent = 'v' + APP_VERSION;
 
+  // ===== 🗺️ v4.4.0 스테이지 맵 로비 바인딩 =====
+  if (stageMapCanvas) {
+    stageMapCanvas.addEventListener('click', (e) => {
+      const node = e.target.closest('.sm-node');
+      if (node) onStageNodeTap(Number(node.dataset.idx));
+    });
+  }
+  if (lobbyCurrentBtn) lobbyCurrentBtn.addEventListener('click', () => { SoundFX.unlock(); scrollMapToStage(challengeStageIdx(), 'smooth'); });
+  if (lobbyJumpBtn) lobbyJumpBtn.addEventListener('click', openJumpModal);
+  if (lobbyJumpCloseBtn) lobbyJumpCloseBtn.addEventListener('click', () => closeModal(lobbyJumpModal));
+  if (lobbyJumpModal) lobbyJumpModal.addEventListener('click', (e) => { if (e.target === lobbyJumpModal) closeModal(lobbyJumpModal); });
+  if (lobbyJumpList) lobbyJumpList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-jump]');
+    if (!btn) return;
+    closeModal(lobbyJumpModal);
+    scrollMapToStage(Number(btn.dataset.jump), 'smooth');
+  });
+  if (lobbyGoldPlus) lobbyGoldPlus.addEventListener('click', openGoldModal);
+  if (goldCloseBtn) goldCloseBtn.addEventListener('click', () => closeModal(goldModal));
+  if (goldModal) goldModal.addEventListener('click', (e) => { if (e.target === goldModal) closeModal(goldModal); });
+  if (goldExchangeBtn) goldExchangeBtn.addEventListener('click', exchangeGoldForHeart);
+  if (lobbyDockHeartBtn) lobbyDockHeartBtn.addEventListener('click', () => { refreshHearts(); updateHeartUI(); openHeartModal(); });
+  if (lobbyNoticeBtn) lobbyNoticeBtn.addEventListener('click', openNoticeModal);
+  if (noticeCloseBtn) noticeCloseBtn.addEventListener('click', () => closeModal(noticeModal));
+  if (noticeModal) noticeModal.addEventListener('click', (e) => { if (e.target === noticeModal) closeModal(noticeModal); });
+  if (noticeEventItem) noticeEventItem.addEventListener('click', () => {
+    closeModal(noticeModal);
+    markEventPopSeen();
+    openEventPop();
+  });
+  if (lobbySettingsBtn) lobbySettingsBtn.addEventListener('click', openLobbySettings);
+  if (lobbyAccountBar) lobbyAccountBar.addEventListener('click', openLobbySettings);
+  if (lobbySettingsCloseBtn) lobbySettingsCloseBtn.addEventListener('click', closeLobbySettings);
+  if (lobbySettingsModal) lobbySettingsModal.addEventListener('click', (e) => { if (e.target === lobbySettingsModal) closeLobbySettings(); });
+  buildStageMap();
+  buildJumpList();
+  updateNoticeBadge();
+
   // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
   //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?"
   //    - v4.3.0: 로비에서는 '네' → 앱 종료(페이지 이탈), 로비 밖(인게임·에디터 테스트·타이틀·로그인·에디터 등)에서는 '네' → 즉시 대기실(로비)로 복귀
@@ -11721,6 +12274,11 @@
     if (!exitConfirmModal.classList.contains('hidden')) { closeExitConfirm(); return; }
     // 🐾 이벤트 팝업이 떠 있을 때 뒤로가기 = 팝업만 닫기 (체크 시 오늘 하루 보지 않기 저장)
     if (isEventPopOpen()) { closeEventPop(true); return; }
+    // 🗺️ v4.4.0 대기실 모달(구간 이동 · 설정 · 황금 · 공지) — 뒤로가기로 먼저 닫는다
+    if (lobbyJumpModal && !lobbyJumpModal.classList.contains('hidden')) { closeModal(lobbyJumpModal); return; }
+    if (lobbySettingsModal && !lobbySettingsModal.classList.contains('hidden')) { closeModal(lobbySettingsModal); return; }
+    if (goldModal && !goldModal.classList.contains('hidden')) { closeModal(goldModal); return; }
+    if (noticeModal && !noticeModal.classList.contains('hidden')) { closeModal(noticeModal); return; }
     // 🗺️ 맵 에디터: 열린 시트·모달을 먼저 닫고, 없으면 로비로 (편집 내용은 자동 저장돼 있다)
     if (!editorScreen.classList.contains('hidden')) {
       if (!edConfirmModal.classList.contains('hidden')) { closeEdConfirm(); return; }
@@ -12113,12 +12671,17 @@
     inp.addEventListener('input', () => { if (loginMsg.textContent) setLoginMessage(''); });
   });
 
-  // ===== 로비 계정 상태 바 =====
+  // ===== 로비 계정 상태 바 (v4.4.0: 설정 시트 안으로 이동) =====
   lobbyAccountBtn.addEventListener('click', () => {
-    if (lobbyAccountBtn.dataset.act === 'switch') logoutCloud(true);
+    const act = lobbyAccountBtn.dataset.act;
+    closeLobbySettings();
+    if (act === 'switch') logoutCloud(true);
     else openLoginScreen('lobby');
   });
-  lobbyAccountLogoutBtn.addEventListener('click', () => logoutCloud(false));
+  lobbyAccountLogoutBtn.addEventListener('click', () => {
+    closeLobbySettings();
+    logoutCloud(false);
+  });
   // 🐾 이벤트 배지 — '오늘 하루 보지 않기'·세션 1회 가드와 무관하게 이벤트 팝업을 다시 연다
   if (lobbyEventBadge) lobbyEventBadge.addEventListener('click', () => {
     markEventPopSeen();
@@ -12126,10 +12689,10 @@
   });
 
   // ===== 로비(주간순위) 버튼 =====
-  lobbyStartBtn.addEventListener('click', startGameFromLobby);
-  lobbyStageBadge.addEventListener('click', openStageModal);
+  if (lobbyStartBtn) lobbyStartBtn.addEventListener('click', startGameFromLobby);
+  if (lobbyStageBadge) lobbyStageBadge.addEventListener('click', openStageModal);
   if (lobbyRankDetailBtn) lobbyRankDetailBtn.addEventListener('click', openRankModal);
-  lobbyTitleBtn.addEventListener('click', goTitle);
+  lobbyTitleBtn.addEventListener('click', () => { closeLobbySettings(); goTitle(); });
   lobbyMissionBtn.addEventListener('click', openMissionModal);
   missionCloseBtn.addEventListener('click', () => closeModal(missionModal));
   missionModal.addEventListener('click', (e) => { if (e.target === missionModal) closeModal(missionModal); });
@@ -12155,11 +12718,9 @@
   });
   lobbyHeartPlus.addEventListener('click', () => {
     refreshHearts();
-    updateLobbyLive();
-    if (profile.hearts >= MAX_HEARTS) showToast('♥ 하트가 가득 차 있어요 (최대 5개)');
-    else watchAdForHeart();   // 📺 광고 보고 ♥ +1 충전
+    updateHeartUI();   // 🗺️ v4.4.0: 상단 하트 + → 기존 하트 충전·보상 모달
+    openHeartModal();
   });
-  lobbyHeartGold.addEventListener('click', exchangeGoldForHeart);   // 🪙 황금 50개로 ♥ 하트 +1
   lobbyRankList.addEventListener('click', (e) => {
     const nickBtn = e.target.closest('.lb-nick');
     if (nickBtn) { openNickModal(); return; }
@@ -12286,7 +12847,8 @@
     const exitOpen = !exitConfirmModal.classList.contains('hidden');
     const eventPopOpen = isEventPopOpen();
     const edModalOpen = (edConfirmModal && !edConfirmModal.classList.contains('hidden')) || (edShareModal && !edShareModal.classList.contains('hidden')) || (edImportModal && !edImportModal.classList.contains('hidden'));
-    const anyModalOpen = adOpen || nickOpen || consentOpen || exitOpen || eventPopOpen || edModalOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
+    const lobbyModalOpen = (noticeModal && !noticeModal.classList.contains('hidden')) || (goldModal && !goldModal.classList.contains('hidden')) || (lobbySettingsModal && !lobbySettingsModal.classList.contains('hidden')) || (lobbyJumpModal && !lobbyJumpModal.classList.contains('hidden'));
+    const anyModalOpen = adOpen || nickOpen || consentOpen || exitOpen || eventPopOpen || edModalOpen || lobbyModalOpen || !stageModal.classList.contains('hidden') || !rankModal.classList.contains('hidden') || !heartModal.classList.contains('hidden') || !vsModal.classList.contains('hidden') || !missionModal.classList.contains('hidden');
     if (anyModalOpen) {
       if (e.code === 'Escape') {
         e.preventDefault();   // 모달을 여기서 처리하므로 CloseWatcher close request 로 이어지지 않게 한다

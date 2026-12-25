@@ -2745,6 +2745,25 @@
     -webkit-text-stroke: 2px #e08a00;
     text-shadow: 2px 0 0 #e08a00, -2px 0 0 #e08a00, 0 2px 0 #e08a00, 0 -2px 0 #e08a00, 0 4px 0 #c87a00, 0 6px 8px rgba(200, 130, 0, 0.32);
   }
+  /* ⭐ v4.5.1: 클리어 팝업 별 보상 카드 (등급·설명·황금/점수 보상·보스 보너스 별도 합산) */
+  .ov-starbox {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%;
+    padding: 6px 10px 7px; border-radius: 16px;
+    background: linear-gradient(180deg, #fffbe8 0%, #fff0bd 100%);
+    border: 2px solid #ffd76a; box-shadow: 0 3px 0 rgba(210,150,20,.32), inset 0 1px 0 #fff;
+  }
+  .ov-sb-top { display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; }
+  .ov-sb-grade { font-size: 19px; font-weight: 900; letter-spacing: -1.5px; color: #ffd43b; -webkit-text-stroke: 1px #a85a00; text-shadow: 0 2px 0 #8f4b00; }
+  .ov-sb-label { font-size: 14px; font-weight: 900; color: #8a4b00; letter-spacing: -.4px; }
+  .ov-sb-desc { font-size: 11px; font-weight: 800; color: #9a6a1e; letter-spacing: -.2px; }
+  .ov-sb-reward { font-size: 12px; font-weight: 900; color: #5a3405; letter-spacing: -.25px; word-break: keep-all; }
+  .ov-sb-reward b { color: #d9480f; }
+  .ov-sb-up { font-size: 12.5px; font-weight: 900; color: #b35c00; letter-spacing: -.2px; line-height: 1.1; }
+  .ov-sb-up b { color: #d9480f; letter-spacing: -1.5px; }
+  .ov-sb-old { color: #b0895a; letter-spacing: -1.5px; }
+  .ov-sb-boss { font-size: 11px; font-weight: 900; color: #a61e4d; letter-spacing: -.2px; word-break: keep-all; }
+  .ov-sb-boss b { color: #c2255c; }
+  .ov-sb-ms { font-size: 11px; font-weight: 900; color: #2b8a3e; letter-spacing: -.2px; }
   .ov-stage-art {
     position: relative;
     width: 100%;
@@ -3619,6 +3638,17 @@
   .lp-stars { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 900; color: #b06a00; background: #fff7dc; border: 1px solid #ffd58a; border-radius: 999px; padding: 3px 6px; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; }
   .lp-stars .lp-star-ico { color: #ffb703; font-size: 12px; line-height: 1; text-shadow: 0 1px 0 #b06a00; }
   .lp-stars b { color: #e8590c; }
+  /* ⭐ v4.5.1: ★ n / 174 뱃지 → 별 보상 모달 버튼 + 받을 보상 알림 점/반짝임 */
+  button.lp-stars { position: relative; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; box-shadow: 0 2px 0 rgba(200,140,20,.35); }
+  button.lp-stars:active { transform: translateY(1px); box-shadow: none; }
+  button.lp-stars.has-claim { border-color: #ff9f1a; background: #fff1c2; animation: lpStarGlow 1.2s ease-in-out infinite; }
+  @keyframes lpStarGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,170,30,0), 0 2px 0 rgba(200,140,20,.35); } 50% { box-shadow: 0 0 0 3px rgba(255,190,60,.5), 0 2px 0 rgba(200,140,20,.35); } }
+  .lp-star-dot {
+    display: none; position: absolute; top: -5px; right: -5px; width: 11px; height: 11px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffb3b3 0%, #ff4d4d 45%, #d1232c 100%);
+    box-shadow: 0 0 0 2px #fff, 0 0 8px rgba(255,60,60,.9); pointer-events: none;
+  }
+  .lp-star-dot.show { display: block; animation: missionDotPulse 1.1s ease-in-out infinite; }
 
   /* ---- 중앙 S자 스테이지 맵 영역 ---- */
   .lobby-mapwrap {
@@ -3778,14 +3808,24 @@
   .sm-node.is-cur .sm-mole { display: block; animation: smMoleBob 2.6s ease-in-out infinite; }
   @keyframes smMoleBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
 
+  /* ⭐ v4.5.1: 클리어한 노드 바로 아래 금빛 별 3칸 (★★★ / ★★☆ / ★☆☆) — 애니팡2처럼 또렷하게 */
   .sm-stars {
-    display: none; position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%);
-    align-items: center; gap: 1px; white-space: nowrap; line-height: 1; pointer-events: none;
-    filter: drop-shadow(0 1px 0 rgba(120,70,0,.4));
+    display: none; position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%);
+    align-items: center; justify-content: center; gap: 0; white-space: nowrap; line-height: 1; pointer-events: none; z-index: 4;
   }
-  .sm-stars i { font-style: normal; font-size: 13px; color: #c7d3df; }
-  .sm-stars i.on { color: #ffb703; text-shadow: 0 0 5px rgba(255,214,59,.9); }
-  .sm-node.is-clear:not(.is-cur) .sm-stars { display: inline-flex; }
+  .sm-stars i {
+    font-style: normal; width: 16px; text-align: center; font-size: 17px; font-weight: 900; line-height: 1;
+    color: #dbe6f1; -webkit-text-stroke: 1px #9db2c6; text-shadow: 0 1.5px 0 #8ea4ba;
+  }
+  .sm-stars i + i { margin-left: -2px; }
+  .sm-stars i.on {
+    color: #ffd21f; -webkit-text-stroke: 1px #a85a00;
+    text-shadow: 0 1.5px 0 #a85a00, 0 3px 0 #7f4400, 0 0 7px rgba(255,214,59,.85);
+  }
+  .sm-node.is-clear .sm-stars { display: inline-flex; }
+  /* 클리어한 판이 현재 판일 때: 커진 현재 노드 아래 별 자리에 맞추고, 겹치는 '무료 도전' 칩은 숨긴다 */
+  .sm-node.is-clear.is-cur .sm-stars { top: calc(100% + 10px); }
+  .sm-node.is-clear.is-cur .sm-sub { display: none; }
 
   .sm-sub {
     display: none; position: absolute; left: 50%; top: calc(100% + 12px); transform: translateX(-50%);
@@ -3957,6 +3997,36 @@
   .gold-exchange-btn.off, .gold-exchange-btn:disabled { filter: grayscale(.55); opacity: .65; cursor: default; }
   .gold-note { margin: 0; min-height: 15px; font-size: 11px; font-weight: 800; color: #b06a00; }
 
+  /* ⭐ v4.5.1 누적 별 보상 모달 */
+  .star-panel { max-width: 360px; }
+  .star-body { padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .star-top { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; font-weight: 900; color: #8a5a10; font-variant-numeric: tabular-nums; line-height: 1; }
+  .star-top-ico { color: #ffb703; font-size: 20px; text-shadow: 0 1px 0 #b06a00; }
+  .star-top b { color: #e8590c; font-size: 22px; }
+  .star-top-cap { margin-left: 6px; font-size: 11px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#ffb347,#f08c00); padding: 3px 8px; border-radius: 999px; }
+  .star-track { height: 12px; border-radius: 999px; background: #fff; border: 1.5px solid #f2d9a0; overflow: hidden; box-shadow: inset 0 1px 2px rgba(120,90,30,.18); }
+  .star-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#ff9f1a,#ffc83d 60%,#ffe98a); transition: width .4s ease; }
+  .star-guide { margin: 0; font-size: 11.5px; font-weight: 700; color: #6a7f97; text-align: center; line-height: 1.55; word-break: keep-all; }
+  .star-guide b { color: #b35c00; }
+  .star-list { display: flex; flex-direction: column; gap: 7px; }
+  .star-row { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid #e7edf3; background: #f7fafd; }
+  .star-row.can { border-color: #ffc94d; background: linear-gradient(180deg,#fffdf2,#fff3cc); box-shadow: 0 2px 0 rgba(220,160,30,.3); }
+  .star-row.claimed { opacity: .72; }
+  .star-row.final { border-color: #ffd9a0; }
+  .star-row-ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 16px; color: #ffd43b; background: #fff; border: 1.5px solid #f0d9a8; text-shadow: 0 1px 0 #b06a00; }
+  .star-row.can .star-row-ico { border-color: #ffb020; background: #fff7d6; }
+  .star-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .star-row-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: #17365c; letter-spacing: -.3px; white-space: nowrap; }
+  .star-row-reward { margin-left: auto; font-size: 11px; font-weight: 900; color: #b35c00; }
+  .star-row-progress { position: relative; height: 13px; border-radius: 999px; background: #e6eef6; overflow: hidden; }
+  .star-row-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg,#ffb347,#ffd43b); }
+  .star-row-count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 9.5px; font-weight: 900; color: #6a5220; letter-spacing: -.2px; }
+  .star-claim-btn { flex: none; min-width: 66px; height: 34px; padding: 0 9px; border-radius: 11px; border: 0; font-family: inherit; font-size: 11.5px; font-weight: 900; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .star-claim-btn:not(:disabled) { background: linear-gradient(180deg,#ffe066 0%,#ffb61e 100%); color: #4a2400; border: 1.5px solid #c77a00; box-shadow: 0 3px 0 #a85f00, inset 0 1px 0 rgba(255,255,255,.7); }
+  .star-claim-btn:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #a85f00; }
+  .star-claim-btn:disabled { background: #e3ebf2; color: #90a4b8; border: 1.5px solid #cfdae4; cursor: default; }
+  .star-claim-btn.done { background: #e8f7ec; color: #2b8a3e; border: 1.5px solid #b2e2c0; }
+
   .jump-panel { max-width: 360px; }
   .jump-list { padding: 2px 14px 16px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
   .jump-item { width: 100%; height: 48px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #cfe6fb; background: linear-gradient(180deg,#ffffff,#f4faff); display: flex; align-items: center; gap: 9px; font-family: inherit; cursor: pointer; box-shadow: 0 2px 0 rgba(120,170,220,.2); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -4114,7 +4184,7 @@
       <b class="lp-count"><span id="lobbyClearedCount">0</span> / <span id="lobbyStageTotal">58</span></b>
       <div class="lp-track"><div class="lp-fill" id="lobbyProgFill"></div></div>
       <b class="lp-pct" id="lobbyProgTxt">0%</b>
-      <span class="lp-stars" title="모은 별"><span class="lp-star-ico" aria-hidden="true">★</span><b id="lobbyStarTotal">0</b> / <span id="lobbyStarMax">174</span></span>
+      <button class="lp-stars" id="lobbyStarBtn" type="button" title="별 보상 보기" aria-label="별 보상"><span class="lp-star-ico" aria-hidden="true">★</span><b id="lobbyStarTotal">0</b> / <span id="lobbyStarMax">174</span><i class="lp-star-dot" id="lobbyStarDot" aria-hidden="true"></i></button>
     </div>
 
     <!-- 중앙 S자 스테이지 맵 (1판 아래 → 58판 위) + 플로팅 버튼 -->
@@ -4395,6 +4465,7 @@
         </div>
         <div class="ov-body">
           <div class="ov-stars" id="ovStars"></div>
+          <div class="ov-starbox" id="ovStarBox" style="display:none" aria-live="polite"></div>
           <div class="ov-stage-art">
             <div class="ov-sun" aria-hidden="true"></div>
             <div class="ov-hero" id="ovHero" aria-hidden="true"><img id="ovHeroImg" src="ov-clear-hero.png" alt="" draggable="false"></div>
@@ -4688,6 +4759,11 @@
     <div class="notice-list">
       <div class="notice-item">
         <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.5.1 — 별 1~3개 표시 &amp; 별 등급·누적 별 보상</b>
+        <span class="notice-desc">· 로비 스테이지 노드 바로 아래에 <b>금빛 별 1~3개</b>가 또렷하게 보여요!<br>· <b>★★★</b> 남은 시간 25초 이상 · 이어하기 없음 / <b>★★</b> 10~24초 / <b>★</b> 10초 미만 또는 이어하기 사용<br>· 별 보상: <b>★ 황금 +5</b> · <b>★★ 황금 +12 · 점수 +150</b> · <b>★★★ 황금 +25 · 점수 +400</b> — 재도전은 높아진 별만큼 <b>차액</b>만 지급<br>· 로비 상단 <b>★ n / 174</b>를 눌러 <b>30 · 60 · 100 · 150 · 174별</b> 누적 별 보상을 받아 보세요!</span>
+      </div>
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
         <b class="notice-title">골든 몰 v4.5.0 — 58판 확장 &amp; 살모사 중간 보스 3연전</b>
         <span class="notice-desc">· <b>58판</b>으로 확장! 초급 1~15 → <b>🐍 보스① 숲속 살모사(16)</b> → 중급 17~36 → <b>⚡ 보스② 번개 살모사(37)</b> → 고급 38~47 → <b>🐍 보스③ 까치살모사(48)</b> → 마스터 49~58(내 맵 1 수록 · 최종 보스)<br>· 살모사 보스는 <b>2칸 몸통</b> — 같은 층에서 보이면 <b>붉은 ! 예고</b> 뒤 <b>직선 돌진</b>!<br>· 보스③ 격파 시 <b>보너스 황금 30개</b> · 마스터는 60초 타이트·구덩이 탈출 단축·추격 +15%<br>· 스테이지 맵과 구간 이동이 58판에 맞게 넓어졌어요.</span>
       </div>
@@ -4723,6 +4799,22 @@
       <p class="gold-desc">스테이지에서 모은 황금 동전을 합산한 숫자예요.<br>황금 <b>50개</b>로 하트 <b>1개</b>를 충전할 수 있어요.</p>
       <button class="btn gold-exchange-btn" id="goldExchangeBtn" type="button">🪙 황금 50개로 ♥ 하트 +1</button>
       <p class="gold-note" id="goldSheetNote"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ⭐ 누적 별 보상 모달 (v4.5.1) -->
+<div class="modal hidden" id="starModal" role="dialog" aria-modal="true" aria-labelledby="starTitle">
+  <div class="modal-panel star-panel">
+    <div class="modal-head">
+      <h2 id="starTitle">⭐ 별 보상</h2>
+      <button class="modal-close" id="starCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="star-body">
+      <div class="star-top"><span class="star-top-ico" aria-hidden="true">★</span> <b id="starModalTotal">0</b> / <span id="starModalMax">174</span><span class="star-top-cap" id="starModalPct">0%</span></div>
+      <div class="star-track"><div class="star-fill" id="starModalFill"></div></div>
+      <p class="star-guide">스테이지를 클리어하면 별이 쌓여요.<br>별을 모으면 <b>황금·하트</b> 보상을 받을 수 있어요!</p>
+      <div class="star-list" id="starList"></div>
     </div>
   </div>
 </div>
@@ -4833,7 +4925,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.5.0';
+  const APP_VERSION = '4.5.1';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4869,6 +4961,7 @@
   const modeBox = document.getElementById('modeBox');
   const overlay = document.getElementById('overlay');
   const ovStars = document.getElementById('ovStars');
+  const ovStarBox = document.getElementById('ovStarBox');
   const ovTitle = document.getElementById('ovTitle');
   const ovDesc = document.getElementById('ovDesc');
   const ovMood = document.getElementById('ovMood');
@@ -4941,6 +5034,15 @@
   const lobbyClearedCount = document.getElementById('lobbyClearedCount');
   const lobbyStarTotal = document.getElementById('lobbyStarTotal');
   const lobbyStarMax = document.getElementById('lobbyStarMax');
+  const lobbyStarBtn = document.getElementById('lobbyStarBtn');
+  const lobbyStarDot = document.getElementById('lobbyStarDot');
+  const starModal = document.getElementById('starModal');
+  const starCloseBtn = document.getElementById('starCloseBtn');
+  const starList = document.getElementById('starList');
+  const starModalTotal = document.getElementById('starModalTotal');
+  const starModalMax = document.getElementById('starModalMax');
+  const starModalPct = document.getElementById('starModalPct');
+  const starModalFill = document.getElementById('starModalFill');
   const lobbyGoldPlus = document.getElementById('lobbyGoldPlus');
   const lobbyDockHeartBtn = document.getElementById('lobbyDockHeartBtn');
   const lobbySettingsBtn = document.getElementById('lobbySettingsBtn');
@@ -6199,6 +6301,7 @@
       achievements: {},              // { [id]: { unlocked: true, claimed: false, at: ts } }
       visitBonusDay: '',             // 🎁 오늘 첫 로비 입장 보너스 받은 날짜 키 (하루 1회)
       loginWelcomeClaimed: false,    // 🎉 정식 로그인 최초 1회 환영 보너스(♥ 5/5 + 🪙 20) 수령 여부
+      claimedStarMilestones: [],     // ⭐ v4.5.1: 수령한 누적 별 마일스톤(30/60/100/150/174별) 목록
       stageLayout: STAGE_LAYOUT_VER  // 🗺️ 진행도 레이아웃 버전 (58 = v4.5.0의 58판. 그보다 낮으면 31판 → 58판으로 1회 이전)
     };
   }
@@ -6311,6 +6414,10 @@
     p.version = 4;
     p.visitBonusDay = typeof raw.visitBonusDay === 'string' ? raw.visitBonusDay : '';
     p.loginWelcomeClaimed = !!raw.loginWelcomeClaimed;
+    // ⭐ v4.5.1: 누적 별 마일스톤 수령 목록 — 아는 마일스톤 숫자만 중복 없이 오름차순으로 유지
+    p.claimedStarMilestones = Array.isArray(raw.claimedStarMilestones)
+      ? Array.from(new Set(raw.claimedStarMilestones.map(Number).filter(n => STAR_MILESTONES.some(m => m.stars === n)))).sort((a, b) => a - b)
+      : [];
     p.stageLayout = STAGE_LAYOUT_VER;
     return p;
   }
@@ -6418,6 +6525,8 @@
     // 하루 1회 접속 보너스: 더 최근 날짜를 유지(어느 기기에서든 하루 한 번만) · 로그인 환영 보너스: 둘 중 하나라도 받았으면 수령 처리
     out.visitBonusDay = (local.visitBonusDay || '') >= (cloud.visitBonusDay || '') ? (local.visitBonusDay || '') : (cloud.visitBonusDay || '');
     out.loginWelcomeClaimed = !!(local.loginWelcomeClaimed || cloud.loginWelcomeClaimed);
+    // ⭐ v4.5.1: 수령한 누적 별 마일스톤은 합집합 (어느 기기에서 받았든 다시 받을 수 없게)
+    out.claimedStarMilestones = Array.from(new Set((local.claimedStarMilestones || []).concat(cloud.claimedStarMilestones || []))).sort((a, b) => a - b);
     // 닉네임: 로그인 계정 닉네임(hint) > 클라우드 닉네임 > 로컬 닉네임
     const hint = opts.nickname ? cleanNick(opts.nickname) : '';
     const cloudNick = (cloudRaw.nickname && cloudRaw.nickname !== '나') ? cleanNick(cloudRaw.nickname) : '';
@@ -6887,15 +6996,148 @@
     return Object.keys(profile.stages).reduce((sum, k) => sum + (profile.stages[k].stars || 0), 0);
   }
 
-  // 별 기준: 클리어 시 남은 시간 또는 점수.
-  //   ★★★ : 남은 시간 20초 이상 또는 최종 점수 1,500점 이상
-  //   ★★  : 남은 시간 8초 이상 또는 최종 점수 1,000점 이상
-  //   ★   : 클리어
-  function calcStars(cleared, timeLeftAtClear, finalScore) {
+  // ⭐ v4.5.1 별 기준 — 클리어 시 '남은 시간'과 '이어하기(+15초) 사용 여부'만 본다.
+  //   ★★★ : 남은 시간 25초 이상 AND 이어하기 미사용
+  //   ★★  : 남은 시간 10초 이상 ~ 24초 이하 (이어하기 미사용)
+  //   ★   : 남은 시간 10초 미만 OR 이어하기 사용 (아슬아슬 클리어)
+  function calcStars(cleared, timeLeftAtClear, continuedUsed) {
     if (!cleared) return 0;
-    if (timeLeftAtClear >= 20 || finalScore >= 1500) return 3;
-    if (timeLeftAtClear >= 8 || finalScore >= 1000) return 2;
+    if (continuedUsed) return 1;
+    const t = Number(timeLeftAtClear) || 0;
+    if (t >= 25) return 3;
+    if (t >= 10) return 2;
     return 1;
+  }
+  // ⭐ v4.5.1 별 등급별 차등 보상 (등급 인덱스 = 별 개수 1~3)
+  const STAR_REWARDS = [
+    null,
+    { gold: 5, score: 0, label: '아슬아슬 클리어', desc: '남은 시간 10초 미만 또는 이어하기 사용' },
+    { gold: 12, score: 150, label: '알찬 클리어', desc: '남은 시간 10~24초' },
+    { gold: 25, score: 400, label: '완벽 클리어', desc: '남은 시간 25초 이상 · 이어하기 없음' }
+  ];
+  function starRewardOf(stars) {
+    return STAR_REWARDS[Math.max(0, Math.min(3, stars | 0))] || { gold: 0, score: 0, label: '', desc: '' };
+  }
+  function starText(n) {
+    n = Math.max(0, Math.min(3, n | 0));
+    return '★'.repeat(n) + '☆'.repeat(3 - n);
+  }
+  // 클리어 별 보상 — 최초 클리어는 그 등급 보상 전액, 재도전은 기존 최고 별보다 높아졌을 때만 차액 지급 (중복 파밍 방지)
+  function grantStarReward(prevStars, newStars) {
+    const before = starRewardOf(prevStars);
+    const after = starRewardOf(newStars);
+    const baseGold = prevStars > 0 ? before.gold : 0;
+    const baseScore = prevStars > 0 ? before.score : 0;
+    const gold = Math.max(0, after.gold - baseGold);
+    const bonusScore = Math.max(0, after.score - baseScore);
+    if (gold > 0) profile.totalGold = (profile.totalGold || 0) + gold;
+    return {
+      prevStars, newStars, gold, score: bonusScore,
+      upgraded: prevStars > 0 && newStars > prevStars,
+      firstClear: !(prevStars > 0),
+      label: after.label, desc: after.desc
+    };
+  }
+  // ⭐ v4.5.1 누적 별 마일스톤 보상 (총 174별 = 58판 × 3별)
+  const STAR_MILESTONES = [
+    { stars: 30, gold: 50, hearts: 1 },
+    { stars: 60, gold: 80, hearts: 2 },
+    { stars: 100, gold: 120, hearts: 3 },
+    { stars: 150, gold: 180, hearts: 5 },
+    { stars: 174, gold: 300, hearts: 5, badge: true }
+  ];
+  const STAR_MILESTONE_HEART_SCORE = 200;   // 하트가 가득 차 못 받은 하트 1개 → +200점 대체 (기존 하트 규칙)
+  function starMilestoneClaimed(stars) {
+    return Array.isArray(profile.claimedStarMilestones) && profile.claimedStarMilestones.indexOf(stars) >= 0;
+  }
+  function starMilestoneClaimable() {
+    const got = totalStars();
+    return STAR_MILESTONES.filter(m => got >= m.stars && !starMilestoneClaimed(m.stars));
+  }
+  function starMilestoneNext() {
+    const got = totalStars();
+    return STAR_MILESTONES.find(m => got < m.stars) || null;
+  }
+  function starMilestoneRewardText(m) {
+    return `🪙 +${m.gold}` + (m.hearts ? ` · ♥ +${m.hearts}` : '');
+  }
+  function updateStarBadge() {
+    if (!lobbyStarBtn) return;
+    const n = starMilestoneClaimable().length;
+    if (lobbyStarDot) lobbyStarDot.classList.toggle('show', n > 0);
+    lobbyStarBtn.classList.toggle('has-claim', n > 0);
+    const total = STAGES.length * 3;
+    lobbyStarBtn.setAttribute('aria-label', n > 0 ? `별 보상 (받을 보상 ${n}개) — ★ ${totalStars()} / ${total}` : `별 보상 — ★ ${totalStars()} / ${total}`);
+  }
+  // ⭐ v4.5.1: 누적 별 마일스톤 보상 수령 — 중복 수령 차단, 하트가 가득 차면 하트 1개당 +200점 대체
+  async function claimStarMilestone(stars) {
+    const m = STAR_MILESTONES.find(x => x.stars === stars);
+    if (!m) return false;
+    if (totalStars() < m.stars) { showToast(`별이 ${m.stars - totalStars()}개 더 필요해요`); return false; }
+    if (starMilestoneClaimed(stars)) { showToast('이미 수령한 별 보상이에요'); return false; }
+    if (!Array.isArray(profile.claimedStarMilestones)) profile.claimedStarMilestones = [];
+    profile.claimedStarMilestones.push(stars);
+    profile.claimedStarMilestones.sort((a, b) => a - b);
+    refreshHearts();
+    profile.totalGold = (profile.totalGold || 0) + m.gold;
+    let heartTxt = '';
+    if (m.hearts > 0) {
+      const room = Math.max(0, MAX_HEARTS - profile.hearts);
+      const give = Math.min(room, m.hearts);
+      profile.hearts += give;
+      if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+      const over = m.hearts - give;
+      if (over > 0) {
+        const overScore = over * STAR_MILESTONE_HEART_SCORE;
+        const wk = ensureWeekly();
+        wk.score += overScore;
+        wk.best = Math.max(wk.best || 0, wk.score);
+        heartTxt += ` · 하트 만땅 → +${overScore}점 대체`;
+      }
+      if (give > 0) heartTxt = ` · ♥ 하트 +${give}` + heartTxt;
+    }
+    await persist();
+    SoundFX.unlock();
+    SoundFX.play('bonus');
+    vibrate([20, 30, 20]);
+    if (m.badge) queueToast(`🏆 ★ ${m.stars} / ${STAGES.length * 3} 올클리어! 특별 배지 획득 · 🪙 황금 +${m.gold}${heartTxt}`, 3600);
+    else queueToast(`⭐ ${m.stars}별 달성 보상! 🪙 황금 +${m.gold}${heartTxt}`, 2800);
+    renderStarModal();
+    updateHeartUI();
+    updateStarBadge();
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
+    return true;
+  }
+  function renderStarModal() {
+    if (!starList) return;
+    const got = totalStars();
+    const max = STAGES.length * 3;
+    const pctAll = Math.min(100, Math.round((got / max) * 100));
+    if (starModalTotal) starModalTotal.textContent = String(got);
+    if (starModalMax) starModalMax.textContent = String(max);
+    if (starModalPct) starModalPct.textContent = `${pctAll}%`;
+    if (starModalFill) starModalFill.style.width = `${pctAll}%`;
+    const next = starMilestoneNext();
+    starList.innerHTML = STAR_MILESTONES.map(m => {
+      const claimed = starMilestoneClaimed(m.stars);
+      const can = got >= m.stars && !claimed;
+      const cur = Math.min(got, m.stars);
+      const pct = Math.round((cur / m.stars) * 100);
+      const btn = claimed ? '수령 완료 ✓' : can ? '받기' : '잠김';
+      const isNext = !!(next && next.stars === m.stars);
+      return `<div class="star-row${can ? ' can' : ''}${claimed ? ' claimed' : ''}${m.badge ? ' final' : ''}${isNext ? ' next' : ''}">` +
+        `<span class="star-row-ico" aria-hidden="true">${m.badge ? '🏆' : '★'}</span>` +
+        `<div class="star-row-main">` +
+        `<div class="star-row-title">${m.stars}별${m.badge ? ' 올클리어' : ''}<span class="star-row-reward">${starMilestoneRewardText(m)}</span></div>` +
+        `<div class="star-row-progress"><div class="star-row-fill" style="width:${pct}%"></div><span class="star-row-count">${cur} / ${m.stars}</span></div>` +
+        `</div>` +
+        `<button class="star-claim-btn${claimed ? ' done' : ''}" type="button" data-star-claim="${m.stars}"${can ? '' : ' disabled'}>${btn}</button>` +
+        `</div>`;
+    }).join('');
+  }
+  function openStarModal() {
+    renderStarModal();
+    openModal(starModal);
   }
 
   async function recordResult({ stage, cleared, stars, finalScore }) {
@@ -7377,6 +7619,7 @@
     refreshHearts();
     ensureDaily();
     updateMissionBadge();
+    updateStarBadge();
     const h = profile.hearts;
     const spans = lobbyHeartRow.children;
     for (let i = 0; i < spans.length; i++) {
@@ -7876,6 +8119,7 @@
     // 🗺️ v4.4.0: S자 스테이지 맵 노드 상태(클리어·현재·잠김·별)와 구간 칩을 갱신
     renderStageMap(ci);
     updateNoticeBadge();     // 📢 공지 미확인 빨간 점
+    updateStarBadge();       // ⭐ v4.5.1 별 보상 받을 수 있으면 ★ n/174에 빨간 점
     updateGoldSheetUI();     // 🪙 황금 교환 모달 상태
     if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
     renderLobbyRankList();
@@ -9763,13 +10007,49 @@
     if (r.cleared) {
       const isLast = r.stage >= STAGES.length - 1;
       const heartNote = currentRunFree ? `무료 재도전 ♥${profile.hearts}/${MAX_HEARTS}` : '클리어 ♥+1';
-      let html = `보너스 <b>+${fmt(r.timeBonus)}</b> · ${heartNote}`;
-      if (r.bonusGold) html += ` · 🐍 보스 격파 보너스 황금 +${r.bonusGold}`;
+      let html = `시간 보너스 <b>+${fmt(r.timeBonus)}</b> · ${heartNote}`;
       if (isLast) html += ' · 🏆 전체 클리어!';
       return html;
     }
     const costNote = currentRunFree ? '무료 재도전' : '하트 1개 소모';
     return `${r.failReasonHtml || ''} · ${costNote} (♥ ${profile.hearts}/${MAX_HEARTS})`;
+  }
+
+  // ⭐ v4.5.1 클리어 팝업 별 보상 카드 — 획득 별(★★★/★★☆/★☆☆)·등급 라벨/설명·지급 황금(차액 안내)·보스 보너스 별도 합산
+  function renderStarBox(r) {
+    if (!ovStarBox) return;
+    if (!r || !r.cleared) { ovStarBox.style.display = 'none'; ovStarBox.innerHTML = ''; return; }
+    const sr = r.starReward;
+    if (!sr) {   // 🧪 테스트 플레이: 보상 없음
+      ovStarBox.style.display = '';
+      ovStarBox.innerHTML = `<div class="ov-sb-top"><span class="ov-sb-grade">${starText(r.stars)}</span><span class="ov-sb-label">테스트 플레이 · 보상 없음</span></div>`;
+      return;
+    }
+    const after = starRewardOf(sr.newStars);
+    let rewardLine;
+    let upgradeLine = '';
+    if (sr.upgraded) {
+      upgradeLine = `<div class="ov-sb-up">별 업그레이드! <span class="ov-sb-old">${starText(sr.prevStars)}</span> → <b>${starText(sr.newStars)}</b></div>`;
+      rewardLine = `🪙 황금 <b>+${sr.gold}</b> · ⭐ 점수 보너스 <b>+${sr.score}</b>`;
+    } else if (sr.firstClear) {
+      rewardLine = `🪙 황금 <b>+${sr.gold}</b> · ⭐ 점수 보너스 <b>+${sr.score}</b>`;
+    } else {
+      rewardLine = `최고 별 <b>${starText(sr.prevStars)}</b> 유지 · 추가 황금 없음`;
+    }
+    let html = `<div class="ov-sb-top"><span class="ov-sb-grade">${starText(sr.newStars)}</span><span class="ov-sb-label">${escHtml(after.label)}</span></div>` +
+      `<div class="ov-sb-desc">${escHtml(after.desc)}</div>` + upgradeLine +
+      `<div class="ov-sb-reward">${rewardLine}</div>`;
+    if (r.bonusGold) {
+      const bossName = (r.stage >= 0 && STAGES[r.stage] && STAGES[r.stage].boss) ? STAGES[r.stage].boss.label : '보스';
+      const totalStarGold = (sr.gold || 0);
+      html += `<div class="ov-sb-boss">🐍 ${escHtml(bossName)} 격파 보너스 황금 <b>+${r.bonusGold}</b> (별도)` +
+        (totalStarGold > 0 ? ` · 합산 황금 <b>+${totalStarGold + r.bonusGold}</b>` : '') + `</div>`;
+    }
+    if (r.newMilestone) {
+      html += `<div class="ov-sb-ms">🎁 ★ ${r.newMilestone}별 달성! 로비 ★ 보상에서 받아 보세요</div>`;
+    }
+    ovStarBox.style.display = '';
+    ovStarBox.innerHTML = html;
   }
 
   // 결과 팝업 진행률/보상 바 — 모은 별(전체 별 대비)으로 4칸을 채운다
@@ -9814,6 +10094,7 @@
     const snapshotBefore = JSON.stringify(profile);   // '광고 보고 이어하기' 시 기록을 되돌리기 위한 스냅샷
     let finalScore = score;
     let stars = 0;
+    let starReward = null;
     const timeAtEnd = Math.max(0, timeLeft);
     const timeBonus = cleared ? Math.ceil(timeAtEnd) * 10 : 0;
     // 🐍 v4.5.0: 보스③(48판) 격파 시 보너스 황금 30개 지급
@@ -9824,9 +10105,17 @@
     }
 
     if (cleared) {
+      // ⭐ v4.5.1: 별 판정은 남은 시간(+이어하기 사용 여부)만 본다 → 점수 보너스를 더하기 전에 계산
+      stars = calcStars(true, timeAtEnd, continuedThisStage);
       finalScore += timeBonus;
+      if (!customStage) {
+        // ⭐ v4.5.1 별 등급별 차등 보상 — 최초 클리어는 전액, 재도전은 기존 별보다 높아졌을 때 차액만 (중복 파밍 방지)
+        const prevRecord = stageRecord(stageIdx);
+        const prevStars = (prevRecord && prevRecord.clears > 0) ? (prevRecord.stars || 0) : 0;
+        starReward = grantStarReward(prevStars, stars);
+        finalScore += starReward.score;
+      }
       score = finalScore;
-      stars = calcStars(true, timeAtEnd, finalScore);
       if (!currentRunFree && !customStage) await refundHeart(); // 클리어 시 사용한 하트 1개 반환 → 실질 소모 없음 (무료 재도전·테스트 플레이는 차감·반환 없음)
     }
 
@@ -9843,6 +10132,7 @@
       overlay.classList.toggle('is-fail', !cleared);
       ovStars.style.display = cleared ? '' : 'none';
       ovStars.innerHTML = starsHtml(stars);
+      renderStarBox(lastResult);
       ovTitle.textContent = cleared ? '테스트 플레이 성공! 🎉' : `테스트 플레이 · ${failTitle}`;
       ovDesc.innerHTML = cleared
         ? `맵 <b>${escHtml(customStage.name)}</b>에 <b>검증됨 ✓</b> 배지가 기록되었어요<br>하트·랭킹·진행도에는 반영되지 않아요`
@@ -9860,14 +10150,22 @@
       return;
     }
 
+    const msBefore = cleared ? starMilestoneClaimable().map(m => m.stars).join(',') : '';
     await recordResult({ stage: stageIdx, cleared, stars, finalScore });
     finishing = false;
+    let newMilestone = null;
+    if (cleared) {
+      const nowClaimable = starMilestoneClaimable();
+      const prevSet = msBefore ? msBefore.split(',') : [];
+      const hit = nowClaimable.find(m => prevSet.indexOf(String(m.stars)) < 0);
+      if (hit) newMilestone = hit.stars;
+    }
 
     const isLast = stageIdx >= STAGES.length - 1;
     lastResult = {
       cleared, stage: stageIdx, finalScore, timeBonus, timeAtEnd, stars,
       failTitle: failTitle || '', failReasonHtml: failReasonHtml || '',
-      doubled: false, bonusGold
+      doubled: false, bonusGold, starReward, newMilestone
     };
     preResultProfile = cleared ? null : snapshotBefore;
 
@@ -9875,6 +10173,7 @@
     overlay.classList.toggle('is-fail', !cleared);
     ovStars.style.display = cleared ? '' : 'none';
     ovStars.innerHTML = starsHtml(stars);
+    renderStarBox(lastResult);
     let btnText = '로비로';
     let nextAttr = 'lobby';
     if (cleared) {
@@ -9977,7 +10276,8 @@
     const doubled = base * 2;
     r.doubled = true;
     r.finalScore = doubled;
-    const newStars = calcStars(true, r.timeAtEnd, doubled);
+    // ⭐ v4.5.1: 별은 남은 시간·이어하기 여부로만 정해지므로 점수 2배로 별이 바뀌지 않는다 (추가 별 보상 없음)
+    const newStars = calcStars(true, r.timeAtEnd, continuedThisStage);
     r.stars = Math.max(r.stars, newStars);
     score = doubled;
 
@@ -9995,6 +10295,7 @@
     pushRankingScore();
     ovStars.innerHTML = starsHtml(r.stars);
     ovDesc.innerHTML = resultDescHtml(r);
+    renderStarBox(r);
     if (ovScore) ovScore.textContent = fmt(doubled);
     updateOverlayRewardBar();
     renderResultAdActions();
@@ -12204,6 +12505,7 @@
     closeModal(missionModal);
     if (noticeModal) closeModal(noticeModal);
     if (goldModal) closeModal(goldModal);
+    if (starModal) closeModal(starModal);
     if (lobbySettingsModal) closeModal(lobbySettingsModal);
     if (lobbyJumpModal) closeJumpModal();
     vsRivalId = null;
@@ -13178,6 +13480,15 @@
   if (goldModal) goldModal.addEventListener('click', (e) => { if (e.target === goldModal) closeModal(goldModal); });
   if (goldExchangeBtn) goldExchangeBtn.addEventListener('click', exchangeGoldForHeart);
   if (lobbyDockHeartBtn) lobbyDockHeartBtn.addEventListener('click', () => { refreshHearts(); updateHeartUI(); openHeartModal(); });
+  // ⭐ v4.5.1: ★ n / 174 뱃지 → 별 보상 모달 · 수령 버튼
+  if (lobbyStarBtn) lobbyStarBtn.addEventListener('click', openStarModal);
+  if (starCloseBtn) starCloseBtn.addEventListener('click', () => closeModal(starModal));
+  if (starModal) starModal.addEventListener('click', (e) => { if (e.target === starModal) closeModal(starModal); });
+  if (starList) starList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-star-claim]');
+    if (!btn || btn.disabled) return;
+    claimStarMilestone(Number(btn.dataset.starClaim));
+  });
   if (lobbyNoticeBtn) lobbyNoticeBtn.addEventListener('click', openNoticeModal);
   if (noticeCloseBtn) noticeCloseBtn.addEventListener('click', () => closeModal(noticeModal));
   if (noticeModal) noticeModal.addEventListener('click', (e) => { if (e.target === noticeModal) closeModal(noticeModal); });

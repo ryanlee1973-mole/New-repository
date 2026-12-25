@@ -333,6 +333,14 @@
   .board-wrap.fox-alert .chase-frame {
     animation: foxFramePulse 0.9s ease-in-out infinite;
   }
+  .board-wrap.boss-alert { border-color: #ff3b30; }
+  .board-wrap.boss-alert .chase-frame {
+    animation: bossFramePulse 0.24s ease-in-out infinite;
+  }
+  @keyframes bossFramePulse {
+    0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,59,48,0.65), inset 0 0 22px rgba(255,59,48,0.30); }
+    50% { box-shadow: inset 0 0 0 7px rgba(255,80,60,0.95), inset 0 0 46px rgba(255,40,30,0.60); }
+  }
   @keyframes foxFramePulse {
     0%, 100% { box-shadow: inset 0 0 0 3px rgba(255,183,3,0.55), inset 0 0 20px rgba(255,150,30,0.25); }
     50% { box-shadow: inset 0 0 0 6px rgba(255,196,54,0.9), inset 0 0 40px rgba(255,140,20,0.50); }
@@ -1813,6 +1821,7 @@
   .ms-row.done.claimed .ms-btn { background: #3d2e24; color: #a8e6a1; box-shadow: none; }
   .hint b.t-hard { color: #c9b8a2; }
   .hint b.t-one { color: #8ecae6; }
+  .hint b.t-boss { color: #ff8787; }
 
   /* 우정 선물 연출 */
   .lobby-gift {
@@ -3593,7 +3602,7 @@
   .pill-plus:active { transform: translateY(1px); box-shadow: 0 0 0 1.5px #d98a00, 0 0 0 rgba(150,90,0,.35); }
   .lt-heart .pill-plus { background: radial-gradient(circle at 35% 25%, #ffd3de 0%, #ff86a6 40%, #ef4370 100%); box-shadow: 0 0 0 1.5px #e85a86, 0 2px 0 rgba(160,30,70,.35); }
 
-  /* ---- 상단 진행 바 배너 (전체 클리어 x / 31 · 진행 막대 · 별 합계) ---- */
+  /* ---- 상단 진행 바 배너 (전체 클리어 x / 58 · 진행 막대 · 별 합계) ---- */
   .lobby-progress {
     flex: none; display: flex; align-items: center; gap: 5px; min-width: 0; height: 38px; padding: 0 9px 0 7px;
     border-radius: 16px;
@@ -3675,6 +3684,7 @@
   .sm-chip.tier-mid { background: linear-gradient(180deg,#4fd1c5,#0e9384); }
   .sm-chip.tier-high { background: linear-gradient(180deg,#ffb07a,#e8590c); }
   .sm-chip.tier-master { background: linear-gradient(180deg,#b197fc,#7048e8); }
+  .sm-chip.tier-boss { background: linear-gradient(180deg,#ff8fa3,#c2255c); box-shadow: 0 2px 0 rgba(120,20,50,.3), 0 0 0 2px #ffd43b, 0 4px 12px rgba(160,30,60,.28); }
 
   .sm-node {
     position: absolute; left: calc(50% + var(--dx, 0%)); transform: translateX(-50%);
@@ -3706,6 +3716,36 @@
     color: #eef3f8;
   }
   .sm-node.is-lock .sm-num { opacity: .92; }
+  /* 🐍 v4.5.0 보스 노드(16·37·48·58판): 붉은/금 테두리 + 🐍 뱃지 */
+  .sm-node.is-boss .sm-disc {
+    background: linear-gradient(180deg,#fff5f6 0%,#ffd0da 52%,#ff8fa8 100%);
+    box-shadow: 0 0 0 2px #e03131, 0 0 0 4px #ffd43b, 0 4px 0 #9c1c3f, 0 6px 14px rgba(160,30,60,.35);
+    color: #8a1030;
+  }
+  .sm-node.is-boss.is-clear .sm-disc {
+    background: linear-gradient(180deg,#fff8c9 0%,#ffd84d 55%,#f5a623 100%);
+    box-shadow: 0 0 0 2px #e03131, 0 0 0 4px #ffd43b, 0 4px 0 #9c1c3f, 0 6px 14px rgba(160,30,60,.35);
+    color: #5a1a05;
+  }
+  .sm-node.is-boss.is-lock .sm-disc {
+    background: linear-gradient(180deg,#d9c6cc 0%,#ab939b 52%,#806a72 100%);
+    box-shadow: 0 0 0 2px #a61e4d, 0 0 0 4px #d9b24a, 0 4px 0 #5e4a52, 0 6px 10px rgba(50,30,40,.25);
+    color: #f6eef0;
+  }
+  .sm-node.is-boss.is-cur .sm-disc {
+    background: linear-gradient(180deg,#fff0f3 0%,#ff9fb4 42%,#e03131 100%);
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 3px #ffd43b, 0 0 0 6px #e03131, 0 0 26px 10px rgba(255,120,90,.85), 0 6px 0 #9c1c3f, 0 10px 18px rgba(90,20,30,.4);
+    color: #fff;
+  }
+  .sm-boss {
+    display: none; position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; border: 2px solid #e03131; box-shadow: 0 2px 4px rgba(120,20,40,.35);
+    align-items: center; justify-content: center; font-size: 13px; line-height: 1; z-index: 4; pointer-events: none;
+  }
+  .sm-node.is-boss .sm-boss { display: flex; }
+  .sm-node.is-boss.is-cur .sm-boss { right: -12px; top: -12px; width: 28px; height: 28px; font-size: 15px; animation: smBossPulse 1.1s ease-in-out infinite; }
+  @keyframes smBossPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
   /* 현재 도전 판: 크게 강조된 파랑/금빛 글로우 */
   .sm-node.is-cur { z-index: 5; }
   .sm-node.is-cur .sm-disc {
@@ -3922,6 +3962,9 @@
   .jump-item { width: 100%; height: 48px; padding: 0 12px; border-radius: 14px; border: 1.5px solid #cfe6fb; background: linear-gradient(180deg,#ffffff,#f4faff); display: flex; align-items: center; gap: 9px; font-family: inherit; cursor: pointer; box-shadow: 0 2px 0 rgba(120,170,220,.2); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .jump-item:active { transform: translateY(2px); }
   .jump-item.cur { border-color: #2f90ea; background: linear-gradient(180deg,#eef8ff,#d9eeff); }
+  .jump-item.is-boss { border-color: #ffc9d4; background: linear-gradient(180deg,#fff8f9,#ffe9ee); }
+  .jump-item.is-boss .ji-name, .jump-item.is-boss .ji-range { color: #a61e4d; }
+  .jump-item.is-boss.cur { border-color: #e03131; background: linear-gradient(180deg,#fff0f3,#ffd9e1); }
   .jump-item .ji-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; flex: none; }
   .jump-item .ji-name { font-size: 13.5px; font-weight: 900; color: #17365c; }
   .jump-item .ji-range { margin-left: auto; font-size: 11px; font-weight: 800; color: #6a8fb5; }
@@ -4065,16 +4108,16 @@
       </div>
     </div>
 
-    <!-- 상단 진행 바 배너: 전체 클리어 x / 31 + 진행 막대 + 모은 별 -->
+    <!-- 상단 진행 바 배너: 전체 클리어 x / 58 + 진행 막대 + 모은 별 -->
     <div class="lobby-progress" aria-label="전체 클리어 진행률">
       <span class="lp-label">전체 클리어</span>
-      <b class="lp-count"><span id="lobbyClearedCount">0</span> / <span id="lobbyStageTotal">31</span></b>
+      <b class="lp-count"><span id="lobbyClearedCount">0</span> / <span id="lobbyStageTotal">58</span></b>
       <div class="lp-track"><div class="lp-fill" id="lobbyProgFill"></div></div>
       <b class="lp-pct" id="lobbyProgTxt">0%</b>
-      <span class="lp-stars" title="모은 별"><span class="lp-star-ico" aria-hidden="true">★</span><b id="lobbyStarTotal">0</b> / <span id="lobbyStarMax">93</span></span>
+      <span class="lp-stars" title="모은 별"><span class="lp-star-ico" aria-hidden="true">★</span><b id="lobbyStarTotal">0</b> / <span id="lobbyStarMax">174</span></span>
     </div>
 
-    <!-- 중앙 S자 스테이지 맵 (1판 아래 → 31판 위) + 플로팅 버튼 -->
+    <!-- 중앙 S자 스테이지 맵 (1판 아래 → 58판 위) + 플로팅 버튼 -->
     <div class="lobby-mapwrap">
       <div class="lobby-mapscroll" id="lobbyMapScroll">
         <div class="stage-map-canvas" id="stageMapCanvas"></div>
@@ -4292,7 +4335,7 @@
         <button class="help-btn" id="helpBtn" type="button" aria-label="튜토리얼 다시 보기" title="조작 안내 다시 보기">?</button>
         <button class="mute-btn" id="muteBtn" type="button" aria-label="효과음 음소거" aria-pressed="false" title="효과음 켜기/끄기">🔊</button>
         <div class="heart-chip" id="heartChip" title="하트 (10분마다 1개 회복)">♥ <b id="heartMini">5/5</b></div>
-        <button class="stage-badge" id="stageLabel" type="button" title="로비로 돌아가기" aria-label="로비로 돌아가기">🏠 튜토리얼 (1/31)</button>
+        <button class="stage-badge" id="stageLabel" type="button" title="로비로 돌아가기" aria-label="로비로 돌아가기">🏠 초급 1 (1/58)</button>
       </div>
     </div>
     <div class="stats">
@@ -4643,6 +4686,11 @@
       <button class="modal-close" id="noticeCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="notice-list">
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.5.0 — 58판 확장 &amp; 살모사 중간 보스 3연전</b>
+        <span class="notice-desc">· <b>58판</b>으로 확장! 초급 1~15 → <b>🐍 보스① 숲속 살모사(16)</b> → 중급 17~36 → <b>⚡ 보스② 번개 살모사(37)</b> → 고급 38~47 → <b>🐍 보스③ 까치살모사(48)</b> → 마스터 49~58(내 맵 1 수록 · 최종 보스)<br>· 살모사 보스는 <b>2칸 몸통</b> — 같은 층에서 보이면 <b>붉은 ! 예고</b> 뒤 <b>직선 돌진</b>!<br>· 보스③ 격파 시 <b>보너스 황금 30개</b> · 마스터는 60초 타이트·구덩이 탈출 단축·추격 +15%<br>· 스테이지 맵과 구간 이동이 58판에 맞게 넓어졌어요.</span>
+      </div>
       <button class="notice-item tap" id="noticeEventItem" type="button" aria-label="반려동물과 사진 찍기 이벤트 — 이벤트 팝업 열기">
         <span class="notice-tag event">이벤트</span>
         <b class="notice-title">반려동물과 사진 찍기 이벤트 (12.25 ~ 12.31)</b>
@@ -4785,7 +4833,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.4.3';
+  const APP_VERSION = '4.5.0';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -5727,10 +5775,18 @@
   // 후반 30초: 30초 경고와 함께 추격 전환 + 가속.
   // 2026-12-19: 방해꾼 이동 속도 전체를 약 10% 상향(1.1x) — 타입별 상대 배율과 0.8x 순찰 비율은 그대로.
   const ENEMY_SPEED_BOOST = 1.1;
+  // 🐍 v4.5.0: 살모사 중간 보스 3종 — 2칸 몸통(머리 + 쇠사슬 무늬 몸통 + 꼬리) 보스 방해꾼
+  //   · viper  : 숲속 살모사 — 느린 순찰(0.65x), 돌진 없음
+  //   · bolt   : 번개 살모사 — 같은 층 시야(7칸) 진입 시 0.5초 붉은 ! 예고 → 직선 돌진 6칸
+  //   · magpie : 까치살모사 — 돌진 예고 0.3초 · 직선 돌진 7칸 (광폭)
+  //   bodyLen=2 → 머리(e.x,e.y) + 몸통(e.bodyX,e.bodyY) 두 칸을 차지한다.
   const ENEMY_TYPES = {
     cat:    { emoji: '🐱', label: '고양이', color: '#ff8787', speedMul: 1.0 },
     badger: { emoji: '🦡', label: '오소리', color: '#adb5bd', speedMul: 1.2 },
-    fox:    { emoji: '🦊', label: '여우',   color: '#ff922b', speedMul: 1.3 }
+    fox:    { emoji: '🦊', label: '여우',   color: '#ff922b', speedMul: 1.3 },
+    viper:  { emoji: '🐍', label: '숲속 살모사', color: '#7aa33f', speedMul: 0.65, bodyLen: 2, sight: 0, dashWarn: 0, dashCells: 0, dashInterval: 0.09, dashCd: 0 },
+    bolt:   { emoji: '⚡', label: '번개 살모사', color: '#4dabf7', speedMul: 0.88, bodyLen: 2, sight: 7, dashWarn: 0.5, dashCells: 6, dashInterval: 0.085, dashCd: 2.6 },
+    magpie: { emoji: '🐍', label: '까치살모사', color: '#d6336c', speedMul: 0.96, bodyLen: 2, sight: 8, dashWarn: 0.3, dashCells: 7, dashInterval: 0.075, dashCd: 1.7 }
   };
   const PATROL_BASE_INTERVAL = (0.50 / 0.8) / ENEMY_SPEED_BOOST; // 0.568초/칸 (고양이 1.0x · 0.8배 순찰 · 1.1x 상향)
   const CHASE_BASE_INTERVAL = 0.30 / ENEMY_SPEED_BOOST;          // 0.273초/칸 (고양이 1.0x 추격 · 1.1x 상향)
@@ -5738,9 +5794,15 @@
   // ===== 구덩이(함정) 규칙 — 로드 러너식 + 황금 두더지 고유 =====
   const HOLE_LIFE = 5.5;   // 파놓은 구덩이가 흙으로 다시 굳는 시간
   // 구덩이에서 기어 올라오기까지 걸리는 시간 — 🐱 고양이 > 🦡 오소리 > 🦊 여우 순으로 빨라진다 (모두 구덩이가 굳기 전에 탈출)
-  const TRAP_TIMES = { cat: 3.8, badger: 2.4, fox: 1.5 };
+  const TRAP_TIMES = { cat: 3.8, badger: 2.4, fox: 1.5, viper: 1.2, bolt: 0.9, magpie: 0.55 };
   const TRAP_TIME = TRAP_TIMES.cat;   // 기본값(고양이 = 가장 느린 탈출)
-  function trapTimeFor(type) { return TRAP_TIMES[type] || TRAP_TIME; }
+  // 스테이지별 보정(마스터 49~58: 구덩이 탈출 시간 단축 + 추격 속도 +15%) — loadStage 에서 채운다
+  let stageMods = null;
+  function trapTimeFor(type) {
+    if (stageMods && stageMods.trapTimes && stageMods.trapTimes[type]) return stageMods.trapTimes[type];
+    return TRAP_TIMES[type] || TRAP_TIME;
+  }
+  function chaseSpeedMul() { return (stageMods && stageMods.chaseSpeedMul) ? stageMods.chaseSpeedMul : 1; }
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
   // ===== 걷기 · 파기 애니메이션 =====
@@ -5944,107 +6006,112 @@
     return pairs.map(([slot, type]) => ({ ...ENEMY_SLOTS[slot], type }));
   }
   function enemiesLegend(enemies) {
-    const kinds = [['cat', '🐱 고양이'], ['badger', '🦡 오소리'], ['fox', '🦊 여우']];
+    const kinds = [['cat', '🐱 고양이'], ['badger', '🦡 오소리'], ['fox', '🦊 여우'], ['viper', '🐍 숲속 살모사'], ['bolt', '⚡ 번개 살모사'], ['magpie', '🐍 까치살모사']];
     const parts = kinds
       .map(([type, label]) => {
         const n = enemies.filter(e => e.type === type).length;
         return n > 0 ? `${label} ×${n}` : null;
       })
       .filter(Boolean);
-    return parts.length ? `방해꾼: ${parts.join(' · ')}` : '방해꾼: 없음 (튜토리얼)';
+    return parts.length ? `방해꾼: ${parts.join(' · ')}` : '방해꾼: 없음 (조작 연습)';
   }
 
-  // 총 31 스테이지 생성: 튜토리얼(1) + 초급(10) + 중급(10) + 고급(7) + 마스터(3)
-  // 방해꾼 난이도 곡선: 튜토리얼 0 → 초급 고양이 1~3 → 중급 3~4 → 고급·마스터 4~5 (한 판 최대 5마리)
+  // ===== 🐍 v4.5.0 — 58판 스테이지 정의 (초급 15 · 보스① · 중급 20 · 보스② · 고급 10 · 보스③ · 마스터 10) =====
+  const STAGE_DEFS = [
+    {"name": "초급 1", "tier": "초급", "map": ["000000000", "411121111", "000000000", "111121114", "000000000", "411112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": []},
+    {"name": "초급 2", "tier": "초급", "map": ["000000000", "111121114", "000000000", "411121111", "000000000", "111121114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}]},
+    {"name": "초급 3", "tier": "초급", "map": ["000000000", "411112111", "000000000", "112112114", "000000000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}]},
+    {"name": "초급 4", "tier": "초급", "map": ["000000000", "111211114", "000000000", "411121111", "000000000", "111112114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[1, 0], [7, 2], [1, 4], [2, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}]},
+    {"name": "초급 5", "tier": "초급", "map": ["000000000", "411121111", "000000000", "111121114", "000000000", "411112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}]},
+    {"name": "초급 6", "tier": "초급", "map": ["000000000", "117121114", "000000000", "411121711", "000000000", "111121114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}]},
+    {"name": "초급 7", "tier": "초급", "map": ["000000000", "411712111", "000000000", "112712114", "000000000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}]},
+    {"name": "초급 8", "tier": "초급", "map": ["000000000", "117211114", "000009000", "411121711", "000000000", "111112114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[1, 0], [7, 2], [1, 4], [2, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}]},
+    {"name": "초급 9", "tier": "초급", "map": ["000000000", "417121111", "000080000", "111121714", "000009000", "411112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}]},
+    {"name": "초급 10", "tier": "초급", "map": ["000000000", "117121114", "000900000", "411121711", "000080000", "111121114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}]},
+    {"name": "초급 11", "tier": "초급", "map": ["000000000", "411712711", "000080000", "112712114", "000009000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}]},
+    {"name": "초급 12", "tier": "초급", "map": ["000000000", "117211714", "000009000", "411121711", "000000000", "111112114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[1, 0], [7, 2], [1, 4], [2, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}]},
+    {"name": "초급 13", "tier": "초급", "map": ["000000000", "417121111", "000800000", "111121714", "000000900", "471112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 0, "y": 4, "dir": 1, "type": "cat"}]},
+    {"name": "초급 14", "tier": "초급", "map": ["000000000", "117121114", "000009000", "411121711", "000000800", "111721114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}]},
+    {"name": "초급 15", "tier": "초급", "map": ["000000000", "411712161", "000008000", "112112114", "000090000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "cat"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}]},
+    {"name": "보스① 숲속 살모사", "tier": "보스", "map": ["000000000", "411121711", "000000000", "117121114", "000000000", "411112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": 1, "type": "viper", "body": [3, 2]}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}], "boss": {"kind": "viper", "label": "숲속 살모사"}},
+    {"name": "중급 1", "tier": "중급", "map": ["000000000", "417121111", "000080000", "111121714", "000009000", "411112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "fox"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}]},
+    {"name": "중급 2", "tier": "중급", "map": ["000000000", "117121114", "000009000", "411121711", "000000000", "111121114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "fox"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}]},
+    {"name": "중급 3", "tier": "중급", "map": ["000000000", "411712711", "000080000", "112712114", "000000900", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "fox"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "badger"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}]},
+    {"name": "중급 4", "tier": "중급", "map": ["000000000", "117211114", "000009000", "411121711", "000008000", "171112114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[1, 0], [7, 2], [1, 4], [2, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "fox"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "fox"}]},
+    {"name": "중급 5", "tier": "중급", "map": ["000000000", "417121711", "000080000", "111121714", "000900000", "471112111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [7, 2], [2, 4], [1, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "fox"}, {"x": 4, "y": 4, "dir": 1, "type": "cat"}, {"x": 4, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 0, "y": 4, "dir": 1, "type": "cat"}]},
+    {"name": "중급 6", "tier": "중급", "map": ["000000000", "117121714", "000009000", "411121711", "000008000", "111721114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [2, 2], [6, 4], [3, 6], [7, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 2, "dir": -1, "type": "fox"}, {"x": 4, "y": 4, "dir": 1, "type": "badger"}, {"x": 4, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "cat"}]},
+    {"name": "중급 7", "tier": "중급", "map": ["000000000", "417117114", "000080000", "412111221", "090211200", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "fox"}], "vault": true},
+    {"name": "중급 8", "tier": "중급", "map": ["000000000", "471111714", "000090000", "122111214", "002112080", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}], "vault": true},
+    {"name": "중급 9", "tier": "중급", "map": ["000000000", "471111714", "000080000", "121112114", "002112090", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "cat"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}], "vault": true},
+    {"name": "중급 10", "tier": "중급", "map": ["000000000", "417117114", "000900000", "412111221", "000211280", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 11", "tier": "중급", "map": ["000000000", "471111714", "000090000", "122111214", "002112800", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 12", "tier": "중급", "map": ["000000000", "471111714", "000900000", "121112114", "002112008", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 13", "tier": "중급", "map": ["000000000", "471117174", "000090000", "412111221", "080211200", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 14", "tier": "중급", "map": ["000000000", "471711714", "000080000", "122111214", "002112090", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 15", "tier": "중급", "map": ["000000000", "471171714", "000090000", "121112114", "002112008", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "cat"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 16", "tier": "중급", "map": ["000000000", "417117114", "008000000", "412111221", "000211290", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 17", "tier": "중급", "map": ["000000000", "471111714", "000009000", "122111214", "002112080", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 18", "tier": "중급", "map": ["000000000", "471111714", "008000000", "121112114", "002112900", "472611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 19", "tier": "중급", "map": ["000000000", "471117174", "000800000", "412111221", "000211209", "141261174", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "중급 20", "tier": "중급", "map": ["000000000", "471711714", "000900000", "122111214", "002112008", "411162741", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "보스② 번개 살모사", "tier": "보스", "map": ["000000000", "411112711", "000080000", "112712114", "000009000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "fox"}, {"x": 4, "y": 2, "dir": 1, "type": "bolt", "body": [3, 2]}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}], "boss": {"kind": "bolt", "label": "번개 살모사"}},
+    {"name": "고급 1", "tier": "고급", "map": ["000000000", "417117114", "000080000", "412111221", "000211290", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 2", "tier": "고급", "map": ["000000000", "471111714", "000090000", "122111214", "002112080", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 3", "tier": "고급", "map": ["000000000", "471111714", "000080000", "121112114", "002112090", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 4", "tier": "고급", "map": ["000000000", "471117174", "000900000", "412111221", "000211208", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 5", "tier": "고급", "map": ["000000000", "471711714", "000080000", "162111214", "002112900", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 6", "tier": "고급", "map": ["000000000", "471111714", "000090000", "126112114", "002112008", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 7", "tier": "고급", "map": ["000000000", "417117114", "008000000", "462111221", "000211290", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 8", "tier": "고급", "map": ["000000000", "471171714", "000009000", "122111214", "002112800", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 9", "tier": "고급", "map": ["000000000", "471171714", "000080000", "126112114", "002112009", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
+    {"name": "고급 10", "tier": "고급", "map": ["000000000", "471117174", "000900000", "462111221", "000211280", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}, {"x": 7, "y": 4, "dir": -1, "type": "fox"}], "vault": true},
+    {"name": "보스③ 까치살모사", "tier": "보스", "map": ["000000000", "411121114", "002000200", "411121114", "000000000", "411212114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[4, 0], [1, 2], [7, 2], [5, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "magpie", "body": [3, 4]}, {"x": 4, "y": 6, "dir": 1, "type": "fox"}, {"x": 7, "y": 6, "dir": -1, "type": "badger"}], "boss": {"kind": "magpie", "label": "까치살모사"}, "rewardGold": 30},
+    {"name": "마스터 1 · 내 맵 1", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 2", "tier": "마스터", "map": ["000800000", "066664000", "066004000", "000004000", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [7, 3], [1, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": 1, "type": "fox"}, {"x": 4, "y": 7, "dir": -1, "type": "badger"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 3", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "114611114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 8, "y": 3, "dir": -1, "type": "cat"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 4 · 거울 동굴", "tier": "마스터", "map": ["000090000", "000466660", "000400666", "000400000", "422277477", "411111411", "411111111", "000000000", "222222222", "222222222", "222222222"], "golds": [[2, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": 1, "type": "fox"}, {"x": 4, "y": 7, "dir": -1, "type": "badger"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 5", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004800", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 1, "y": 3, "dir": 1, "type": "cat"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 6", "tier": "마스터", "map": ["000800000", "006664000", "666004000", "000004000", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [7, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 1, "y": 7, "dir": 1, "type": "fox"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 7", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "114711714", "711711714", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 8, "y": 3, "dir": -1, "type": "fox"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 8", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "614111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 1, "y": 3, "dir": 1, "type": "fox"}, {"x": 7, "y": 7, "dir": -1, "type": "cat"}], "time": 65, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "마스터 9", "tier": "마스터", "map": ["000800000", "006664000", "666004000", "000004000", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [7, 3], [0, 7], [1, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 8, "y": 3, "dir": -1, "type": "fox"}], "time": 65, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
+    {"name": "최종 보스 · 까치살모사", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "114611114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "magpie", "body": [3, 7]}, {"x": 1, "y": 3, "dir": 1, "type": "badger"}], "time": 70, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "boss": {"kind": "magpie", "label": "까치살모사"}, "master": true},
+  ];
+  // 🗺️ 진행도 레이아웃 버전 — 31판(v4.4.x 이하) 저장 데이터를 58판 레이아웃으로 안전 이전할 때 쓴다
+  const STAGE_LAYOUT_VER = 58;
+  // 31판 → 58판 대응: 튜토리얼(1)+초급 10 → 초급 1~11 / 중급 1~10 → 중급 1~10(17~26) / 고급 1~7 → 고급 1~7(38~44) / 마스터 1~3 → 마스터 1~3(49~51)
+  function mapLegacyStageIndex(i) {
+    const n = clampInt(i, 0, 30, 0);
+    if (n <= 10) return n;
+    if (n <= 20) return n + 5;
+    if (n <= 27) return n + 16;
+    return n + 20;
+  }
+  // 총 58 스테이지: 초급 15 → 보스① 16 → 중급 20 → 보스② 37 → 고급 10 → 보스③ 48 → 마스터 10(58 = 최종 보스)
   function buildStages() {
-    const list = [];
-    const push = (name, tier, p, enemyPairs) => {
-      const enemies = makeEnemies(enemyPairs);
-      list.push({
-        name,
-        tier,
-        legend: enemiesLegend(enemies),
-        map: MAP_PATTERNS[p],
-        golds: MAP_GOLDS[p],
-        player: [4, 0],
-        enemies
+    return STAGE_DEFS.map((d) => {
+      const enemies = (d.enemies || []).map(e => {
+        const o = Object.assign({}, e);
+        if (o.body) o.body = o.body.slice();
+        return o;
       });
-    };
-
-    // 1. 튜토리얼 (스테이지 1) — 방해꾼 0마리, 조작 연습
-    push('튜토리얼', '튜토리얼', 0, []);
-
-    // 2. 초급 1~10판 (스테이지 2~11) — 🐱 고양이만: 1~3판 1마리 → 4~6판 2마리 → 7~10판 3마리
-    for (let i = 1; i <= 10; i++) {
-      const catCount = i <= 3 ? 1 : i <= 6 ? 2 : 3;
-      const cats = [['s2', 'cat'], ['s1', 'cat'], ['s3', 'cat']].slice(0, catCount);
-      push(`초급 ${i}`, '초급', i % MAP_PATTERNS.length, cats);
-    }
-
-    // 3. 중급 1~10판 (스테이지 12~21) — 🐱 고양이 + 🦡 오소리: 1~3판 3마리 → 4~10판 4마리
-    const midPlans = [
-      [['s1', 'cat'], ['s3', 'cat'], ['s2', 'badger']],
-      [['s1', 'cat'], ['s3', 'cat'], ['s2', 'badger'], ['s4', 'badger']],
-      [['s1', 'cat'], ['s2', 'cat'], ['s3', 'cat'], ['s5', 'badger']]
-    ];
-    for (let i = 1; i <= 10; i++) {
-      const plan = i <= 3 ? midPlans[0] : i <= 7 ? midPlans[1] : midPlans[2];
-      push(`중급 ${i}`, '중급', (i + 1) % MAP_PATTERNS.length, plan);
-    }
-
-    // 4. 고급 1~7판 (스테이지 22~28) + 마스터 1~3판 (스테이지 29~31) — 🐱 + 🦡 + 🦊
-    //    1~4판 4마리 → 5~10판 5마리 (한 판 최대 5마리)
-    const highPlans = [
-      [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s3', 'fox']],
-      [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s3', 'fox'], ['s5', 'fox']],
-      [['s1', 'cat'], ['s2', 'cat'], ['s4', 'badger'], ['s5', 'badger'], ['s3', 'fox']]
-    ];
-    for (let i = 1; i <= 10; i++) {
-      const plan = i <= 4 ? highPlans[0] : i <= 7 ? highPlans[1] : highPlans[2];
-      const isMaster = i >= 8;
-      push(isMaster ? `마스터 ${i - 7}` : `고급 ${i}`, isMaster ? '마스터' : '고급', (i + 2) % MAP_PATTERNS.length, plan);
-    }
-
-    // 5. 🪙 3→2→1 계단식 흙 금고 — 고급 7(28) · 마스터 1~3(29~31)
-    //    위층 3칸 → 중층 2칸 → 맨 아래 1칸(흙 속에 묻힌 황금)을 차례로 파야 마지막 황금을 캔다
-    const vaultPlans = [
-      { name: '고급 7', tier: '고급', p: 0, golds: VAULT_GOLDS[0],
-        pairs: [['v1', 'cat'], ['v6', 'cat'], ['v2', 'badger'], ['v4', 'fox']] },
-      { name: '마스터 1', tier: '마스터', p: 1, golds: VAULT_GOLDS[1],
-        pairs: [['v1', 'cat'], ['v6', 'cat'], ['v2', 'badger'], ['v3', 'fox'], ['v4', 'fox']] },
-      { name: '마스터 2', tier: '마스터', p: 2, golds: VAULT_GOLDS[2],
-        pairs: [['v1', 'cat'], ['v6', 'cat'], ['v2', 'badger'], ['v3', 'badger'], ['v4', 'fox']] },
-      { name: '마스터 3', tier: '마스터', p: 1, golds: VAULT_GOLDS[3],
-        pairs: [['v1', 'cat'], ['v6', 'fox'], ['v2', 'badger'], ['v3', 'badger'], ['v4', 'fox']] }
-    ];
-    vaultPlans.forEach((vp, k) => {
-      const enemies = makeEnemies(vp.pairs);
-      list[27 + k] = {
-        name: vp.name,
-        tier: vp.tier,
+      const s = {
+        name: d.name,
+        tier: d.tier,
         legend: enemiesLegend(enemies),
-        map: VAULT_PATTERNS[vp.p],
-        golds: vp.golds,
-        player: [4, 0],
+        map: d.map.slice(),
+        golds: d.golds.map(g => g.slice()),
+        player: d.player.slice(),
         enemies,
-        vault: true,
-        vaultNote: '🪙 계단식 흙 금고 - 위 3칸 → 중 2칸 → 아래 1칸'
+        time: d.time || TOTAL_TIME
       };
+      if (d.mods) s.mods = JSON.parse(JSON.stringify(d.mods));
+      if (d.vault) { s.vault = true; s.vaultNote = '🪙 계단식 흙 금고 - 위 3칸 → 중 2칸 → 아래 1칸'; }
+      if (d.boss) s.boss = Object.assign({}, d.boss);
+      if (d.rewardGold) s.rewardGold = d.rewardGold;
+      if (d.master) s.master = true;
+      return s;
     });
-
-    // 6. 🧩 스테이지별 지형 개성 — 단단한 흙(7) · 일방통행 발판(8·9)을 전략적 위치에 덮어쓴다
-    for (const st of list) {
-      const ov = STAGE_MAP_OVERRIDES[st.name];
-      if (!ov || !ov.length) continue;
-      const rows = st.map.map(r => r.split(''));
-      for (const [x, y, v] of ov) {
-        if (y >= 0 && y < ROWS && x >= 0 && x < COLS) rows[y][x] = String(v);
-      }
-      st.map = rows.map(r => r.join(''));
-      st.gimmick = true;
-    }
-
-    return list;
   }
 
   const STAGES = buildStages();
@@ -6131,12 +6198,51 @@
       daily: { dayKey: '', progress: { play: 0, dig: 0, trap: 0 }, claimed: { play: false, dig: false, trap: false } },
       achievements: {},              // { [id]: { unlocked: true, claimed: false, at: ts } }
       visitBonusDay: '',             // 🎁 오늘 첫 로비 입장 보너스 받은 날짜 키 (하루 1회)
-      loginWelcomeClaimed: false     // 🎉 정식 로그인 최초 1회 환영 보너스(♥ 5/5 + 🪙 20) 수령 여부
+      loginWelcomeClaimed: false,    // 🎉 정식 로그인 최초 1회 환영 보너스(♥ 5/5 + 🪙 20) 수령 여부
+      stageLayout: STAGE_LAYOUT_VER  // 🗺️ 진행도 레이아웃 버전 (58 = v4.5.0의 58판. 그보다 낮으면 31판 → 58판으로 1회 이전)
     };
+  }
+  // 🔁 v4.5.0 안전 마이그레이션: v4.4.x 31판 시절 저장 데이터(클리어·별·최고점수·해금 판·마지막/선택 판)를
+  //    58판 레이아웃의 같은 구간·같은 번호 판으로 옮긴다. 이미 58판 레이아웃(stageLayout 58)이면 그대로 둔다.
+  //    · 튜토리얼(0) → 초급 1(0), 초급 1~10(1~10) → 초급 2~11(1~10)
+  //    · 중급 1~10(11~20) → 중급 1~10(16~25), 고급 1~7(21~27) → 고급 1~7(37~43), 마스터 1~3(28~30) → 마스터 1~3(48~50)
+  function migrateLegacyProfile(raw) {
+    if (!raw || typeof raw !== 'object') return raw;
+    if (Number(raw.stageLayout) === STAGE_LAYOUT_VER) return raw;
+    const out = Object.assign({}, raw);
+    const ns = {};
+    if (raw.stages && typeof raw.stages === 'object') {
+      for (const k of Object.keys(raw.stages)) {
+        const idx = Number(k);
+        const s = raw.stages[k];
+        if (!Number.isInteger(idx) || !s || typeof s !== 'object') continue;
+        const ni = (idx >= 0 && idx <= 30) ? mapLegacyStageIndex(idx) : idx;
+        if (!(ni >= 0 && ni < STAGES.length)) continue;
+        const prev = ns[ni] || { stars: 0, bestScore: 0, clears: 0, plays: 0 };
+        ns[ni] = {
+          stars: Math.max(prev.stars || 0, clampInt(s.stars, 0, 3, 0)),
+          bestScore: Math.max(prev.bestScore || 0, clampInt(s.bestScore, 0, 99999999, 0)),
+          clears: Math.max(prev.clears || 0, clampInt(s.clears, 0, 99999, 0)),
+          plays: Math.max(prev.plays || 0, clampInt(s.plays, 0, 99999, 0))
+        };
+      }
+    }
+    out.stages = ns;
+    const mapIdx = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return v;
+      return (n >= 0 && n <= 30) ? mapLegacyStageIndex(n) : clampInt(n, 0, STAGES.length - 1, 0);
+    };
+    if (raw.unlockedStage !== undefined) out.unlockedStage = mapIdx(raw.unlockedStage);
+    if (raw.lastStage !== undefined) out.lastStage = mapIdx(raw.lastStage);
+    if (raw.selectedStage !== undefined && raw.selectedStage !== null) out.selectedStage = mapIdx(raw.selectedStage);
+    out.stageLayout = STAGE_LAYOUT_VER;
+    return out;
   }
   function normalizeProfile(raw) {
     const base = defaultProfile();
     if (!raw || typeof raw !== 'object') return base;
+    raw = migrateLegacyProfile(raw);
     const p = Object.assign(base, raw);
     p.stages = (raw.stages && typeof raw.stages === 'object') ? raw.stages : {};
     p.weekly = Object.assign({ weekKey: weekInfo().key, score: 0, best: 0 }, raw.weekly || {});
@@ -6205,6 +6311,7 @@
     p.version = 4;
     p.visitBonusDay = typeof raw.visitBonusDay === 'string' ? raw.visitBonusDay : '';
     p.loginWelcomeClaimed = !!raw.loginWelcomeClaimed;
+    p.stageLayout = STAGE_LAYOUT_VER;
     return p;
   }
   let profile = defaultProfile();
@@ -7297,8 +7404,10 @@
   const STAGE_MAP_PAD_BOTTOM = 340;    // 맨 아래(1판)도 화면 중앙에 올 수 있게 넉넉히
   const STAGE_MAP_AMP = 21;            // 화면 폭에 대한 좌우 흔들림(%) — 좌우 플로팅 버튼과 겹치지 않는 폭
   const STAGE_MAP_NODE = 58;
-  const SECTION_TIER_KEY = { '튜토리얼': 'tutorial', '초급': 'beginner', '중급': 'mid', '고급': 'high', '마스터': 'master' };
-  const SECTION_TIER_COLOR = { tutorial: '#3B7A57', beginner: '#2f90ea', mid: '#0e9384', high: '#e8590c', master: '#7048e8' };
+  const SECTION_TIER_KEY = { '튜토리얼': 'tutorial', '초급': 'beginner', '보스': 'boss', '중급': 'mid', '고급': 'high', '마스터': 'master' };
+  const SECTION_TIER_COLOR = { tutorial: '#3B7A57', beginner: '#2f90ea', boss: '#c2255c', mid: '#0e9384', high: '#e8590c', master: '#7048e8' };
+  const BOSS_NUMERALS = ['①', '②', '③', '④'];
+  let stageMapLabels = [];
   let stageMapBuilt = false;
   let stageMapSections = [];
   let stageMapNodesY = [];
@@ -7365,24 +7474,48 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  // y 위치(px)로 테마 결정 — 구간 경계 표시 칩(3105·2177·1249·579)과 맞춘다
-  function smDecoThemeAt(y) { return y > 2200 ? 'topsoil' : y > 1260 ? 'clay' : y > 585 ? 'ore' : 'gem'; }
+  // 🎨 v4.5.0: 58판 기준 — 구간(초급·보스·중급·보스·고급·보스·마스터) 경계에 맞춰 지층 테마와 층리선을 자동 배치한다
+  const SM_DECO_POOLS = {
+    topsoil: ['worm', 'tire', 'potshard', 'shovel', 'sprout', 'roots', 'beetle', 'potshard', 'sprout', 'worm', 'roots', 'beetle'],
+    clay: ['ammonite', 'dirtmonster', 'goldore', 'footprint', 'bone', 'slime', 'goldnugget', 'ammonite', 'goldore', 'dirtmonster', 'bone', 'slime'],
+    ore: ['diamond', 'goldingot', 'emerald', 'crystal', 'ruby', 'diamond', 'goldingot', 'emerald', 'ruby', 'crystal'],
+    gem: ['cavemonster', 'bigdiamond', 'goldingot', 'diamond', 'crystal', 'ruby', 'emerald', 'bigdiamond', 'cavemonster', 'goldingot']
+  };
+  function smTierTheme(tier) {
+    return (tier === '초급' || tier === '튜토리얼') ? 'topsoil' : tier === '중급' ? 'clay' : tier === '고급' ? 'ore' : tier === '마스터' ? 'gem' : null;
+  }
   // 땅속 배경 장식 HTML — 지층 경계선 SVG + 소품 span 들. buildStageMap() 이 html 맨 앞에 붙인다
-  function buildStageDeco(H, ys, ks) {
+  function buildStageDeco(H, ys, ks, sections) {
     const rng = smDecoRng(0x4420);
-    // 1) 지층 경계선 — 구간 경계(2.6px)는 뚜렷하게, 그 사이 층리는 가늘게. 한 SVG 에 모두 담고 선 굵기는 non-scaling-stroke 로 고정
+    const S = Math.max(1, sections.length);
+    // 구간별 테마 — 보스 구간은 바로 위(다음) 일반 구간의 지층 테마를 이어받는다 (맨 위 보스는 gem)
+    const secTheme = new Array(S);
+    for (let k = S - 1; k >= 0; k--) {
+      const t = smTierTheme(sections[k].tier);
+      secTheme[k] = t || (k + 1 < S ? secTheme[k + 1] : 'gem');
+    }
+    // 구간 경계 y (아래 구간 k ↔ 위 구간 k+1)
+    const bnd = [];
+    for (let k = 0; k < S - 1; k++) bnd.push((ys[sections[k].to] + ys[sections[k + 1].from]) / 2);
+    const themeAtY = (y) => {
+      let k = 0;
+      for (let j = 0; j < bnd.length; j++) if (y < bnd[j]) k = j + 1;
+      return secTheme[k];
+    };
     const tones = {
       rock: ['rgba(22,28,56,.34)', 'rgba(216,230,255,.16)'],
       mix: ['rgba(70,44,34,.24)', 'rgba(255,238,210,.20)'],
       soil: ['rgba(96,58,22,.20)', 'rgba(255,246,220,.28)']
     };
-    const lines = [
-      [579, 2.6, 'mix'], [1249, 2.6, 'mix'], [2177, 2.6, 'soil'], [3105, 2.6, 'soil'],
-      [96, 1.5, 'rock'], [214, 1.5, 'rock'], [330, 1.5, 'rock'], [452, 1.4, 'rock'], [700, 1.5, 'rock'], [840, 1.4, 'rock'],
-      [1000, 1.5, 'mix'], [1120, 1.4, 'mix'], [1400, 1.4, 'soil'], [1580, 1.5, 'soil'], [1740, 1.4, 'soil'], [1930, 1.5, 'soil'],
-      [2060, 1.4, 'soil'], [2360, 1.4, 'soil'], [2500, 1.5, 'soil'], [2660, 1.4, 'soil'], [2800, 1.4, 'soil'], [2960, 1.5, 'soil'],
-      [3270, 1.4, 'soil'], [3390, 1.4, 'soil'], [3480, 1.4, 'soil']
-    ];
+    const toneOf = (th) => th === 'topsoil' ? 'soil' : th === 'clay' ? 'mix' : 'rock';
+    const lines = [];
+    for (let k = 0; k < bnd.length; k++) lines.push([bnd[k], 2.6, toneOf(secTheme[k])]);
+    for (let y = 92; y < H - 50; y += 132) {
+      let near = false;
+      for (const bb of bnd) if (Math.abs(y - bb) < 30) near = true;
+      if (near) continue;
+      lines.push([y, 1.45, toneOf(themeAtY(y))]);
+    }
     const wavy = (y0) => {
       const a = rng() * 10 - 5, b = rng() * 12 - 6, c = rng() * 8 - 4;
       return `M -2 ${y0.toFixed(1)} C 12 ${(y0 + a).toFixed(1)} 22 ${(y0 - a).toFixed(1)} 38 ${(y0 + b * .5).toFixed(1)} S 64 ${(y0 - b * .8).toFixed(1)} 78 ${(y0 + c).toFixed(1)} S 92 ${(y0 - c).toFixed(1)} 102 ${(y0 + a * .4).toFixed(1)}`;
@@ -7418,17 +7551,18 @@
     };
     for (let i = 0; i < ys.length; i++) {
       const y = ys[i];
-      const theme = smDecoThemeAt(y);
+      const theme = themeAtY(y);
       const side = (ks[i] > 0.35) ? 'L' : 'R';   // 노드가 오른쪽이면 왼쪽 여백, 왼쪽·가운데면 오른쪽 여백
-      const name = SM_DECO_PLAN[i] || 'pebble';
+      const pool = SM_DECO_POOLS[theme] || SM_DECO_POOLS.gem;
+      const name = pool[(i * 5 + Math.floor(i / 3)) % pool.length] || 'pebble';
       const a = SM_DECO_ART[name];
       if (a) {
         const x = pickX(i, side, a.w);
         if (x != null) put(name, x, y, theme);
       }
       if (i % 2 === 1) {
-        const pool = SM_DECO_SMALL[theme];
-        const small = pool[(i + 1) % pool.length];
+        const sp = SM_DECO_SMALL[theme] || SM_DECO_SMALL.topsoil;
+        const small = sp[(i + 1) % sp.length];
         const sa = SM_DECO_ART[small];
         if (sa) {
           const sx = pickX(i, side === 'L' ? 'R' : 'L', sa.w);
@@ -7436,7 +7570,7 @@
         }
       }
     }
-    // 3) 맨 위 동굴 천장 — 종유석·수정·보석 (마스터 31판 위)
+    // 3) 맨 위 동굴 천장 — 종유석·수정·보석 (최종 판 위)
     put('stalactite', 22, 0, 'gem', { top: 0 });
     put('stalactite', 50, 0, 'gem', { top: 0 });
     put('stalactite', 78, 0, 'gem', { top: 0 });
@@ -7449,25 +7583,26 @@
     put('sparkle', 41, 84, 'gem');
     put('sparkle', 58, 150, 'gem');
     put('sparkle', 25, 104, 'gem');
-    // 4) 맨 아래 지표 — 새싹·뿌리·자갈·풀·꽃 (표토)
-    put('sprout', 25, 3366, 'topsoil');
-    put('pebble', 66, 3320, 'topsoil');
-    put('roots', 84, 3306, 'topsoil');
-    put('crack2', 57, 3300, 'topsoil');
-    put('crack1', 13, 3240, 'topsoil');
-    put('tuft', 11, 3504, 'topsoil');
-    put('flower', 23, 3494, 'topsoil');
-    put('tuft', 35, 3508, 'topsoil');
-    put('pebble', 45, 3460, 'topsoil');
-    put('flower', 57, 3496, 'topsoil');
-    put('tuft', 69, 3504, 'topsoil');
-    put('tuft', 88, 3508, 'topsoil');
+    // 4) 맨 아래 지표 — 새싹·뿌리·자갈·풀·꽃 (표토). 31판 지도 높이(3522px) 기준 오프셋을 그대로 옮긴다
+    const B = H - 3522;
+    put('sprout', 25, 3366 + B, 'topsoil');
+    put('pebble', 66, 3320 + B, 'topsoil');
+    put('roots', 84, 3306 + B, 'topsoil');
+    put('crack2', 57, 3300 + B, 'topsoil');
+    put('crack1', 13, 3240 + B, 'topsoil');
+    put('tuft', 11, 3504 + B, 'topsoil');
+    put('flower', 23, 3494 + B, 'topsoil');
+    put('tuft', 35, 3508 + B, 'topsoil');
+    put('pebble', 45, 3460 + B, 'topsoil');
+    put('flower', 57, 3496 + B, 'topsoil');
+    put('tuft', 69, 3504 + B, 'topsoil');
+    put('tuft', 88, 3508 + B, 'topsoil');
     out.push(body.join(''));
     out.push('</div>');
     return out.join('');
   }
 
-  // 31판을 아래(1판) → 위(31판)로 쌓는 S자 맵을 한 번만 만든다
+  // 58판을 아래(1판) → 위(58판)로 쌓는 S자 맵을 한 번만 만든다
   function buildStageMap() {
     if (stageMapBuilt) return;
     if (!stageMapCanvas) return;
@@ -7482,6 +7617,16 @@
       else sections.push({ tier, from: i, to: i });
     }
     stageMapSections = sections;
+    // 보스 구간 라벨 (보스①·보스②·보스③)
+    let bossIdx = 0;
+    stageMapLabels = sections.map(sec => {
+      if (sec.tier === '보스') {
+        const sym = BOSS_NUMERALS[bossIdx] || String(bossIdx + 1);
+        bossIdx += 1;
+        return '보스 ' + sym;
+      }
+      return sec.tier;
+    });
     const H = STAGE_MAP_PAD_TOP + STAGE_MAP_PAD_BOTTOM + (N - 1) * STAGE_MAP_ROW_H + (sections.length - 1) * STAGE_MAP_GROUP_GAP;
     stageMapHeight = H;
     const ys = new Array(N);
@@ -7511,7 +7656,7 @@
       d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
     }
     // 🎨 v4.4.2: 지층·균열·소품 배경 레이어를 맨 앞(가장 아래 z-index 0)에 깐다
-    let html = buildStageDeco(H, ys, ks);
+    let html = buildStageDeco(H, ys, ks, sections);
     html += `<svg class="stage-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
       `<defs><linearGradient id="gmMapPathGrad" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0">` +
       `<stop offset="0" stop-color="#ffb703"/><stop offset=".28" stop-color="#ffd43b"/><stop offset=".52" stop-color="#4aa6ee"/><stop offset="1" stop-color="#74c0fc"/>` +
@@ -7529,13 +7674,16 @@
         `<span class="sm-stars" aria-hidden="true"></span>` +
         `<span class="sm-sub" aria-hidden="true"></span>` +
         `<span class="sm-lock" aria-hidden="true">🔒</span>` +
+        `<span class="sm-boss" aria-hidden="true">🐍</span>` +
         `</button>`;
     }
     // 구간 라벨 칩 — 각 구간의 가장 위 노드 위쪽 여백 한가운데
-    for (const sec of sections) {
+    for (let k = 0; k < sections.length; k++) {
+      const sec = sections[k];
       const chipY = ys[sec.to] - (STAGE_MAP_ROW_H + STAGE_MAP_GROUP_GAP) / 2;
       const key = tierKeyOf(sec.tier);
-      html += `<span class="sm-chip tier-${key}" style="top:${(chipY - 11).toFixed(1)}px">${escHtml(sec.tier)}</span>`;
+      const chipTxt = (sec.tier === '보스') ? (stageMapLabels[k] + ' 🐍') : sec.tier;
+      html += `<span class="sm-chip tier-${key}" style="top:${(chipY - 11).toFixed(1)}px">${escHtml(chipTxt)}</span>`;
     }
     stageMapCanvas.style.height = H + 'px';
     stageMapCanvas.innerHTML = html;
@@ -7548,11 +7696,17 @@
     lobbyJumpList.innerHTML = stageMapSections.map((sec, k) => {
       const key = tierKeyOf(sec.tier);
       const mid = Math.round((sec.from + sec.to) / 2);
-      const range = sec.from === sec.to ? `${sec.from + 1}판` : `${sec.from + 1}~${sec.to + 1}판`;
-      return `<button class="jump-item" type="button" data-jump="${mid}" data-from="${sec.from}" data-to="${sec.to}" aria-label="${escHtml(sec.tier)} ${range} 구간으로 이동">` +
-        `<span class="ji-dot" style="background:${SECTION_TIER_COLOR[key]}" aria-hidden="true">${k + 1}</span>` +
-        `<span class="ji-name">${escHtml(sec.tier)}</span>` +
-        `<span class="ji-range">${range}</span>` +
+      const isBoss = sec.tier === '보스';
+      const bname = (isBoss && STAGES[sec.from] && STAGES[sec.from].boss) ? STAGES[sec.from].boss.label : '';
+      const range = sec.from === sec.to
+        ? `${sec.from + 1}판` + (bname ? ` · ${bname}` : '')
+        : `${sec.from + 1}~${sec.to + 1}판`;
+      const label = stageMapLabels[k] || sec.tier;
+      const ariaName = isBoss ? `${label} ${range}` : `${sec.tier} ${range}`;
+      return `<button class="jump-item${isBoss ? ' is-boss' : ''}" type="button" data-jump="${mid}" data-from="${sec.from}" data-to="${sec.to}" aria-label="${escHtml(ariaName)} 구간으로 이동">` +
+        `<span class="ji-dot" style="background:${SECTION_TIER_COLOR[key]}" aria-hidden="true">${isBoss ? '🐍' : (k + 1)}</span>` +
+        `<span class="ji-name">${escHtml(label)}</span>` +
+        `<span class="ji-range">${escHtml(range)}</span>` +
         `<span class="ji-arrow" aria-hidden="true">›</span></button>`;
     }).join('');
   }
@@ -7575,6 +7729,7 @@
       node.classList.toggle('is-clear', cleared);
       node.classList.toggle('is-cur', isCur);
       node.classList.toggle('is-lock', !unlocked);
+      node.classList.toggle('is-boss', !!s.boss);
       const starsEl = node.querySelector('.sm-stars');
       if (starsEl) {
         starsEl.innerHTML = cleared
@@ -7587,7 +7742,7 @@
         sub.className = 'sm-sub' + (free ? ' free' : '');
       }
       const stateTxt = isCur ? '현재 도전 스테이지' : cleared ? `클리어 · 별 ${rec.stars || 0}개` : unlocked ? '도전 가능' : '잠김';
-      const label = `${i + 1}번 스테이지 ${s.name} — ${stateTxt}`;
+      const label = `${i + 1}번 스테이지 ${s.name}${s.boss ? ' (보스)' : ''} — ${stateTxt}`;
       node.setAttribute('aria-label', label);
       node.title = label;
     }
@@ -8428,6 +8583,7 @@
   let comboTimer = 0;     // 콤보 유지 남은 시간(초)
   let chaseActive = false;
   let chaseBannerTimer = 0;
+  let viperWarnTimer = 0;   // 🐍 살모사 돌진 예고 붉은 화면 경고 타이머
   let running = false;
   let finishing = false;
   let starting = false;
@@ -8802,6 +8958,7 @@
   // ===== 스테이지 로드 =====
   function loadStage(idx) {
     const s = customStage || STAGES[idx];
+    stageMods = (!customStage && s.mods) ? s.mods : null;
     stageLabel.textContent = customStage ? `🏠 ${s.name} · 테스트` : `🏠 ${s.name} (${idx + 1}/${STAGES.length})`;
     // 🧪 커스텀 맵 테스트 플레이 중에만 「⏹ 테스트 종료」 버튼을 보여 준다 (정규 31판에서는 절대 노출되지 않는다)
     if (testEndBtn) testEndBtn.classList.toggle('hidden', !customStage);
@@ -8828,16 +8985,40 @@
       ? '🪙 흙 속 묻힌 황금 = 파면 바로 획득'
       : (oneWayTotal ? '↔ 일방통행 = 화살표 방향만' : '3개→🐛 또는 🐌 랜덤 1종');
     // 보드 아래 한 줄 안내문: 이 판에 나오는 기믹을 그대로 짚어 준다
-    hintEl.innerHTML = oneWayTotal
-      ? '화면 드래그 · 사다리 ↑↓ · <b class="t-one">↔ 일방통행 발판은 화살표 방향으로만!</b>'
-      : (hardTotal
-        ? '화면 드래그 · 사다리 ↑↓ · <b class="t-hard">🪨 단단한 흙은 두 번 파면 뚫림!</b>'
-        : '화면 드래그 이동 · 사다리 ↑↓ · 아래 3버튼 파기');
-    enemies = s.enemies.map(e => ({
-      x: e.x, y: e.y, dir: e.dir, type: e.type,
-      trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false, trapFx: 0,
-      walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
-    }));
+    if (s.boss) {
+      const bk = s.boss.kind;
+      const bossTip = bk === 'viper'
+        ? `🐍 <b class="t-boss">${s.boss.label}</b> — 2칸 몸통, 느린 순찰 · 구덩이 탈출 1.2초!`
+        : (bk === 'bolt'
+          ? `⚡ <b class="t-boss">${s.boss.label}</b> — 같은 층에서 보이면 <b class="t-boss">0.5초 붉은 ! 예고</b> 후 직선 돌진!`
+          : `🐍 <b class="t-boss">${s.boss.label}</b> — <b class="t-boss">0.3초 예고</b> 후 직선 돌진 · 부하 동시 출격!`);
+      hintEl.innerHTML = bossTip;
+    } else if (s.mods && s.mods.trapTimes) {
+      hintEl.innerHTML = '화면 드래그 · 사다리 ↑↓ · <b class="t-boss">⏱ 60초 타이트! 구덩이 탈출이 더 빨라요</b>';
+    } else {
+      hintEl.innerHTML = oneWayTotal
+        ? '화면 드래그 · 사다리 ↑↓ · <b class="t-one">↔ 일방통행 발판은 화살표 방향으로만!</b>'
+        : (hardTotal
+          ? '화면 드래그 · 사다리 ↑↓ · <b class="t-hard">🪨 단단한 흙은 두 번 파면 뚫림!</b>'
+          : '화면 드래그 이동 · 사다리 ↑↓ · 아래 3버튼 파기');
+    }
+    enemies = s.enemies.map(e => {
+      const spec = ENEMY_TYPES[e.type] || {};
+      const o = {
+        x: e.x, y: e.y, dir: e.dir, type: e.type,
+        trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false, trapFx: 0,
+        walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
+      };
+      if (spec.bodyLen) {
+        // 🐍 2칸 몸통 보스: 머리(e.x,e.y) + 몸통(e.bodyX,e.bodyY)
+        const hasBody = Array.isArray(e.body) && e.body.length === 2;
+        o.bodyX = hasBody ? e.body[0] : e.x - ((e.dir >= 0) ? 1 : -1);
+        o.bodyY = hasBody ? e.body[1] : e.y;
+        o.dashState = 'idle';   // idle | warn | dash | recover
+        o.dashT = 0; o.dashCd = 0; o.dashDir = 0; o.dashLeft = 0;
+      }
+      return o;
+    });
     player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '', stompBounce: 0 };
     digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0; digImpactKind = 'normal';
     hardCracked = new Set();
@@ -8850,7 +9031,7 @@
     bonuses = [];
     collected = 0;
     score = 0;
-    roundTimeLimit = (customStage && customStage.time) ? customStage.time : TOTAL_TIME;
+    roundTimeLimit = (customStage && customStage.time) ? customStage.time : (s.time || TOTAL_TIME);
     timeLeft = roundTimeLimit;
     feastTimer = 0;
     combo = 0;
@@ -8865,7 +9046,7 @@
     dragDir = { x: 0, y: 0 };
     touchStart = null;
     pointerStart = null;
-    boardWrap.classList.remove('chase', 'fox-alert');
+    boardWrap.classList.remove('chase', 'fox-alert', 'boss-alert');
     chaseBanner.classList.remove('show', 'fox');
     chaseBanner.textContent = CHASE_BANNER_TEXT;
     clearTimeout(chaseBannerTimer);
@@ -9021,6 +9202,7 @@
     e.squash = 0;
     e.climbFx = 0;
     e.alert = false;
+    if (e.dashState) { e.dashState = 'idle'; e.dashDir = 0; e.dashLeft = 0; e.dashT = 0; }
     e.trapFx = TRAP_SQUASH_T;   // 떨어지는 순간 찌그러졌다가 풀리는 스쿼시
     e.struggleT = 0;            // 구덩이 속 발버둥 흙먼지 타이머
     score += 50;
@@ -9074,6 +9256,14 @@
         e.climbFx = 0.5;
         spawnParticles(e.x, e.y, '#c08552', 5);
         addFloater(e.x, e.y - 0.45, '기어 올라옴!', '#ffd8a8', 0.9, 11);
+        if (e.dashState !== undefined) {
+          // 🐍 살모사: 뱃속에서 기어 나온 뒤 몸통을 머리 바로 뒤 칸으로 다시 붙인다
+          const bx = e.x - e.dir, fy = e.y;
+          if (bx >= 0 && bx < COLS && !isSolid(bx, fy) && (isSolid(bx, fy + 1) || isLadder(bx, fy + 1))) { e.bodyX = bx; e.bodyY = fy; }
+          else if (e.x + e.dir >= 0 && e.x + e.dir < COLS && !isSolid(e.x + e.dir, fy)) { e.bodyX = e.x + e.dir; e.bodyY = fy; e.dir = -e.dir; }
+          else { e.bodyX = e.x; e.bodyY = fy - 1; }
+          e.dashState = 'idle'; e.dashDir = 0; e.dashLeft = 0; e.dashT = 0; e.alert = false;
+        }
       }
     } else if (isPit(e.x, e.y)) {
       e.trapped = 0.15;   // 위가 막혀 있으면 구덩이가 굳기 전에 다시 시도한다
@@ -9312,6 +9502,152 @@
     return step;
   }
 
+  // ===== 🐍 v4.5.0 살모사 보스 AI — 2칸 몸통(머리 e.x,e.y + 몸통 e.bodyX,e.bodyY) =====
+  //  · 숲속 살모사(viper): 느린 순찰만 한다 (dashCells 0)
+  //  · 번개 살모사(bolt) · 까치살모사(magpie): 같은 층 직선 시야에 두더지가 들어오면
+  //      일정 시간(dashWarn 0.5s / 0.3s) 붉은 '!' 로 예고한 뒤 그 방향으로 직선 돌진한다.
+  //      돌진은 벽·외벽·일방통행 발판 반대 방향·발판 없는 칸에서 멈추고, 구덩이에 빠지면 함정에 걸린다.
+  //  · 30초 추격 전환 뒤에는 다른 방해꾼처럼 사다리·낙하를 포함한 최단 경로로 추격한다.
+  function viperSeesPlayer(e, spec) {
+    if (!spec.sight) return false;
+    if (e.y !== player.y) return false;
+    const dx = player.x - e.x;
+    if (dx === 0 || Math.abs(dx) > spec.sight) return false;
+    const step = Math.sign(dx);
+    for (let x = e.x + step; x !== player.x; x += step) {
+      if (isSolid(x, e.y)) return false;
+    }
+    return true;
+  }
+  // 몸통이 새 방향 앞쪽에 있으면 머리와 몸통을 맞바꿔 제자리에서 방향을 튼다
+  function viperTurn(e, newDir) {
+    if (!newDir) return;
+    e.dir = newDir;
+    if (e.bodyX === e.x + newDir && e.bodyY === e.y) {
+      const ox = e.x, oy = e.y;
+      e.x = e.bodyX; e.y = e.bodyY;
+      e.bodyX = ox; e.bodyY = oy;
+    }
+  }
+  function viperPatrolStep(e) {
+    const nx = e.x + e.dir;
+    if (nx >= 0 && nx < COLS && canWalk(nx, e.y) && !oneWayBlock(e.x, e.y, e.dir) && !(e.bodyX === nx && e.bodyY === e.y)) {
+      return { x: nx, y: e.y };
+    }
+    viperTurn(e, -e.dir);   // 벽에 막히면 몸통 쪽으로 돌아선다 (머리·몸통 맞바꿈)
+    return null;
+  }
+  function viperDashStep(e, spec) {
+    const nx = e.x + e.dashDir;
+    const blocked = (nx < 0 || nx >= COLS) || !canWalk(nx, e.y) || oneWayBlock(e.x, e.y, e.dashDir) || (!enemyFooted(nx, e.y) && !isPit(nx, e.y));
+    if (blocked) {
+      e.dashState = 'recover';
+      e.dashT = spec.dashCd || 1.4;
+      e.alert = false;
+      addFloater(e.x, e.y - 0.8, '쿵!', '#ffd8a8', 0.8, 12);
+      addShake(2.6, 0.08);
+      return false;
+    }
+    const ox = e.x, oy = e.y;
+    e.x = nx;
+    e.bodyX = ox; e.bodyY = oy;
+    e.dashLeft -= 1;
+    if (isPit(e.x, e.y)) { trapEnemy(e); return true; }
+    if (e.dashLeft <= 0) { e.dashState = 'recover'; e.dashT = spec.dashCd || 1.4; }
+    return true;
+  }
+  function onViperWarn(e, spec) {
+    addFloater(e.x, e.y - 0.78, '❗', '#ff4d4d', 0.62, 24);
+    SoundFX.play('alert');
+    vibrate(30);
+    boardWrap.classList.add('boss-alert');
+    clearTimeout(viperWarnTimer);
+    viperWarnTimer = setTimeout(() => boardWrap.classList.remove('boss-alert'), Math.round(Math.max(0.45, spec.dashWarn + 0.15) * 1000));
+  }
+  function updateViper(e, spec, dt, chaseActive) {
+    // 중력 — 발밑이 비면 떨어진다 (몸통은 머리가 있던 칸에 남는다)
+    if (!isLadder(e.x, e.y) && !enemyFooted(e.x, e.y)) {
+      e.fallT = (e.fallT || 0) + dt;
+      if (e.fallT >= ENEMY_FALL_INTERVAL) {
+        e.fallT = 0;
+        if (e.y < ROWS - 1) { e.bodyX = e.x; e.bodyY = e.y; e.y += 1; }
+        e.moveTimer = 0;
+        if (isPit(e.x, e.y)) trapEnemy(e);
+      }
+      return;
+    }
+    e.fallT = 0;
+    // ① 돌진 예고 — 붉은 '!' 가 떠 있는 동안 제자리에 웅크린다
+    if (e.dashState === 'warn') {
+      e.walkPhase = (e.walkPhase || 0) + dt / 0.07;
+      e.dashT -= dt;
+      if (e.dashT <= 0) {
+        e.dashState = 'dash';
+        e.dashLeft = spec.dashCells;
+        e.moveTimer = 0;
+        e.alert = true;
+        addShake(2.2, 0.08);
+      }
+      return;
+    }
+    // ② 직선 돌진
+    if (e.dashState === 'dash') {
+      e.walkPhase = (e.walkPhase || 0) + dt / 0.055;
+      e.moveTimer += dt;
+      const iv = spec.dashInterval || 0.08;
+      if (e.moveTimer >= iv) {
+        e.moveTimer = 0;
+        const moved = viperDashStep(e, spec);
+        if (moved && e.trapped <= 0) {
+          spawnFootDust(e.x * TILE + TILE / 2 - e.dashDir * 4, e.y * TILE + TILE * 0.86, e.dashDir, {
+            count: 3, r: 4.2, specks: 2, back: 9, color: 'rgba(226, 190, 150, 1)'
+          });
+        }
+      }
+      return;
+    }
+    // ③ 돌진 후 숨 고르기
+    if (e.dashState === 'recover') {
+      e.walkPhase = (e.walkPhase || 0) + dt / 0.2;
+      e.dashT -= dt;
+      if (e.dashT <= 0) { e.dashState = 'idle'; e.alert = false; }
+      return;
+    }
+    // ④ 순찰 / 추격
+    const isChasing = chaseActive === true;
+    if (e.dashCd > 0) e.dashCd = Math.max(0, e.dashCd - dt);
+    if (!isChasing && spec.dashCells > 0 && e.dashCd <= 0 && viperSeesPlayer(e, spec)) {
+      const dd = Math.sign(player.x - e.x) || e.dir;
+      viperTurn(e, dd);
+      e.dashDir = dd;
+      e.dashState = 'warn';
+      e.dashT = spec.dashWarn;
+      e.dashCd = (spec.dashCd || 1.5) + spec.dashWarn;
+      e.moveTimer = 0;
+      onViperWarn(e, spec);
+      return;
+    }
+    e.walkPhase = (e.walkPhase || 0) + dt / (isChasing ? WALK_CHASE_FRAME_SEC : WALK_FRAME_SEC);
+    const interval = (isChasing ? CHASE_BASE_INTERVAL / chaseSpeedMul() : PATROL_BASE_INTERVAL) / spec.speedMul;
+    e.moveTimer += dt;
+    if (e.moveTimer >= interval) {
+      e.moveTimer -= interval;
+      let step = null;
+      if (isChasing) step = chaseStep(e);
+      if (!step) step = viperPatrolStep(e);
+      if (step) {
+        const ox = e.x, oy = e.y;
+        e.x = step.x; e.y = step.y;
+        e.bodyX = ox; e.bodyY = oy;
+        if (step.dir) e.dir = step.dir;
+        spawnFootDust(e.x * TILE + TILE / 2 - e.dir * 2, e.y * TILE + TILE * 0.86, e.dir, {
+          count: 2, r: 3.8, specks: isChasing ? 2 : 1, back: isChasing ? 6 : 4.5, color: 'rgba(190, 210, 150, 1)'
+        });
+        if (isPit(e.x, e.y)) trapEnemy(e);
+      }
+    }
+  }
+
   // ===== 보너스 아이템 (지렁이 / 달팽이) =====
   // 항상 '땅 위'에만 등장한다: 바로 아래 칸(y+1)이 흙(1)·강철(2)·사다리 꼭대기(4)인 빈 칸만 후보.
   // 공중(발밑이 빈 칸)이나 빈 구덩이 위에는 뜨지 않는다.
@@ -9347,7 +9683,8 @@
   // ===== 30초 추격 전환 =====
   function triggerChase() {
     chaseActive = true;
-    boardWrap.classList.remove('fox-alert');
+    for (const e of enemies) { if (e.dashState !== undefined) { e.dashState = 'idle'; e.dashDir = 0; e.dashLeft = 0; e.dashT = 0; e.alert = false; } }
+    boardWrap.classList.remove('fox-alert', 'boss-alert');
     boardWrap.classList.add('chase');
     chaseBanner.textContent = CHASE_BANNER_TEXT;
     chaseBanner.classList.remove('fox', 'hint');
@@ -9427,6 +9764,7 @@
       const isLast = r.stage >= STAGES.length - 1;
       const heartNote = currentRunFree ? `무료 재도전 ♥${profile.hearts}/${MAX_HEARTS}` : '클리어 ♥+1';
       let html = `보너스 <b>+${fmt(r.timeBonus)}</b> · ${heartNote}`;
+      if (r.bonusGold) html += ` · 🐍 보스 격파 보너스 황금 +${r.bonusGold}`;
       if (isLast) html += ' · 🏆 전체 클리어!';
       return html;
     }
@@ -9478,6 +9816,12 @@
     let stars = 0;
     const timeAtEnd = Math.max(0, timeLeft);
     const timeBonus = cleared ? Math.ceil(timeAtEnd) * 10 : 0;
+    // 🐍 v4.5.0: 보스③(48판) 격파 시 보너스 황금 30개 지급
+    let bonusGold = 0;
+    if (cleared && !customStage) {
+      const rw = (STAGES[stageIdx] && STAGES[stageIdx].rewardGold) || 0;
+      if (rw > 0) { bonusGold = rw; profile.totalGold = (profile.totalGold || 0) + rw; }
+    }
 
     if (cleared) {
       finalScore += timeBonus;
@@ -9523,7 +9867,7 @@
     lastResult = {
       cleared, stage: stageIdx, finalScore, timeBonus, timeAtEnd, stars,
       failTitle: failTitle || '', failReasonHtml: failReasonHtml || '',
-      doubled: false
+      doubled: false, bonusGold
     };
     preResultProfile = cleared ? null : snapshotBefore;
 
@@ -9552,6 +9896,7 @@
     setOverlayMood(cleared ? 'cheer' : (failMood || 'cry'));
     overlay.classList.remove('hidden');
     renderResultAdActions();
+    if (bonusGold) showToast(`🐍 보스③ 까치살모사 격파! 보너스 황금 +${bonusGold}개`, 2800);
     updateHUD();
     updateHeartUI();
 
@@ -9592,6 +9937,12 @@
       if (!sp) return;
       e.x = sp.x; e.y = sp.y; e.dir = sp.dir; e.type = sp.type;
       e.trapped = 0; e.alive = true; e.alert = false; e.climbFx = 0; e.moveTimer = 0; e.squash = 0; e.fallT = 0; e.trapFx = 0;
+      if (e.dashState !== undefined) {   // 🐍 살모사: 몸통·돌진 상태도 시작 위치로 되돌린다
+        const hb = Array.isArray(sp.body) && sp.body.length === 2;
+        e.bodyX = hb ? sp.body[0] : sp.x - ((sp.dir >= 0) ? 1 : -1);
+        e.bodyY = hb ? sp.body[1] : sp.y;
+        e.dashState = 'idle'; e.dashT = 0; e.dashCd = 0; e.dashDir = 0; e.dashLeft = 0;
+      }
     });
     reviveGrace = 1.2;
     overlay.classList.add('hidden');
@@ -10003,6 +10354,23 @@
 
       const spec = ENEMY_TYPES[e.type];
 
+      // 🐍 살모사 보스 전용 AI — 2칸 몸통(머리 + 몸통) 모두 두더지와 부딪히면 잡힌다
+      if (spec.bodyLen) {
+        updateViper(e, spec, dt, chaseActive);
+        if (!e.alive) continue;
+        if (e.trapped > 0) continue;
+        if (e.climbFx > 0) continue;
+        if (reviveGrace <= 0 && ((e.x === player.x && e.y === player.y) || (e.bodyX === player.x && e.bodyY === player.y))) {
+          if (feastTimer > 0) {
+            eatEnemy(e);
+          } else {
+            finishStage(false, '게임 오버', `${spec.emoji} ${spec.label}에게 잡혔습니다!`, 'dizzy');
+            return;
+          }
+        }
+        continue;
+      }
+
       // 🦊 여우: 30초 전이라도 같은 층 직선 시야(6칸 이내)에 두더지가 들어오면 즉시 추격 모드
       //   두더지가 사다리·낙하로 다른 층으로 벗어나면 다시 순찰로 돌아오고, 30초가 지나면 전원 상시 추격.
       if (chaseActive) {
@@ -10031,7 +10399,7 @@
         }
       } else {
         e.fallT = 0;
-        const interval = (isChasing ? CHASE_BASE_INTERVAL : PATROL_BASE_INTERVAL) / spec.speedMul;
+        const interval = (isChasing ? CHASE_BASE_INTERVAL / chaseSpeedMul() : PATROL_BASE_INTERVAL) / spec.speedMul;
         e.moveTimer += dt;
         if (e.moveTimer >= interval) {
           e.moveTimer -= interval;
@@ -10266,6 +10634,7 @@
   // (아래는 흙 앞턱에 가려져 '구덩이 속에 갇혔다'는 게 바로 읽힌다)
   function drawTrappedEnemy(e, now) {
     const spec = ENEMY_TYPES[e.type];
+    if (spec && spec.bodyLen) { drawTrappedViper(e, now); return; }
     const cx = e.x * TILE + TILE / 2;
     const cy = e.y * TILE + TILE / 2;
     const frantic = e.trapped < 1.2;                       // 곧 기어 나올 때는 더 부산하게 발버둥
@@ -10373,6 +10742,338 @@
       ctx.fill();
       ctx.fillStyle = '#24180c';
       ctx.fillText(txt, bx, by - 3.8);
+    }
+  }
+
+  // ===== 🐍 v4.5.0 살모사 보스 스프라이트 (캔버스 벡터/픽셀 드로잉 · 2칸 몸통) =====
+  //  머리(뾰족한 쐐기형) + 쇠사슬 무늬 비늘 몸통 + 꼬리. 걷기(사행)·예고(붉은 !)·돌진(잔상·속도선) 애니메이션.
+  const VIPER_PALETTE = {
+    viper:  { base: '#6d9a35', light: '#a9d35f', dark: '#2a4314', belly: '#e8f0b0', chain: '#fff3bf', eye: '#ffe066', pupil: '#1a1410', tongue: '#ff5c5c', crest: '#ffb703' },
+    bolt:   { base: '#2f7fc4', light: '#8fd3ff', dark: '#12365c', belly: '#d6efff', chain: '#ffe066', eye: '#fff3bf', pupil: '#10233a', tongue: '#ff6b6b', crest: '#ffd43b' },
+    magpie: { base: '#3a3a48', light: '#aab2bd', dark: '#101017', belly: '#f1f3f5', chain: '#ffffff', eye: '#ff5d5d', pupil: '#2a0505', tongue: '#ff4d4d', crest: '#e03131' }
+  };
+  // 머리 로컬 드로잉 — ctx 가 머리 중심으로 이동·회전한 상태(정면 = +x)에서 호출
+  function drawViperHeadLocal(pal, o) {
+    // 예고·돌진·추격 중에는 머리 뒤로 붉은 기운
+    if (o.hot > 0) {
+      const gg = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+      gg.addColorStop(0, `rgba(255, 70, 50, ${(0.55 * o.hot).toFixed(3)})`);
+      gg.addColorStop(1, 'rgba(255, 40, 20, 0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+    }
+    // 머리 쐐기형
+    ctx.beginPath();
+    ctx.moveTo(-14, -8.5);
+    ctx.quadraticCurveTo(-2, -13, 9, -9.6);
+    ctx.quadraticCurveTo(16.5, -4.4, 17, 0);
+    ctx.quadraticCurveTo(16.5, 4.4, 9, 9.6);
+    ctx.quadraticCurveTo(-2, 13, -14, 8.5);
+    ctx.quadraticCurveTo(-18, 0, -14, -8.5);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, -12, 0, 12);
+    g.addColorStop(0, pal.light);
+    g.addColorStop(0.42, pal.base);
+    g.addColorStop(1, pal.dark);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = pal.dark;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    // 이마 능선 무늬
+    ctx.strokeStyle = pal.dark;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-9, -5.2); ctx.quadraticCurveTo(0, -8.6, 8.5, -6.4); ctx.stroke();
+    // 턱 옆 밝은 줄무늬 (배색)
+    ctx.strokeStyle = pal.belly;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.moveTo(-12, 6.8); ctx.quadraticCurveTo(-1, 9.8, 8.5, 7.2); ctx.stroke();
+    ctx.globalAlpha = 1;
+    // 이마 문장(작은 마름모 크레스트)
+    ctx.fillStyle = pal.crest;
+    ctx.strokeStyle = pal.dark;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-4, -4.6); ctx.lineTo(-0.5, -1.5); ctx.lineTo(-4, 1.6); ctx.lineTo(-7.5, -1.5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // 눈 — 위·아래 양쪽에 슬릿 눈 (정면 +x 기준 위아래 대칭)
+    for (const sy of [-1, 1]) {
+      const ex = 3.6, ey = 5.8 * sy;
+      if (o.blink) {
+        ctx.strokeStyle = pal.dark; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ex - 2.8, ey); ctx.lineTo(ex + 2.8, ey); ctx.stroke();
+        continue;
+      }
+      ctx.fillStyle = o.hot > 0 ? '#ff3b30' : pal.eye;
+      ctx.beginPath(); ctx.ellipse(ex, ey, 3.2, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pal.dark; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = o.hot > 0 ? '#fff5f5' : pal.pupil;
+      ctx.beginPath(); ctx.ellipse(ex + 0.7, ey, 0.95, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // 콧구멍
+    ctx.fillStyle = pal.dark;
+    ctx.beginPath(); ctx.arc(13.8, -1.9, 0.9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(13.8, 1.9, 0.9, 0, Math.PI * 2); ctx.fill();
+    // 혀 (가느다란 두 갈래)
+    if (o.tongue > 0) {
+      const L = o.tongue;
+      ctx.strokeStyle = pal.tongue;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(16.4, 0); ctx.lineTo(16.4 + L, 0);
+      ctx.moveTo(16.4 + L, 0); ctx.lineTo(16.4 + L + 4, -3.2);
+      ctx.moveTo(16.4 + L, 0); ctx.lineTo(16.4 + L + 4, 3.2);
+      ctx.stroke();
+    }
+  }
+  // 2칸 살모사 본체 — 머리(e.x,e.y) + 몸통(e.bodyX,e.bodyY) + 꼬리
+  function drawViper(e, spec, now) {
+    const pal = VIPER_PALETTE[e.type] || VIPER_PALETTE.viper;
+    const hx0 = e.x * TILE + TILE / 2;
+    const hy0 = e.y * TILE + TILE / 2;
+    let bx = (typeof e.bodyX === 'number' ? e.bodyX : e.x - e.dir) * TILE + TILE / 2;
+    let by = (typeof e.bodyY === 'number' ? e.bodyY : e.y) * TILE + TILE / 2;
+    let vx, vy;
+    if (Math.abs(hx0 - bx) === TILE && hy0 === by) { vx = Math.sign(hx0 - bx); vy = 0; }
+    else if (bx === hx0 && Math.abs(hy0 - by) === TILE) { vx = 0; vy = Math.sign(hy0 - by); }
+    else { bx = hx0 - (e.dir >= 0 ? 1 : -1) * TILE; by = hy0; vx = e.dir >= 0 ? 1 : -1; vy = 0; }
+    const px = -vy, py = vx;                 // 진행 방향의 수직(오른쪽)
+    const angle = Math.atan2(vy, vx);
+    const warning = e.dashState === 'warn';
+    const dashing = e.dashState === 'dash';
+    const chasing = chaseActive && !dashing;
+    const scared = feastTimer > 0 && !dashing;
+    const hp = warning ? 1 : (dashing ? 1 : (chasing ? 0.7 : 0));
+    // 사행(걷기) 위상 — 돌진할 때는 몸을 곧게 펴고 빠르게 떨린다
+    const t = now * (dashing ? 30 : (warning ? 22 : 8)) + e.x * 1.3 + e.y * 0.7;
+    const swayAmp = dashing ? 0.8 : (warning ? 2.6 : 2.0);
+    const sway = Math.sin(t) * swayAmp;
+    // ── 접지 그림자 ──
+    drawCharShadow(hx0, hy0 + TILE * 0.42, 12.5, 0);
+    drawCharShadow(bx, by + TILE * 0.42, 11, 0);
+    // ── 포식 모드(겁먹음): 푸른 기운 ──
+    if (scared) {
+      ctx.save();
+      ctx.globalAlpha = 0.28 + 0.14 * Math.sin(now * 10 + e.x);
+      ctx.fillStyle = '#74c0fc';
+      ctx.beginPath(); ctx.ellipse(hx0, hy0, 16, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(bx, by, 15, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // ── 돌진 잔상·속도선 ──
+    if (dashing) {
+      const dd = e.dashDir || e.dir;
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const ly = by - 7 + i * 7;
+        const lx = bx - dd * (6 + i * 3);
+        ctx.strokeStyle = `rgba(255, 236, 190, ${(0.5 - i * 0.1).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - dd * (16 + i * 4), ly); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = pal.light;
+      ctx.beginPath(); ctx.ellipse(bx - dd * 10, by, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // ── 꼬리 (몸통 뒤에서 물결치며 가늘어진다) ──
+    const t1 = Math.sin(t + 1.1) * 3.2, t2 = Math.sin(t + 2.3) * 6.5;
+    const tl0x = bx - vx * 12, tl0y = by - vy * 12 + (vy === 0 ? 2 : 0);
+    const tl1x = bx - vx * 24 + px * t1, tl1y = by - vy * 24 + py * t1 + (vy === 0 ? 3 : 0);
+    const tl2x = bx - vx * 33 + px * t2, tl2y = by - vy * 33 + py * t2 + (vy === 0 ? 5 : 0);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = pal.dark;
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(tl0x, tl0y); ctx.quadraticCurveTo(tl1x, tl1y, tl2x, tl2y); ctx.stroke();
+    ctx.strokeStyle = pal.base;
+    ctx.lineWidth = 7.5;
+    ctx.beginPath(); ctx.moveTo(tl0x, tl0y); ctx.quadraticCurveTo(tl1x, tl1y, tl2x, tl2y); ctx.stroke();
+    ctx.strokeStyle = pal.chain;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.moveTo(tl0x + px * 2, tl0y + py * 2); ctx.quadraticCurveTo(tl1x + px * 2, tl1y + py * 2, tl2x, tl2y); ctx.stroke();
+    ctx.restore();
+    // ── 몸통: 굵은 사행 몸통 + 배색 + 쇠사슬 마름모 무늬 ──
+    const b0x = bx, b0y = by;
+    const cxq = bx + px * sway, cyq = by + py * sway;
+    const b1x = hx0 - vx * 8, b1y = hy0 - vy * 8;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = pal.dark;
+    ctx.lineWidth = 26;
+    ctx.beginPath(); ctx.moveTo(b0x, b0y); ctx.quadraticCurveTo(cxq, cyq, b1x, b1y); ctx.stroke();
+    ctx.strokeStyle = pal.base;
+    ctx.lineWidth = 21;
+    ctx.beginPath(); ctx.moveTo(b0x, b0y); ctx.quadraticCurveTo(cxq, cyq, b1x, b1y); ctx.stroke();
+    // 등쪽 하이라이트(진행 방향 왼쪽 = -perp)
+    ctx.strokeStyle = pal.light;
+    ctx.globalAlpha = 0.7;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(b0x - px * 5, b0y - py * 5); ctx.quadraticCurveTo(cxq - px * 5, cyq - py * 5, b1x - px * 5, b1y - py * 5); ctx.stroke();
+    // 배쪽 밝은 띠 (+perp)
+    ctx.strokeStyle = pal.belly;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(b0x + px * 6.5, b0y + py * 6.5); ctx.quadraticCurveTo(cxq + px * 6.5, cyq + py * 6.5, b1x + px * 6.5, b1y + py * 6.5); ctx.stroke();
+    ctx.globalAlpha = 1;
+    // 쇠사슬 무늬 — 몸통을 따라 엮인 마름모 고리 4개
+    for (let k = 0; k < 4; k++) {
+      const f = (k + 0.6) / 4.4;
+      const inv = 1 - f;
+      const qx = inv * inv * b0x + 2 * inv * f * cxq + f * f * b1x;
+      const qy = inv * inv * b0y + 2 * inv * f * cyq + f * f * b1y;
+      ctx.save();
+      ctx.translate(qx, qy);
+      ctx.rotate(angle);
+      ctx.fillStyle = pal.chain;
+      ctx.strokeStyle = pal.dark;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-5.2, 0); ctx.lineTo(0, -4.6); ctx.lineTo(5.2, 0); ctx.lineTo(0, 4.6); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = pal.base;
+      ctx.beginPath();
+      ctx.moveTo(-2.2, 0); ctx.lineTo(0, -1.9); ctx.lineTo(2.2, 0); ctx.lineTo(0, 1.9); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    // ── 머리 ──
+    const blink = !warning && !dashing && isBlinking(now, 0.45 + e.x * 0.5 + e.y * 0.31, 3.1);
+    let tongue = 0;
+    if (dashing) tongue = 12 + Math.sin(now * 42) * 3;
+    else if (warning) tongue = 8 + Math.sin(now * 30) * 3;
+    else {
+      const flick = (now * 1.15 + e.x * 0.37 + e.y * 0.21) % 2.7;
+      tongue = flick < 0.55 ? (flick / 0.55) * 7.5 : 0;
+    }
+    const hdx = hx0 + vx * 2 + (warning ? Math.sin(now * 46) * 0.8 : 0);
+    const hdy = hy0 + vy * 2;
+    ctx.save();
+    ctx.translate(hdx, hdy);
+    ctx.rotate(angle);
+    drawViperHeadLocal(pal, { hot: hp, blink, tongue });
+    ctx.restore();
+    // ── 돌진 예고: 붉은 '!' 배지 + 바닥 돌진 레인 표시 ──
+    if (warning) {
+      const cells = spec.dashCells || 6;
+      const dd = e.dashDir || e.dir;
+      const pulse = 0.55 + 0.45 * Math.sin(now * 30);
+      for (let i = 1; i <= cells; i++) {
+        const lx = e.x + dd * i;
+        if (lx < 0 || lx >= COLS) break;
+        if (isSolid(lx, e.y)) break;
+        const cx = lx * TILE + TILE / 2;
+        const fade = Math.max(0.12, 1 - (i - 1) / (cells + 1));
+        ctx.save();
+        ctx.globalAlpha = (0.30 + 0.38 * pulse) * fade;
+        ctx.fillStyle = '#ff3b30';
+        ctx.beginPath(); ctx.roundRect(cx - TILE / 2 + 3, hy0 - TILE / 2 + 5, TILE - 6, TILE - 10, 7); ctx.fill();
+        ctx.globalAlpha = Math.min(1, 0.55 + 0.45 * pulse) * fade;
+        ctx.fillStyle = '#fff5f5';
+        ctx.font = '900 17px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(dd > 0 ? '›' : '‹', cx + (dd > 0 ? 1 : -1), hy0);
+        ctx.restore();
+      }
+      // 머리 위 붉은 ! 배지 (남은 예고 시간만큼 커졌다 작아진다)
+      const ba = e.dashT > 0 ? Math.max(0, Math.min(1, 1 - e.dashT / Math.max(0.05, spec.dashWarn))) : 0;
+      const sc = 1 + 0.18 * Math.sin(now * 34) + ba * 0.18;
+      ctx.save();
+      ctx.translate(hx0, hy0 - 31);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = '#e03131';
+      ctx.beginPath(); ctx.roundRect(-11, -11, 22, 22, 6); ctx.fill();
+      ctx.strokeStyle = '#fff5f5'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 17px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', 0, 1);
+      ctx.restore();
+    } else if (chaseActive && running) {
+      // 30초 추격 모드: 머리 위 빨간 경고 배지 깜박임
+      const pulse = 0.72 + 0.28 * Math.sin(now * 8 + e.x * 1.7);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#e03131';
+      ctx.beginPath(); ctx.roundRect(hx0 - 7, hy0 - 30, 14, 14, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,12,6,0.8)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 12px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('!', hx0, hy0 - 22.5);
+      ctx.restore();
+    }
+  }
+  // 구덩이에 빠진 살모사 — 머리만 내밀고 몸통은 구덩이 속에 똘똘 감긴 모습
+  function drawTrappedViper(e, now) {
+    const pal = VIPER_PALETTE[e.type] || VIPER_PALETTE.viper;
+    const cx = e.x * TILE + TILE / 2;
+    const cy = e.y * TILE + TILE / 2;
+    const frantic = e.trapped < 1.2;
+    const shake = Math.sin(now * (frantic ? 32 : 24) + e.x * 2.2) * (frantic ? 2 : 1.4);
+    const stomped = player.overTrap === e;
+    // 구덩이 속 어둠
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 4, TILE / 2 - 4, TILE / 3.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(cx - TILE / 2 + 3, cy - TILE / 2 + 3, TILE - 6, TILE - 6, 7); ctx.clip();
+    // 구덩이 속에 감긴 몸통 고리
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = pal.dark; ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.ellipse(cx + shake, cy + 11, 13.5, 6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = pal.base; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.ellipse(cx + shake, cy + 11, 13.5, 6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([3.2, 3]);
+    ctx.strokeStyle = pal.chain; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx + shake, cy + 11, 13.5, 6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    // 머리만 밖으로
+    ctx.save();
+    ctx.translate(cx + shake, cy + 2 + Math.sin(now * 15 + e.x) * 1.3);
+    ctx.scale(e.dir >= 0 ? 1 : -1, 1);
+    ctx.rotate(Math.sin(now * 12 + e.x) * 0.12 * (e.dir >= 0 ? 1 : -1));
+    drawViperHeadLocal(pal, {
+      hot: frantic ? 0.5 + 0.4 * Math.sin(now * 22) : 0,
+      blink: isBlinking(now, 0.5 + e.x * 0.6, 2.2),
+      tongue: 3 + Math.sin(now * 22) * 2.5
+    });
+    ctx.restore();
+    ctx.restore();
+    // 구덩이 앞턱 흙
+    ctx.fillStyle = '#8c5a32';
+    ctx.beginPath(); ctx.roundRect(cx - TILE / 2 + 2, cy + 13, TILE - 4, TILE / 2 - 13, 3); ctx.fill();
+    ctx.fillStyle = '#a46d3f';
+    ctx.beginPath(); ctx.roundRect(cx - TILE / 2 + 3, cy + 14, TILE - 6, 4, 2); ctx.fill();
+    // 남은 시간 배지
+    const label = Math.ceil(e.trapped) + 's';
+    ctx.font = '800 9px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const bw = ctx.measureText(label).width + 8;
+    ctx.fillStyle = 'rgba(20,12,6,0.86)';
+    ctx.beginPath(); ctx.roundRect(cx + TILE / 2 - bw - 1.5, cy + TILE / 2 - 12, bw, 11, 5); ctx.fill();
+    ctx.fillStyle = frantic ? '#ffd43b' : '#ffe8a3';
+    ctx.fillText(label, cx + TILE / 2 - bw / 2 - 1.5, cy + TILE / 2 - 6.4);
+    if (!stomped) {
+      ctx.save();
+      ctx.globalAlpha = 0.72 + 0.28 * Math.sin(now * 9 + e.x);
+      ctx.font = '13px sans-serif';
+      ctx.fillText('💦', cx + 17, cy - 20);
+      ctx.restore();
     }
   }
 
@@ -11096,6 +11797,7 @@
     for (const e of enemies) {
       if (!e.alive || e.trapped > 0) continue;
       const spec = ENEMY_TYPES[e.type];
+      if (spec.bodyLen) { drawViper(e, spec, now); continue; }   // 🐍 살모사 보스 — 2칸 몸통 전용 드로잉
       const cx = e.x * TILE + TILE / 2;
       const cy = e.y * TILE + TILE / 2;
       const scared = feastTimer > 0;
@@ -12834,11 +13536,11 @@
 
   // ----- 스테이지 선택 -----
   const TIERS = [
-    { key: '튜토리얼', title: '🎓 튜토리얼', desc: '조작 연습 1판' },
-    { key: '초급', title: '🥉 초급', desc: '🐱 고양이 · 10판' },
-    { key: '중급', title: '🥈 중급', desc: '🐱 고양이 + 🦡 오소리 · 10판' },
-    { key: '고급', title: '🥇 고급', desc: '🐱 + 🦡 + 🦊 여우 · 7판' },
-    { key: '마스터', title: '🏆 마스터', desc: '🪙 계단식 흙 금고 · 3판' }
+    { key: '초급', title: '🥉 초급', desc: '🐱 고양이 + 🦡 오소리 · 15판' },
+    { key: '보스', title: '🐍 보스', desc: '살모사 중간 보스 · 3판' },
+    { key: '중급', title: '🥈 중급', desc: '🦊 여우 + 🪙 금고 · 20판' },
+    { key: '고급', title: '🥇 고급', desc: '복합 퍼즐 · 10판' },
+    { key: '마스터', title: '🏆 마스터', desc: '내 맵 1급 · 60초 · 10판' }
   ];
   function stageUnlockInfo() {
     return testMode

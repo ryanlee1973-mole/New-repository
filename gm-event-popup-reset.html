@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>GM event popup verify reset (temporary)</title></head>
+<body style="font-family:sans-serif;padding:24px">
+<h3>임시 검증용 초기화 페이지 (배포 후 삭제)</h3>
+<p id="st">-</p>
+<button id="clr" type="button">이벤트 팝업 localStorage/sessionStorage 키만 지우기</button>
+<p><a href="gm-event-popup-verify.html">검증 페이지로 이동</a></p>
+<script>
+document.getElementById('st').textContent = 'before: hide=' + localStorage.getItem('gm_pop_hide_p_pet2026') + ' seen=' + sessionStorage.getItem('gm_pop_seen_p_pet2026');
+document.getElementById('clr').addEventListener('click', function(){
+  localStorage.removeItem('gm_pop_hide_p_pet2026');
+  sessionStorage.removeItem('gm_pop_seen_p_pet2026');
+  document.getElementById('st').textContent = 'after: hide=' + localStorage.getItem('gm_pop_hide_p_pet2026') + ' seen=' + sessionStorage.getItem('gm_pop_seen_p_pet2026');
+});
+</script>
+</body></html>

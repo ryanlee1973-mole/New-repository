@@ -3532,158 +3532,173 @@
   .lobby-screen:not(.hidden) .lobby-cta { animation-delay: .08s; }
   .lobby-screen:not(.hidden) .lobby-icon-row { animation-delay: .12s; }
 
-  /* 상단 슬림 바 — 아바타·닉네임 + 하트·황금 숫자 + 원형 아이콘 버튼 */
+  /* 🛠️ v4.3.2 상단 2단 바 — 1단: 아바타·닉네임 + 큰 원형 아이콘 버튼 / 2단: 하트·황금 알약 + 이벤트 배지 */
   .lobby-head {
-    flex-direction: row; align-items: center; justify-content: space-between; gap: 5px;
-    padding: 6px 7px; border-radius: 20px;
+    flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 7px;
+    padding: 8px 9px 9px; border-radius: 22px;
     background: linear-gradient(180deg, rgba(255, 255, 255, .97) 0%, rgba(240, 248, 255, .95) 100%);
     border: 1.5px solid #c3e2ff;
     box-shadow: 0 3px 0 rgba(90, 160, 225, .22), 0 8px 16px rgba(50, 110, 170, .12), inset 0 1.5px 0 #fff;
   }
-  .lobby-account { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 0; }
+  .lobby-head-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .lobby-head-top { justify-content: space-between; min-height: 42px; }
+  .lobby-head-res { justify-content: flex-start; gap: 6px; }
+  .lobby-account { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 0 0 1px; }
   .lobby-account .la-ico {
-    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 14px; line-height: 1; flex: none;
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 19px; line-height: 1; flex: none;
     background: linear-gradient(180deg, #d9f1ff 0%, #7cc9ff 100%);
     border: 2px solid #fff; box-shadow: 0 0 0 1.5px #4aa6ee, 0 2px 4px rgba(40, 110, 180, .25);
   }
   .lobby-account .la-name {
-    flex: 0 1 auto; min-width: 0; max-width: 56px;
-    font-size: 12px; font-weight: 900; color: #17365c; letter-spacing: -.2px;
+    flex: 0 1 auto; min-width: 0; max-width: 132px;
+    font-size: 15px; font-weight: 900; color: #17365c; letter-spacing: -.3px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .lobby-account .la-sub { display: none !important; }
-  .lobby-resrow { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
+  .lobby-resrow { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; margin-left: 0; min-width: 0; }
   .lobby-hearts {
     position: relative; flex: none;
-    display: inline-flex; align-items: center; gap: 2px;
-    height: 30px; padding: 0 3px 0 5px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 3px;
+    height: 38px; padding: 0 4px 0 7px; border-radius: 999px;
     background: #fff7fa; border: 1.5px solid #ffc9da;
     box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(220, 120, 150, .18);
   }
   .lh-list { display: flex; align-items: center; }
-  .lh-heart { display: inline-flex; font-size: 16px; line-height: 1; }
-  .lh-heart svg { width: 16px; height: 16px; display: block; }
+  .lh-heart { display: inline-flex; font-size: 18px; line-height: 1; }
+  .lh-heart svg { width: 18px; height: 18px; display: block; }
   .lh-heart.on { color: #ff4d79; filter: drop-shadow(0 1px 0 #c9184a); animation: heartBeat 2.4s ease-in-out infinite; }
   .lh-heart.off { color: #ecd2d8; }
-  .lh-count { flex: none; margin: 0 1px; font-size: 12px; font-weight: 900; color: #e8436f; letter-spacing: -.3px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .lh-count { flex: none; margin: 0 2px; font-size: 14.5px; font-weight: 900; color: #e8436f; letter-spacing: -.3px; font-variant-numeric: tabular-nums; line-height: 1; }
   /* 회복 타이머는 상단 바 폭을 차지하지 않도록 하트 칩 아래에 작게 띄운다 */
-  .lh-timer { position: absolute; top: calc(100% + 3px); right: 4px; z-index: 3; font-size: 9px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 5px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(180, 110, 20, .18); }
+  .lh-timer { position: absolute; top: calc(100% + 4px); right: 8px; z-index: 3; font-size: 9.5px; font-weight: 800; color: #b05a12; background: #fff3d9; border: 1px solid #ffd58a; padding: 2px 6px; border-radius: 999px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 1px 2px rgba(180, 110, 20, .18); }
   .lh-timer.hidden { display: none; }
   .lh-gold {
-    flex: none; height: 22px; padding: 0 5px; border-radius: 999px; border: 1.5px solid #d98a00;
+    flex: none; height: 28px; padding: 0 6px; border-radius: 999px; border: 1.5px solid #d98a00;
     background: linear-gradient(180deg, #fff6c6 0%, #ffd43b 55%, #f7a10a 100%); color: #4a2400;
-    font-family: inherit; font-size: 9.5px; font-weight: 900; line-height: 1;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; line-height: 1;
     display: inline-flex; align-items: center; gap: 1px; white-space: nowrap;
     box-shadow: 0 1.5px 0 #b47000; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .lh-gold:active { transform: translateY(1px); box-shadow: 0 .5px 0 #b47000; }
   .lh-gold.dim { filter: grayscale(.55); opacity: .55; }
   .lh-plus {
-    flex: none; width: 22px; height: 22px; padding: 0 0 2px; border-radius: 50%; border: 1.5px solid #c9184a;
+    flex: none; width: 28px; height: 28px; padding: 0 0 2px; border-radius: 50%; border: 1.5px solid #c9184a;
     background: radial-gradient(circle at 35% 25%, #ffd3de 0%, #ff86a6 40%, #ef4370 100%); color: #fff;
-    font-size: 15px; font-weight: 900; line-height: 1; display: grid; place-items: center;
+    font-size: 18px; font-weight: 900; line-height: 1; display: grid; place-items: center;
     box-shadow: 0 1.5px 0 #a61e4d; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent;
   }
   .lh-plus:active { transform: translateY(1px); box-shadow: 0 .5px 0 #a61e4d; }
   .res-chip.gold {
-    flex: none; display: inline-flex; align-items: center; gap: 3px;
-    height: 30px; padding: 0 8px 0 4px; border-radius: 999px; min-width: 0;
+    flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px;
+    height: 38px; padding: 0 10px 0 5px; border-radius: 999px; min-width: 0;
     border: 1.5px solid #f2b62e; background: linear-gradient(180deg, #fffbe0 0%, #ffe680 100%);
     box-shadow: inset 0 1px 0 #fffbe0, 0 2px 0 rgba(200, 130, 20, .35);
   }
   .res-chip .res-ico {
-    width: 20px; height: 20px; border-radius: 50%; display: block; flex: none; font-size: 0; line-height: 0;
+    width: 24px; height: 24px; border-radius: 50%; display: block; flex: none; font-size: 0; line-height: 0;
     background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%);
     box-shadow: inset 0 0 0 1.5px #b06a00, inset 0 0 0 3px rgba(255, 246, 189, .55), 0 1px 0 rgba(150, 90, 0, .35);
   }
-  .res-chip b { font-size: 13px; font-weight: 900; color: #5a3405; letter-spacing: -.2px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
-  .lobby-top-btns { flex: none; display: flex; align-items: center; gap: 3px; }
+  .res-chip b { font-size: 15.5px; font-weight: 900; color: #5a3405; letter-spacing: -.2px; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; overflow: hidden; text-overflow: ellipsis; }
+  .lobby-top-btns { flex: none; display: flex; align-items: center; gap: 5px; margin-left: auto; }
   .lobby-round-btn {
-    flex: none; width: 29px; height: 29px; padding: 0; border-radius: 50%;
+    flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%;
     border: 1.5px solid #b9dcf8; background: linear-gradient(180deg, #ffffff 0%, #eaf5ff 100%);
     color: #2a64a8; display: inline-flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
+    box-shadow: 0 2.5px 0 #a9cbee, inset 0 1px 0 #fff; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
-  .lobby-round-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
+  .lobby-round-btn:active { transform: translateY(1.5px); box-shadow: 0 1px 0 #a9cbee, inset 0 1px 0 #fff; }
   .lobby-round-btn.hidden { display: none; }
-  .lobby-round-btn svg { width: 16px; height: 16px; display: block; }
-  .lobby-round-btn .lib-ico { font-size: 15px; line-height: 1; }
+  .lobby-round-btn svg { width: 22px; height: 22px; display: block; }
+  .lobby-round-btn .lib-ico { font-size: 20px; line-height: 1; }
   .lobby-round-btn.muted .lib-ico { filter: grayscale(.85); opacity: .55; }
-  .lobby-round-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-start-btn:focus-visible { outline: 3px solid #2f90ea; outline-offset: 2px; }
+  .lobby-round-btn:focus-visible, .lobby-icon-btn:focus-visible, .lobby-start-btn:focus-visible, .lobby-event-badge:focus-visible { outline: 3px solid #2f90ea; outline-offset: 2px; }
+  /* 이벤트 팝업 소형 재오픈 배지 — 하루 보지 않기·세션 1회로 안 뜰 때도 다시 열 수 있다 */
+  .lobby-event-badge {
+    flex: none; margin-left: auto; height: 34px; padding: 0 10px 0 8px; border-radius: 999px;
+    border: 1.5px solid #3B7A57; background: linear-gradient(180deg, #ffffff 0%, #e8f6ee 100%);
+    color: #235c3d; font-family: inherit; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px; line-height: 1;
+    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer;
+    box-shadow: 0 2px 0 rgba(59, 122, 87, .3), inset 0 1px 0 #fff;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .lobby-event-badge:active { transform: translateY(1px); box-shadow: 0 .5px 0 rgba(59, 122, 87, .3), inset 0 1px 0 #fff; }
+  .lobby-event-badge .leb-ico { font-size: 14px; line-height: 1; }
+  .lobby-event-badge.hidden { display: none; }
 
-  /* 중앙 히어로 — 도트 두더지 + 현재 스테이지 번호·진행률 */
+  /* 중앙 히어로 — 도트 두더지 + 현재 스테이지 번호·진행률 (v4.3.2: 상단 2단 바·플레이 버튼과 균형을 맞춰 축소) */
   .lobby-hero {
-    flex: 1 1 auto; min-height: 190px;
+    flex: none; min-height: 0;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     padding: 2px 0; position: relative;
   }
-  .hero-art { position: relative; flex: none; width: 166px; height: 192px; display: flex; align-items: center; justify-content: center; }
-  .hero-glow { position: absolute; inset: 0 -6px; border-radius: 50%; background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .98) 0%, rgba(255, 248, 214, .85) 40%, rgba(255, 248, 214, 0) 72%); }
-  .hero-shadow { position: absolute; left: 50%; bottom: 12px; width: 124px; height: 22px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(60, 110, 170, .3) 0%, rgba(60, 110, 170, 0) 72%); }
-  .hero-mole { position: relative; width: 150px; height: 150px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgba(40, 80, 130, .22)); animation: heroBob 2.8s ease-in-out infinite; }
-  @keyframes heroBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
-  .hero-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%); box-shadow: inset 0 0 0 2px #b06a00, inset 0 0 0 3.5px rgba(255, 246, 189, .5), 0 3px 5px rgba(150, 90, 0, .3); }
-  .hero-coin.hc1 { left: 8px; top: 28px; width: 22px; height: 22px; animation: coinFloat 3.2s ease-in-out infinite; }
-  .hero-coin.hc2 { right: 10px; top: 50px; width: 30px; height: 30px; animation: coinFloat 3.8s ease-in-out .5s infinite; }
-  .hero-coin.hc3 { right: 26px; bottom: 28px; width: 18px; height: 18px; animation: coinFloat 3.4s ease-in-out 1s infinite; }
-  @keyframes coinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .hero-art { position: relative; flex: none; width: 118px; height: 128px; display: flex; align-items: center; justify-content: center; }
+  .hero-glow { position: absolute; inset: 0 -4px; border-radius: 50%; background: radial-gradient(circle at 50% 46%, rgba(255, 255, 255, .98) 0%, rgba(255, 248, 214, .85) 40%, rgba(255, 248, 214, 0) 72%); }
+  .hero-shadow { position: absolute; left: 50%; bottom: 8px; width: 92px; height: 16px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(60, 110, 170, .3) 0%, rgba(60, 110, 170, 0) 72%); }
+  .hero-mole { position: relative; width: 104px; height: 104px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 4px 4px rgba(40, 80, 130, .22)); animation: heroBob 2.8s ease-in-out infinite; }
+  @keyframes heroBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-4px) rotate(1deg); } }
+  .hero-coin { position: absolute; border-radius: 50%; background: radial-gradient(circle at 33% 28%, #fff6bd 0%, #ffd43b 48%, #e8930c 100%); box-shadow: inset 0 0 0 2px #b06a00, inset 0 0 0 3.5px rgba(255, 246, 189, .5), 0 2px 4px rgba(150, 90, 0, .3); }
+  .hero-coin.hc1 { left: 5px; top: 16px; width: 15px; height: 15px; animation: coinFloat 3.2s ease-in-out infinite; }
+  .hero-coin.hc2 { right: 4px; top: 30px; width: 21px; height: 21px; animation: coinFloat 3.8s ease-in-out .5s infinite; }
+  .hero-coin.hc3 { right: 16px; bottom: 18px; width: 12px; height: 12px; animation: coinFloat 3.4s ease-in-out 1s infinite; }
+  @keyframes coinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
   .hero-info {
-    flex: 0 1 190px; min-width: 0;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-    padding: 14px 14px 13px; border-radius: 24px;
+    flex: 0 1 168px; min-width: 0;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    padding: 10px 11px 9px; border-radius: 20px;
     background: linear-gradient(180deg, #ffffff 0%, #f1f8ff 100%);
-    border: 2px solid #bfe1ff;
-    box-shadow: 0 5px 0 rgba(90, 160, 225, .28), 0 12px 22px rgba(50, 110, 170, .14), inset 0 2px 0 #fff;
+    border: 1.5px solid #bfe1ff;
+    box-shadow: 0 3px 0 rgba(90, 160, 225, .28), 0 8px 14px rgba(50, 110, 170, .12), inset 0 1.5px 0 #fff;
   }
-  .hero-stage { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
-  .hero-shovel { width: 33px; height: 33px; align-self: center; flex: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, .25)); }
-  .hero-stage-num { font-size: 62px; font-weight: 900; color: #1a62b3; letter-spacing: -2.5px; line-height: .86; text-shadow: 0 3px 0 rgba(255, 255, 255, .9), 0 4px 0 rgba(90, 160, 225, .3); font-variant-numeric: tabular-nums; }
-  .hero-stage-total { font-size: 16px; font-weight: 900; color: #7a97b5; letter-spacing: -.3px; }
-  .hero-prog { width: 100%; display: flex; align-items: center; gap: 6px; }
-  .hero-prog .prog-track { flex: 1 1 auto; height: 13px; border-radius: 999px; background: #fff; border: 1.5px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 120, 180, .2); }
+  .hero-stage { display: flex; align-items: baseline; gap: 3px; line-height: 1; }
+  .hero-shovel { width: 24px; height: 24px; align-self: center; flex: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, .25)); }
+  .hero-stage-num { font-size: 42px; font-weight: 900; color: #1a62b3; letter-spacing: -1.5px; line-height: .86; text-shadow: 0 2px 0 rgba(255, 255, 255, .9), 0 3px 0 rgba(90, 160, 225, .3); font-variant-numeric: tabular-nums; }
+  .hero-stage-total { font-size: 12px; font-weight: 900; color: #7a97b5; letter-spacing: -.3px; }
+  .hero-prog { width: 100%; display: flex; align-items: center; gap: 5px; }
+  .hero-prog .prog-track { flex: 1 1 auto; height: 10px; border-radius: 999px; background: #fff; border: 1px solid #bfe1ff; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 120, 180, .2); }
   .hero-prog .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ff9f1a, #ffc83d 60%, #ffe98a); transition: width .45s ease; }
-  .hero-prog b { flex: none; font-size: 14px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; }
-  .hero-best { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; color: #3a78b8; background: #eef7ff; border: 1.5px solid #bfe1ff; border-radius: 999px; padding: 4px 9px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .hero-best span { font-size: 14px; line-height: 1; }
+  .hero-prog b { flex: none; font-size: 11.5px; font-weight: 900; color: #3a78b8; font-variant-numeric: tabular-nums; line-height: 1; }
+  .hero-best { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 900; color: #3a78b8; background: #eef7ff; border: 1px solid #bfe1ff; border-radius: 999px; padding: 3px 7px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero-best span { font-size: 11px; line-height: 1; }
   .hero-best b { color: #e8590c; font-weight: 900; }
 
-  /* 메인 CTA — 크고 선명한 파란/골드 3D ▶ 버튼 (압도적 1순위) */
-  .lobby-cta { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0 4px; }
+  /* 메인 CTA — v4.3.2: 기존 332×100 의 약 1/3 부피(168×64)로 줄여 두더지 마크와 하단 아이콘 줄 사이 중앙에 배치 */
+  .lobby-cta { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 2px 0; min-height: 80px; }
   .lobby-start-btn {
-    position: relative; width: min(100%, 332px); height: 100px; padding: 0; border-radius: 30px;
-    border: 2.5px solid #1a66c4; color: #fff;
+    position: relative; width: 168px; height: 64px; padding: 0; border-radius: 22px;
+    border: 2px solid #1a66c4; color: #fff;
     background:
       radial-gradient(100% 70% at 50% 0%, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, 0) 60%),
       linear-gradient(180deg, #8ed9ff 0%, #2f90ea 46%, #1a6ed4 100%);
     box-shadow:
       inset 0 2px 0 rgba(255, 255, 255, .9),
-      inset 0 -6px 0 rgba(12, 72, 150, .42),
-      0 7px 0 #134f9c,
-      0 16px 24px rgba(20, 80, 160, .34),
-      0 0 0 4px #ffe066;
+      inset 0 -4px 0 rgba(12, 72, 150, .42),
+      0 4px 0 #134f9c,
+      0 10px 16px rgba(20, 80, 160, .3),
+      0 0 0 3px #ffe066;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     transition: transform 70ms ease, box-shadow 70ms ease, filter 70ms ease;
     font-family: inherit;
   }
   .lobby-start-btn:active {
-    transform: translateY(5px); filter: brightness(1.06);
+    transform: translateY(3px); filter: brightness(1.06);
     box-shadow:
       inset 0 2px 0 rgba(255, 255, 255, .75),
-      inset 0 -3px 0 rgba(12, 72, 150, .42),
-      0 2px 0 #134f9c,
-      0 6px 10px rgba(20, 80, 160, .3),
-      0 0 0 4px #ffe066;
+      inset 0 -2px 0 rgba(12, 72, 150, .42),
+      0 1.5px 0 #134f9c,
+      0 4px 8px rgba(20, 80, 160, .3),
+      0 0 0 3px #ffe066;
   }
-  .lobby-play-tri { width: 64px; height: 64px; display: block; margin-left: 7px; color: #fff; filter: drop-shadow(0 3px 0 rgba(10, 60, 130, .62)); }
+  .lobby-play-tri { width: 36px; height: 36px; display: block; margin-left: 4px; color: #fff; filter: drop-shadow(0 2px 0 rgba(10, 60, 130, .62)); }
   .lobby-start-cost {
-    position: absolute; right: 12px; bottom: 9px;
+    position: absolute; right: 7px; bottom: 6px;
     display: inline-flex; align-items: center; gap: 2px;
-    font-size: 11px; font-weight: 900; color: #fff; line-height: 1;
+    font-size: 9.5px; font-weight: 900; color: #fff; line-height: 1;
     background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .55);
-    border-radius: 999px; padding: 4px 7px; text-shadow: 0 1px 0 rgba(10, 60, 130, .5);
+    border-radius: 999px; padding: 3px 5px; text-shadow: 0 1px 0 rgba(10, 60, 130, .5);
     white-space: nowrap;
   }
   .lobby-start-cost.free { background: rgba(43, 138, 62, .88); border-color: rgba(255, 255, 255, .7); }
@@ -3713,12 +3728,19 @@
   .lobby-aux.hidden { display: none !important; }
   @media (max-height: 720px) {
     .lobby-inner { gap: 7px; }
-    .lobby-hero { min-height: 150px; }
-    .hero-art { width: 126px; height: 144px; }
-    .hero-mole { width: 108px; height: 108px; }
-    .hero-stage-num { font-size: 44px; }
-    .lobby-start-btn { height: 80px; }
-    .lobby-play-tri { width: 50px; height: 50px; }
+    .lobby-head { padding: 6px 8px 7px; gap: 5px; }
+    .lobby-head-top { min-height: 38px; }
+    .lobby-round-btn { width: 38px; height: 38px; }
+    .lobby-round-btn svg { width: 20px; height: 20px; }
+    .lobby-account .la-ico { width: 34px; height: 34px; font-size: 17px; }
+    .lobby-account .la-name { font-size: 14px; }
+    .lobby-hearts, .res-chip.gold { height: 34px; }
+    .hero-art { width: 100px; height: 108px; }
+    .hero-mole { width: 88px; height: 88px; }
+    .hero-stage-num { font-size: 36px; }
+    .lobby-cta { min-height: 64px; }
+    .lobby-start-btn { width: 150px; height: 56px; border-radius: 20px; }
+    .lobby-play-tri { width: 30px; height: 30px; }
     .lobby-icon-btn { height: 50px; }
     .lobby-icon-btn .lib-svg, .lobby-icon-btn .lib-ic { width: 32px; height: 32px; }
   }
@@ -3821,31 +3843,36 @@
 <!-- 🎮 v4.3.0 대기실(로비) — 아이콘 중심 · 설명 텍스트 최소화 (밝은 연하늘·크림 화이트 톤) -->
 <div class="lobby-screen hidden" id="lobbyScreen">
   <div class="lobby-inner">
-    <!-- 상단 슬림 바: 아바타·닉네임 + 하트·황금 숫자 + 작은 원형 아이콘 버튼 -->
+    <!-- 상단 2단 바 (v4.3.2): 1단 아바타·닉네임 + 큰 원형 아이콘 버튼 / 2단 하트·황금 알약 + 이벤트 배지 -->
     <div class="lobby-head">
-      <div class="lobby-account" id="lobbyAccountBar">
-        <span class="la-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
-        <b class="la-name" id="lobbyAccountName">게스트</b>
-        <span class="la-sub hidden" id="lobbyAccountSub"></span>
-      </div>
-      <div class="lobby-resrow">
-        <div class="lobby-hearts" title="하트 (10분마다 1개 회복)">
-          <span class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5"><span class="lh-heart on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.7 17.2 3 13.4 3 8.9 3 6.2 5 4.2 7.6 4.2c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4C19 4.2 21 6.2 21 8.9c0 4.5-4.7 8.3-8.2 11.4-.2.2-.5.3-.8.3Z" fill="currentColor"/></svg></span></span>
-          <b class="lh-count" id="lobbyHeartCount">5/5</b>
-          <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
-          <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전"><span aria-hidden="true">🪙</span>50</button>
-          <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
+      <div class="lobby-head-row lobby-head-top">
+        <div class="lobby-account" id="lobbyAccountBar">
+          <span class="la-ico" id="lobbyAccountIco" aria-hidden="true">🎮</span>
+          <b class="la-name" id="lobbyAccountName">게스트</b>
+          <span class="la-sub hidden" id="lobbyAccountSub"></span>
         </div>
-        <div class="res-chip gold" title="누적 황금">
-          <span class="res-ico" aria-hidden="true"></span>
-          <b id="lobbyGold">0</b>
+        <div class="lobby-top-btns">
+          <button class="lobby-round-btn hidden" id="lobbyAccountLogoutBtn" type="button" aria-label="로그아웃" title="로그아웃"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v11.6a1.7 1.7 0 0 0 1.7 1.7H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M13.5 8 18 12l-4.5 4M18 12H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="lobby-round-btn" id="lobbyAccountBtn" type="button" data-act="login" aria-label="로그인" title="로그인"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.6" fill="currentColor"/><path d="M4.8 19.4c0-3.4 3.2-5.6 7.2-5.6s7.2 2.2 7.2 5.6" fill="currentColor" opacity=".85"/></svg></button>
+          <button class="lobby-round-btn" id="lobbySoundBtn" type="button" aria-pressed="false" aria-label="사운드 음소거" title="사운드 음소거"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span></button>
+          <button class="lobby-round-btn" id="lobbyTitleBtn" type="button" aria-label="타이틀 화면으로" title="타이틀 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.3l8 6.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.3 10.2v8.4a1.4 1.4 0 0 0 1.4 1.4h8.6a1.4 1.4 0 0 0 1.4-1.4v-8.4" fill="currentColor" opacity=".85"/><rect x="10.2" y="13.2" width="3.6" height="6.8" rx="1" fill="#eaf5ff"/></svg></button>
         </div>
       </div>
-      <div class="lobby-top-btns">
-        <button class="lobby-round-btn hidden" id="lobbyAccountLogoutBtn" type="button" aria-label="로그아웃" title="로그아웃"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4.5H6.2A1.7 1.7 0 0 0 4.5 6.2v11.6a1.7 1.7 0 0 0 1.7 1.7H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M13.5 8 18 12l-4.5 4M18 12H9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="lobby-round-btn" id="lobbyAccountBtn" type="button" data-act="login" aria-label="로그인" title="로그인"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.6" fill="currentColor"/><path d="M4.8 19.4c0-3.4 3.2-5.6 7.2-5.6s7.2 2.2 7.2 5.6" fill="currentColor" opacity=".85"/></svg></button>
-        <button class="lobby-round-btn" id="lobbySoundBtn" type="button" aria-pressed="false" aria-label="사운드 음소거" title="사운드 음소거"><span class="lib-ico" id="lobbySoundIco" aria-hidden="true">🔊</span></button>
-        <button class="lobby-round-btn" id="lobbyTitleBtn" type="button" aria-label="타이틀 화면으로" title="타이틀 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4.3l8 6.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.3 10.2v8.4a1.4 1.4 0 0 0 1.4 1.4h8.6a1.4 1.4 0 0 0 1.4-1.4v-8.4" fill="currentColor" opacity=".85"/><rect x="10.2" y="13.2" width="3.6" height="6.8" rx="1" fill="#eaf5ff"/></svg></button>
+      <div class="lobby-head-row lobby-head-res">
+        <div class="lobby-resrow">
+          <div class="lobby-hearts" title="하트 (10분마다 1개 회복)">
+            <span class="lh-list" id="lobbyHeartRow" role="img" aria-label="하트 5/5"><span class="lh-heart on"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.6c-.3 0-.6-.1-.8-.3C7.7 17.2 3 13.4 3 8.9 3 6.2 5 4.2 7.6 4.2c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4C19 4.2 21 6.2 21 8.9c0 4.5-4.7 8.3-8.2 11.4-.2.2-.5.3-.8.3Z" fill="currentColor"/></svg></span></span>
+            <b class="lh-count" id="lobbyHeartCount">5/5</b>
+            <span class="lh-timer hidden" id="lobbyHeartTimer"></span>
+            <button class="lh-gold" id="lobbyHeartGold" type="button" aria-label="황금 50개로 하트 +1 충전" title="🪙 황금 50개로 ♥ 하트 +1 충전"><span aria-hidden="true">🪙</span>50</button>
+            <button class="lh-plus" id="lobbyHeartPlus" type="button" aria-label="광고 보고 하트 +1 충전" title="📺 광고 보고 ♥ +1 충전">+</button>
+          </div>
+          <div class="res-chip gold" title="누적 황금">
+            <span class="res-ico" aria-hidden="true"></span>
+            <b id="lobbyGold">0</b>
+          </div>
+        </div>
+        <button class="lobby-event-badge" id="lobbyEventBadge" type="button" aria-label="반려동물과 사진 찍기 이벤트 팝업 다시 보기" title="이벤트 팝업 다시 보기"><span class="leb-ico" aria-hidden="true">🎁</span>이벤트</button>
       </div>
     </div>
 
@@ -4432,7 +4459,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.3.1';
+  const APP_VERSION = '4.3.2';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4519,6 +4546,7 @@
   const lobbyHeartPlus = document.getElementById('lobbyHeartPlus');
   const lobbyHeartGold = document.getElementById('lobbyHeartGold');
   const lobbyStartCost = document.getElementById('lobbyStartCost');
+  const lobbyEventBadge = document.getElementById('lobbyEventBadge');
   const lobbyDeadline = document.getElementById('lobbyDeadline');
   const lobbyRankList = document.getElementById('lobbyRankList');
   const lobbyFriendBar = document.getElementById('lobbyFriendBar');
@@ -7119,6 +7147,7 @@
       lobbyScreen.classList.remove('hidden');
       renderLobby();
       updateAccountUI();
+      maybeShowEventPop();   // 🐾 로비로 되돌아온 이 경로에서도 이벤트 팝업 1회 노출 기회를 준다
     } else {
       titleScreen.classList.remove('hidden');
       updateHeartUI();
@@ -11548,10 +11577,16 @@
   }
   function pushHistoryGuard(fromGesture = false) {
     try {
+      // 🛠️ v4.3.2: 가드 항목 깊이(gmDepth)를 history.state 에 누적 저장 → '네' 한 번에
+      //          모든 가드 + 현재 페이지 항목을 한 번에 건너뛰어 나가기(history.go(-(depth+1))) 위한 값
+      let depth = 1;
+      const cur = history.state;
+      if (cur && cur.gmGuard === GUARD_STATE_TAG) depth = Math.max(1, Number(cur.gmDepth) || 1) + 1;
       history.pushState({
         goldenMoleGuard: true,
         gmGuard: GUARD_STATE_TAG,
         gestureGuard: !!fromGesture,
+        gmDepth: depth,
         at: Date.now()
       }, '', location.pathname + location.search);
       historyGuardArmed = true;
@@ -11583,11 +11618,9 @@
   function confirmExit() {
     const inLobby = !lobbyScreen.classList.contains('hidden');
     closeExitConfirm();
-    // 🎮 v4.3.0: 대기실(로비)에서는 기존처럼 앱 종료(페이지 이탈)
-    //  · 가드 항목이 여러 겹이면 모두 지나 페이지 항목까지 돌아간 뒤, 다음 popstate 에서 페이지를 벗어난다
+    // 🎮 v4.3.0 / 🛠️ v4.3.2: 대기실(로비)에서는 '네' 한 번으로 바로 나간다 (exitLobbyApp)
     if (inLobby) {
-      leavingConfirmed = true;
-      try { history.back(); } catch (err) { leavingConfirmed = false; }
+      exitLobbyApp();
       return;
     }
     // 🎮 v4.3.0: 대기실이 아닌 화면(정규 인게임 · 에디터 테스트 플레이 · 타이틀 · 로그인 · 에디터 등)에서는
@@ -11606,6 +11639,48 @@
     if (!consentModal.classList.contains('hidden')) { closeModal(consentModal); consentProceed = null; }
     if (ed) { try { edSaveDraft(); } catch (err) { /* 무시 */ } }
     goLobby();   // customStage=null · editor/게임/타이틀/로그인 숨김 · 로비 표시 · 로비 BGM · 뒤로가기 가드 재장전
+  }
+  // 🛠️ v4.3.2: 로비에서 '네' 한 번 → 바로 종료(최선의 단일 동작)
+  //  1) Capacitor(안드로이드 앱)이면 네이티브 종료 API(App.exitApp / navigator.app.exitApp)
+  //  2) 웹: 우리가 쌓아 둔 히스토리 가드(init 가드 + 제스처 가드)와 현재 페이지 항목을
+  //     history.go(-(gmDepth+1)) 한 번으로 모두 건너뛰어 이전 페이지(또는 이전 앱)로 나간다.
+  //     · 예전에는 history.back() 을 여러 번 나눠 호출해 popstate 체인을 타야 했다.
+  //  3) 이전 페이지가 없어 브라우저가 이동을 무시하는 탭(첫 페이지)에서는 탭을 스스로 닫을 수 없다
+  //     (브라우저 보안상 script 가 연 창만 window.close() 가능) → 상태를 원래대로 되돌리고 안내 토스트.
+  function exitLobbyApp() {
+    exitHoldGame = false;
+    backExitReady = false;
+    // 1) 네이티브 앱(Capacitor / 구 Cordova) 종료
+    try {
+      const Cap = window.Capacitor;
+      if (Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform()) {
+        const AppPlugin = Cap.Plugins && Cap.Plugins.App;
+        if (AppPlugin && typeof AppPlugin.exitApp === 'function') { try { AppPlugin.exitApp(); } catch (err) { /* 무시 */ } }
+        if (navigator.app && typeof navigator.app.exitApp === 'function') { try { navigator.app.exitApp(); } catch (err) { /* 무시 */ } }
+        return;
+      }
+    } catch (err) { /* 무시 */ }
+    // 2) 가드 항목 전부 + 페이지 항목까지 한 번에 건너뛰기
+    leavingConfirmed = true;
+    let depth = 0;
+    try {
+      const st = history.state;
+      if (st && st.gmGuard === GUARD_STATE_TAG) depth = Math.max(0, Number(st.gmDepth) || 1);
+    } catch (err) { depth = 0; }
+    try { history.go(-(depth + 1)); } catch (err) { leavingConfirmed = false; }
+    // 3) 페이지가 실제로 떠난 경우(이전 페이지 있음) → 여기까지 오지 않음(pagehide)
+    //    이전 페이지가 없어 이동이 일어나지 않았으면 잠시 뒤 상태를 복구하고 안내한다.
+    setTimeout(() => {
+      if (pageLeft || document.hidden || window.closed) return;
+      leavingConfirmed = false;
+      try { window.close(); } catch (err) { /* 무시 */ }
+      setTimeout(() => {
+        if (pageLeft || document.hidden || window.closed) return;
+        backExitReady = true;          // 다음 뒤로가기는 막지 않고 그대로 나가게 둔다
+        destroyCloseWatcher();
+        showToast('브라우저 보안상 탭을 직접 닫을 수 없어요. 탭의 ✕ 또는 뒤로가기로 닫아 주세요', 3400);
+      }, 160);
+    }, 420);
   }
   // ===== ↩️ Android 뒤로가기 close request (CloseWatcher) =====
   //  · 크롬은 CloseWatcher 가 활성화돼 있으면 Android 뒤로가기(데스크톱은 Esc)를 히스토리 이동 대신
@@ -11689,10 +11764,10 @@
         if (pageLeft || document.hidden) return;
         try { window.close(); } catch (err) { /* 무시 */ }
         setTimeout(() => {
-          if (!pageLeft && !document.hidden) {
+          if (!pageLeft && !document.hidden && !window.closed) {
             backExitReady = true;        // 다음 뒤로가기는 막지 않고 그대로 나가게 둔다
             destroyCloseWatcher();
-            showToast('뒤로가기를 한 번 더 누르면 종료됩니다', 2400);
+            showToast('브라우저 보안상 탭을 직접 닫을 수 없어요. 탭의 ✕ 또는 뒤로가기로 닫아 주세요', 3400);
           }
         }, 120);
       }, 420);
@@ -12044,6 +12119,11 @@
     else openLoginScreen('lobby');
   });
   lobbyAccountLogoutBtn.addEventListener('click', () => logoutCloud(false));
+  // 🐾 이벤트 배지 — '오늘 하루 보지 않기'·세션 1회 가드와 무관하게 이벤트 팝업을 다시 연다
+  if (lobbyEventBadge) lobbyEventBadge.addEventListener('click', () => {
+    markEventPopSeen();
+    openEventPop();
+  });
 
   // ===== 로비(주간순위) 버튼 =====
   lobbyStartBtn.addEventListener('click', startGameFromLobby);

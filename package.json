@@ -1,6 +1,6 @@
 {
   "name": "golden-mole",
-  "version": "4.4.0",
+  "version": "4.4.1",
   "private": true,
   "description": "황금 두더지(Golden Mole) — Capacitor 안드로이드 패키징 설정. GitHub Pages 웹 게임은 저장소 루트 파일(index.html 등)을 그대로 배포합니다.",
   "scripts": {

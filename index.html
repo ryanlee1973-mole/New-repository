@@ -128,6 +128,10 @@
     text-shadow: 0 1px 0 rgba(255, 244, 205, 0.55);
   }
   .stage-badge:active { transform: translateY(1px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 252, 224, 0.8), 0 1px 0 #3a1f0b; }
+  /* 📱 v4.5.2: 360px 폭에서도 '🏠 마스터 1 · 내 맵 1 (49/58)' 제목이 잘리지 않게 폰트·여백 축소 */
+  @media (max-width: 380px) {
+    .stage-badge { font-size: 9.3px; padding: 3px 5px; letter-spacing: -0.2px; }
+  }
   .heart-chip {
     display: inline-flex;
     align-items: center;
@@ -254,9 +258,10 @@
   }
   .legend {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
+    gap: 2px 6px;
     font-size: 10.5px;
     font-weight: 600;
     color: #f0dcc0;
@@ -264,7 +269,12 @@
     border-top: 1px solid rgba(255, 220, 150, 0.22);
     text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
   }
+  /* 🧹 v4.5.2: '여우'처럼 단어 중간에서 줄바꿈되지 않도록 낱말 단위로만 줄을 바꾼다 */
+  .legend > span { white-space: nowrap; }
   .legend #legendBonus { color: #ffe08a; font-weight: 800; white-space: nowrap; }
+  @media (max-width: 380px) {
+    .legend { font-size: 9.5px; gap: 2px 4px; }
+  }
   /* 🧪 커스텀 맵 테스트 플레이 전용 — 확인 없이 즉시 종료(바로 에디터 복귀) 버튼 */
   .test-end-btn {
     display: flex;
@@ -1926,6 +1936,7 @@
   .privacy-link { color: #cbbba8; font-size: 11px; text-decoration: underline; margin-top: 2px; }
   .privacy-link:active { color: #ffe8a3; }
   .stage-foot { padding: 8px 16px 12px; border-top: 1px solid #3a2b21; flex: 0 0 auto; }
+  .stage-foot.hidden { display: none; }
   .test-toggle { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; color: #cbbba8; cursor: pointer; }
   .test-toggle input { width: 15px; height: 15px; accent-color: #f08c00; }
   .test-badge { display: inline-block; font-size: 9px; font-weight: 900; letter-spacing: .3px; color: #24180c; background: linear-gradient(180deg, #6ee7ff, #22b8cf); border-radius: 6px; padding: 2px 5px; vertical-align: middle; }
@@ -4290,7 +4301,7 @@
     <!-- 랭킹·친구 데이터 저장소(시각적으로 숨김 — 랭킹 모달에서 표시, 기존 렌더링 호환용) -->
     <div class="lobby-aux hidden" aria-hidden="true">
       <span id="lobbyDeadline">⏰ 2일 후 마감</span>
-      <span class="test-badge hidden" id="lobbyTestBadge" title="개발자 테스트 모드: 31판 전체 해금">TEST</span>
+      <span class="test-badge hidden" id="lobbyTestBadge" title="개발자 테스트 모드: 58판 전체 해금">TEST</span>
       <div class="rank-list" id="lobbyRankList"></div>
       <div class="friend-bar" id="lobbyFriendBar">
         <div class="fb-track"><div class="fb-fill" id="lobbyFriendFill"></div><span class="fb-text" id="lobbyFriendText">0 / 100</span></div>
@@ -4519,8 +4530,9 @@
     </div>
     <p class="modal-sub" id="stageSummary">★ 0/93 · ♥ 5/5</p>
     <div class="modal-body" id="stageList"></div>
-    <div class="stage-foot">
-      <label class="test-toggle"><input type="checkbox" id="testModeToggle" /><span>🔧 개발자 테스트 모드 (31판 전체 해금)</span></label>
+    <!-- 🔒 v4.5.2: 개발자 테스트 모드 토글은 ?test=1 URL 세션에서만 표시(?test=1 아닌 일반 URL에서는 hidden) -->
+    <div class="stage-foot hidden" id="stageFoot">
+      <label class="test-toggle"><input type="checkbox" id="testModeToggle" /><span>🔧 개발자 테스트 모드 (58판 전체 해금)</span></label>
     </div>
   </div>
 </div>
@@ -4555,12 +4567,12 @@
     <div class="heart-copy">
       <p>하트는 <b>10분마다 1개</b>씩 자동 회복됩니다.<br>다음 하트까지 <b id="heartNext">10:00</b></p>
       <p>스테이지 도전에 하트 1개를 사용하고,<br><b>클리어하면 하트를 돌려받아요.</b><br><b>클리어한 스테이지는 무료 재도전!</b></p>
-      <button class="btn btn-ad" id="adHeartBtn" type="button">📺 광고 보고 ♥ +1 충전</button>
+      <button class="btn btn-ad" id="adHeartBtn" type="button" style="display: none;">📺 광고 보고 ♥ +1 충전</button>
       <button class="btn gold-heart-btn" id="goldHeartBtn" type="button">🪙 황금 50개로 하트 +1</button>
       <p class="small gold-have" id="goldHeartHave">보유 황금 0개 · 황금 50개 = ♥ 하트 1개</p>
-      <button class="btn" id="shareHeartBtn" type="button">💌 친구에게 하트 요청/공유</button>
-      <p class="small" id="shareResult">링크를 복사하거나 공유하면 하트 5개가 충전됩니다.<br>(프로토타입 보상 · 서버 연동 시 친구 초대 보상으로 교체)</p>
-      <button class="btn-ghost" id="devHeartBtn" type="button">프로토타입: 하트 즉시 충전 (테스트용)</button>
+      <button class="btn" id="shareHeartBtn" type="button">💌 링크 공유하고 하트 +1</button>
+      <p class="small" id="shareResult">하루 1회 링크를 공유·복사하면 하트 +1 충전!</p>
+      <button class="btn-ghost" id="devHeartBtn" type="button" style="display: none;">테스트용: 하트 즉시 충전</button>
       <a class="privacy-link" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
     </div>
   </div>
@@ -4759,6 +4771,11 @@
     <div class="notice-list">
       <div class="notice-item">
         <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.5.2 — 버그 수정 &amp; 배포 환경 정리</b>
+        <span class="notice-desc">· 일반 URL에서 <b>개발자 테스트 모드 토글</b>과 <b>가짜 광고(AD · 테스트 시뮬레이션)</b> 버튼이 보이지 않게 정리했어요.<br>· <b>친구 공유 보상</b>은 이제 <b>하루 1회 · 하트 +1</b>만 받을 수 있어요.<br>· <b>37판</b> 번개 살모사 스폰 위치 · <b>48판</b> 스폰 황금 위치 · <b>49~58판</b> 사다리 발 표시를 고쳤어요.<br>· 360px 화면에서도 판 제목과 범례(<b>여우</b> 등)가 잘리거나 단어 중간에서 끊기지 않아요.</span>
+      </div>
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
         <b class="notice-title">골든 몰 v4.5.1 — 별 1~3개 표시 &amp; 별 등급·누적 별 보상</b>
         <span class="notice-desc">· 로비 스테이지 노드 바로 아래에 <b>금빛 별 1~3개</b>가 또렷하게 보여요!<br>· <b>★★★</b> 남은 시간 25초 이상 · 이어하기 없음 / <b>★★</b> 10~24초 / <b>★</b> 10초 미만 또는 이어하기 사용<br>· 별 보상: <b>★ 황금 +5</b> · <b>★★ 황금 +12 · 점수 +150</b> · <b>★★★ 황금 +25 · 점수 +400</b> — 재도전은 높아진 별만큼 <b>차액</b>만 지급<br>· 로비 상단 <b>★ n / 174</b>를 눌러 <b>30 · 60 · 100 · 150 · 174별</b> 누적 별 보상을 받아 보세요!</span>
       </div>
@@ -4921,11 +4938,12 @@
   const SNAIL_BONUS_SEC = 10;            // 달팽이: 제한시간 +10초
   const STORAGE_KEY = 'goldenMole.profile.v4';
   const SOUND_KEY = 'goldenMole.sound.v1';   // 효과음 음소거 상태 저장 키
-  const TEST_KEY = 'goldenMole.testmode.v1'; // 개발자 테스트 모드(31판 전체 해금) 저장 키
+  const TEST_KEY = 'goldenMole.testmode.v1'; // (구) 개발자 테스트 모드 저장 키 — v4.5.2부터는 URL ?test=1 세션으로만 동작하고 일반 URL에서는 무시·삭제
+  const SHARE_REWARD_KEY = 'goldenMole.shareReward.v1'; // 💌 링크 공유 보상(1일 1회 · 하트 +1) 마지막 수령 날짜 키(YYYY-MM-DD)
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.5.1';
+  const APP_VERSION = '4.5.2';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -4938,12 +4956,12 @@
 
   // ===== 스테이지 해금 모드 =====
   //  · 상용화 기본값: 순차 해금(튜토리얼부터 앞 판을 클리어하면 다음 판 해금)
-  //  · URL `?test=1` 또는 스테이지 선택 모달 하단의 '개발자 테스트 모드' 토글 → 31판 전체 해금
+  //  · 🔒 v4.5.2 배포 환경 분리: 개발자 테스트 모드는 URL `?test=1` 세션에서만 동작한다(58판 전체 해금).
+  //    일반 URL은 localStorage 에 예전 TEST_KEY 가 남아 있어도 항상 프로덕션(순차 해금)으로 차단하고, 남은 키는 지운다.
   const QUERY = (() => { try { return new URLSearchParams(location.search || ''); } catch (err) { return new URLSearchParams(''); } })();
-  let testMode = false;
-  if (QUERY.get('test') === '1') testMode = true;
-  else if (QUERY.get('test') === '0') testMode = false;
-  else { try { testMode = localStorage.getItem(TEST_KEY) === '1'; } catch (err) { testMode = false; } }
+  const TEST_SESSION = QUERY.get('test') === '1';   // ?test=1 세션 한정 개발자 테스트 모드
+  let testMode = TEST_SESSION;
+  if (!TEST_SESSION) { try { localStorage.removeItem(TEST_KEY); } catch (err) { /* 무시 */ } }
 
   // ===== DOM =====
   const stageLabel = document.getElementById('stageLabel');
@@ -5206,6 +5224,7 @@
   const goldHeartBtn = document.getElementById('goldHeartBtn');
   const goldHeartHave = document.getElementById('goldHeartHave');
   const testModeToggle = document.getElementById('testModeToggle');
+  const stageFoot = document.getElementById('stageFoot');
   const lobbyTestBadge = document.getElementById('lobbyTestBadge');
   const nickModal = document.getElementById('nickModal');
   const nickInput = document.getElementById('nickInput');
@@ -5833,6 +5852,8 @@
     // 보상형 광고 — 지급 성공 여부(boolean)를 돌려준다
     async function showRewarded(placement = 'reward') {
       const kind = nativeKind();
+      // 🔒 v4.5.2: 일반 웹 사용자에게는 가짜 광고 시뮬레이터(AD · 테스트 시뮬레이션) 모달을 띄우지 않는다 — 네이티브 빌드 또는 ?test=1 세션에서만 동작
+      if (!isNative() && !testMode) return false;
       try {
         if (kind === 'bridge') {
           const res = await window.AdMobBridge.showRewarded({ placement, adUnitId: cfg.rewarded });
@@ -5853,6 +5874,8 @@
     // 전면 광고 — 결과 화면을 막지 않는 논블로킹(웹에서는 스킵 가능 프리뷰)
     async function showInterstitial(placement = 'result') {
       const kind = nativeKind();
+      // 🔒 v4.5.2: 일반 웹(프로덕션)에서는 전면 광고 시뮬레이터도 띄우지 않고 흐름만 계속한다
+      if (!isNative() && !testMode) return true;
       try {
         if (kind === 'bridge' && typeof window.AdMobBridge.showInterstitial === 'function') {
           await window.AdMobBridge.showInterstitial({ placement, adUnitId: cfg.interstitial });
@@ -6156,7 +6179,7 @@
     {"name": "중급 18", "tier": "중급", "map": ["000000000", "471111714", "008000000", "121112114", "002112900", "472611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
     {"name": "중급 19", "tier": "중급", "map": ["000000000", "471117174", "000800000", "412111221", "000211209", "141261174", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
     {"name": "중급 20", "tier": "중급", "map": ["000000000", "471711714", "000900000", "122111214", "002112008", "411162741", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
-    {"name": "보스② 번개 살모사", "tier": "보스", "map": ["000000000", "411112711", "000080000", "112712114", "000009000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "fox"}, {"x": 4, "y": 2, "dir": 1, "type": "bolt", "body": [3, 2]}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}], "boss": {"kind": "bolt", "label": "번개 살모사"}},
+    {"name": "보스② 번개 살모사", "tier": "보스", "map": ["000000000", "411112711", "000000008", "112712114", "000009000", "411211111", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[7, 0], [1, 2], [7, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "fox"}, {"x": 4, "y": 2, "dir": 1, "type": "bolt", "body": [3, 2]}, {"x": 4, "y": 6, "dir": 1, "type": "cat"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}], "boss": {"kind": "bolt", "label": "번개 살모사"}},
     {"name": "고급 1", "tier": "고급", "map": ["000000000", "417117114", "000080000", "412111221", "000211290", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "cat"}, {"x": 5, "y": 6, "dir": -1, "type": "badger"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
     {"name": "고급 2", "tier": "고급", "map": ["000000000", "471111714", "000090000", "122111214", "002112080", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
     {"name": "고급 3", "tier": "고급", "map": ["000000000", "471111714", "000080000", "121112114", "002112090", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
@@ -6167,7 +6190,7 @@
     {"name": "고급 8", "tier": "고급", "map": ["000000000", "471171714", "000009000", "122111214", "002112800", "411162141", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 4], [2, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
     {"name": "고급 9", "tier": "고급", "map": ["000000000", "471171714", "000080000", "126112114", "002112009", "412611114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "badger"}, {"x": 3, "y": 6, "dir": 1, "type": "fox"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}], "vault": true},
     {"name": "고급 10", "tier": "고급", "map": ["000000000", "471117174", "000900000", "462111221", "000211280", "141261114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[6, 0], [7, 2], [1, 4], [6, 6]], "player": [4, 0], "enemies": [{"x": 8, "y": 2, "dir": -1, "type": "fox"}, {"x": 0, "y": 4, "dir": 1, "type": "fox"}, {"x": 3, "y": 6, "dir": 1, "type": "badger"}, {"x": 5, "y": 6, "dir": -1, "type": "cat"}, {"x": 6, "y": 2, "dir": 1, "type": "cat"}, {"x": 7, "y": 4, "dir": -1, "type": "fox"}], "vault": true},
-    {"name": "보스③ 까치살모사", "tier": "보스", "map": ["000000000", "411121114", "002000200", "411121114", "000000000", "411212114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[4, 0], [1, 2], [7, 2], [5, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "magpie", "body": [3, 4]}, {"x": 4, "y": 6, "dir": 1, "type": "fox"}, {"x": 7, "y": 6, "dir": -1, "type": "badger"}], "boss": {"kind": "magpie", "label": "까치살모사"}, "rewardGold": 30},
+    {"name": "보스③ 까치살모사", "tier": "보스", "map": ["000000000", "411121114", "002000200", "411121114", "000000000", "411212114", "000000000", "222222222", "222222222", "222222222", "222222222"], "golds": [[2, 0], [1, 2], [7, 2], [5, 4], [2, 6], [6, 6]], "player": [4, 0], "enemies": [{"x": 4, "y": 4, "dir": 1, "type": "magpie", "body": [3, 4]}, {"x": 4, "y": 6, "dir": 1, "type": "fox"}, {"x": 7, "y": 6, "dir": -1, "type": "badger"}], "boss": {"kind": "magpie", "label": "까치살모사"}, "rewardGold": 30},
     {"name": "마스터 1 · 내 맵 1", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
     {"name": "마스터 2", "tier": "마스터", "map": ["000800000", "066664000", "066004000", "000004000", "774772224", "114111114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [7, 3], [1, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": 1, "type": "fox"}, {"x": 4, "y": 7, "dir": -1, "type": "badger"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
     {"name": "마스터 3", "tier": "마스터", "map": ["000800000", "066664000", "666004000", "000004000", "774772224", "114611114", "111111114", "000000000", "222222222", "222222222", "222222222"], "golds": [[6, 3], [0, 7], [8, 7]], "player": [4, 0], "enemies": [{"x": 4, "y": 3, "dir": -1, "type": "fox"}, {"x": 4, "y": 7, "dir": 1, "type": "badger"}, {"x": 8, "y": 3, "dir": -1, "type": "cat"}], "time": 60, "mods": {"trapTimes": {"cat": 2.8, "badger": 1.8, "fox": 1.1}, "chaseSpeedMul": 1.15}, "master": true},
@@ -6968,21 +6991,25 @@
   function stageHeartCost(idx) { return isStageCleared(idx) ? 0 : 1; }
   // 🔓 스테이지 해금
   //  · 상용화 기본값: 순차 해금 — tutorial(0)부터, 앞 판을 클리어하면 다음 판이 열린다.
-  //  · 개발자 테스트 모드(?test=1 또는 스테이지 모달의 토글)에서는 31판 전체가 열린다.
+  //  · 개발자 테스트 모드(?test=1 세션)에서는 58판 전체가 열린다.
   function isStageUnlocked(idx) {
     if (idx < 0 || idx >= STAGES.length) return false;
     if (testMode) return true;
     return idx <= Math.max(0, profile.unlockedStage || 0);
   }
-  // 개발자 테스트 모드 토글(?test=1 대용) — 켜면 31판 전체 해금, 끄면 순차 해금 복원
+  // 🔒 v4.5.2: 웹 일반 사용자에게는 가짜 광고(AD · 테스트 시뮬레이션) 버튼을 보여 주지 않는다 — 네이티브 빌드 또는 ?test=1 세션에서만
+  function adRewardsAllowed() { return AdBridge.isNative() || testMode; }
+  // 개발자 테스트 모드(?test=1 세션 전용) — 켜면 58판 전체 해금, 끄면 순차 해금 복원
   function syncTestUI() {
+    if (stageFoot) stageFoot.classList.toggle('hidden', !TEST_SESSION);   // 토글은 ?test=1 URL에서만 표시
     if (testModeToggle) testModeToggle.checked = testMode;
     if (lobbyTestBadge) lobbyTestBadge.classList.toggle('hidden', !testMode);
-    if (devHeartBtn) devHeartBtn.style.display = testMode ? '' : 'none';   // '하트 즉시 충전(테스트용)' 버튼은 테스트 모드에서만
+    if (devHeartBtn) devHeartBtn.style.display = testMode ? '' : 'none';   // '테스트용: 하트 즉시 충전' 버튼은 테스트 모드에서만
+    if (adHeartBtn) adHeartBtn.style.display = adRewardsAllowed() ? '' : 'none';   // 광고 ♥+1 버튼은 네이티브·?test=1에서만
   }
   function setTestMode(on) {
+    if (!TEST_SESSION) { syncTestUI(); return; }   // 일반 URL에서는 토글이 보이지도, 동작하지도 않는다
     testMode = !!on;
-    try { localStorage.setItem(TEST_KEY, testMode ? '1' : '0'); } catch (err) { /* 무시 */ }
     if (!testMode && profile.selectedStage !== null && profile.selectedStage > (profile.unlockedStage || 0)) {
       profile.selectedStage = null;
       persist();
@@ -6990,7 +7017,7 @@
     syncTestUI();
     if (!stageModal.classList.contains('hidden')) renderStageList();
     if (!lobbyScreen.classList.contains('hidden')) renderLobby();
-    showToast(testMode ? '🔧 테스트 모드 ON — 31판 전체 해금' : '🔒 테스트 모드 OFF — 순차 해금 복원');
+    showToast(testMode ? '🔧 테스트 모드 ON — 58판 전체 해금' : '🔒 테스트 모드 OFF — 순차 해금 복원');
   }
   function totalStars() {
     return Object.keys(profile.stages).reduce((sum, k) => sum + (profile.stages[k].stars || 0), 0);
@@ -8885,11 +8912,20 @@
       modeBox.classList.remove('feast', 'warn');
     }
     if (bonusPlan) {
-      legendBonus.textContent = bonusPlan.spawned
-        ? '보너스 아이템 등장!'
-        : (buriedTotal ? '🪙 흙 속 묻힌 황금 = 파면 바로 획득'
-          : (oneWayTotal ? '↔ 일방통행 = 화살표 방향만' : '3개→🐛 또는 🐌 랜덤 1종'));
+      legendBonus.textContent = bonusPlan.spawned ? '보너스 아이템 등장!' : stageLegendBonusText();
     }
+  }
+
+  // 🧹 v4.5.2: 이 판에 함께 나오는 기믹(묻힌 황금 · 일방통행 · 단단한 흙)을 두 가지까지 짧게 같이 안내한다
+  function stageLegendBonusText() {
+    const buried = buriedTotal > 0, oneWay = oneWayTotal > 0, hard = hardTotal > 0;
+    if (buried && oneWay) return '🪙 묻힌 황금=파면 획득 · ↔ 일방통행=방향만';
+    if (buried && hard) return '🪙 묻힌 황금=파면 획득 · 🪨 단단한 흙=2번';
+    if (buried) return '🪙 흙 속 묻힌 황금 = 파면 바로 획득';
+    if (oneWay && hard) return '↔ 일방통행=방향만 · 🪨 단단한 흙=2번';
+    if (oneWay) return '↔ 일방통행 = 화살표 방향만';
+    if (hard) return '🪨 단단한 흙 = 두 번 파면 뚫림';
+    return '3개→🐛 또는 🐌 랜덤 1종';
   }
 
   function updateHeartUI() {
@@ -9203,6 +9239,7 @@
   function loadStage(idx) {
     const s = customStage || STAGES[idx];
     stageMods = (!customStage && s.mods) ? s.mods : null;
+    const limitSec = (customStage && customStage.time) ? customStage.time : (s.time || TOTAL_TIME);
     stageLabel.textContent = customStage ? `🏠 ${s.name} · 테스트` : `🏠 ${s.name} (${idx + 1}/${STAGES.length})`;
     // 🧪 커스텀 맵 테스트 플레이 중에만 「⏹ 테스트 종료」 버튼을 보여 준다 (정규 31판에서는 절대 노출되지 않는다)
     if (testEndBtn) testEndBtn.classList.toggle('hidden', !customStage);
@@ -9225,9 +9262,7 @@
       else if (v === TILE_HARD) hardTotal += 1;
     }
     goldTotal = golds.length + buriedTotal;
-    legendBonus.textContent = buriedTotal
-      ? '🪙 흙 속 묻힌 황금 = 파면 바로 획득'
-      : (oneWayTotal ? '↔ 일방통행 = 화살표 방향만' : '3개→🐛 또는 🐌 랜덤 1종');
+    legendBonus.textContent = stageLegendBonusText();
     // 보드 아래 한 줄 안내문: 이 판에 나오는 기믹을 그대로 짚어 준다
     if (s.boss) {
       const bk = s.boss.kind;
@@ -9235,10 +9270,16 @@
         ? `🐍 <b class="t-boss">${s.boss.label}</b> — 2칸 몸통, 느린 순찰 · 구덩이 탈출 1.2초!`
         : (bk === 'bolt'
           ? `⚡ <b class="t-boss">${s.boss.label}</b> — 같은 층에서 보이면 <b class="t-boss">0.5초 붉은 ! 예고</b> 후 직선 돌진!`
-          : `🐍 <b class="t-boss">${s.boss.label}</b> — <b class="t-boss">0.3초 예고</b> 후 직선 돌진 · 부하 동시 출격!`);
+          : `🐍 <b class="t-boss">${s.boss.label}</b> — <b class="t-boss">0.3초 예고(!)</b> 후 직선 돌진!`);
       hintEl.innerHTML = bossTip;
     } else if (s.mods && s.mods.trapTimes) {
-      hintEl.innerHTML = '화면 드래그 · 사다리 ↑↓ · <b class="t-boss">⏱ 60초 타이트! 구덩이 탈출이 더 빨라요</b>';
+      // 🧹 v4.5.2: 마스터 판은 실제 기믹(일방통행·단단한 흙)과 제한 시간을 함께 안내
+      const gmParts = [];
+      if (oneWayTotal) gmParts.push('<b class="t-one">↔ 일방통행 방향만</b>');
+      if (hardTotal) gmParts.push('<b class="t-hard">🪨 단단한 흙 2번</b>');
+      hintEl.innerHTML = gmParts.length
+        ? `${gmParts.join(' · ')} · ⏱ ${limitSec}초!`
+        : `화면 드래그 · 사다리 ↑↓ · <b class="t-boss">⏱ ${limitSec}초 타이트! 구덩이 탈출이 더 빨라요</b>`;
     } else {
       hintEl.innerHTML = oneWayTotal
         ? '화면 드래그 · 사다리 ↑↓ · <b class="t-one">↔ 일방통행 발판은 화살표 방향으로만!</b>'
@@ -9275,7 +9316,7 @@
     bonuses = [];
     collected = 0;
     score = 0;
-    roundTimeLimit = (customStage && customStage.time) ? customStage.time : (s.time || TOTAL_TIME);
+    roundTimeLimit = limitSec;
     timeLeft = roundTimeLimit;
     feastTimer = 0;
     combo = 0;
@@ -9290,10 +9331,12 @@
     dragDir = { x: 0, y: 0 };
     touchStart = null;
     pointerStart = null;
+    for (const k in keys) keys[k] = false;   // 🧹 v4.5.2: 판 전환 시 눌린 키 고착 방지
     boardWrap.classList.remove('chase', 'fox-alert', 'boss-alert');
-    chaseBanner.classList.remove('show', 'fox');
+    chaseBanner.classList.remove('show', 'fox', 'hint');
     chaseBanner.textContent = CHASE_BANNER_TEXT;
     clearTimeout(chaseBannerTimer);
+    clearTimeout(viperWarnTimer); viperWarnTimer = 0;   // 🧹 v4.5.2: 이전 판의 살모사 예고 경고 타이머가 새 판을 건드리지 않게 해제
     endTutorial(false);
     updateHUD();
   }
@@ -9950,6 +9993,8 @@
   async function attemptStart(idx) {
     if (starting) return false;
     starting = true;
+    backExitReady = false;   // 🧹 v4.5.2: 로비 종료 실패 후 3초 창이 새 게임 시작으로 넘어오지 않게 해제
+    clearTimeout(backExitTimer); backExitTimer = 0;
     armGestureGuard();   // 🔒 게임 화면 진입 시점에도 제스처 기반 뒤로가기 가드 보장
     try {
       refreshHearts();
@@ -10066,6 +10111,8 @@
   // 결과 화면 우측에 떠 있는 작은 광고 배지 (실패: +15초 이어하기 · 클리어: 점수 2배)
   function renderResultAdActions() {
     if (customStage) { ovAdActions.innerHTML = ''; return; }   // 🧪 테스트 플레이에는 광고·보상 없음
+    // 🔒 v4.5.2: 일반 웹(비네이티브 · ?test=1 아님)에서는 가짜 광고 버튼을 노출하지 않는다 (네이티브 빌드·?test=1에서는 기존대로)
+    if (!adRewardsAllowed()) { ovAdActions.innerHTML = ''; return; }
     if (!lastResult) { ovAdActions.innerHTML = ''; return; }
     let html = '';
     if (lastResult.cleared) {
@@ -10309,6 +10356,7 @@
   // 📺 보상형: 하트 +1 충전 (로비 ♥ + 버튼 · 하트 모달) — 최대 5개
   async function watchAdForHeart() {
     if (adBusy) return;
+    if (!adRewardsAllowed()) return;   // 🔒 v4.5.2: 일반 웹에서는 광고 보상 비활성
     refreshHearts();
     if (profile.hearts >= MAX_HEARTS) { showToast('♥ 하트가 가득 차 있어요 (최대 5개)'); return; }
     adBusy = true;
@@ -11943,7 +11991,7 @@
         }
         // 사다리 바로 아래 통로 칸(발밑이 바닥인 칸): 사다리가 바닥까지 이어지는 '사다리 발'을 그린다.
         // 이 칸에 서서 위로 드래그/↑만 해도 바로 위 사다리(y-1)를 타고 올라간다는 걸 눈으로 보여 준다.
-        if (t !== 4 && y > 0 && grid[y - 1][x] === 4 && isSolid(x, y + 1)) {
+        if (t !== 4 && y > 0 && grid[y - 1][x] === 4 && isSolid(x, y + 1) && !isSolid(x, y)) {   // 🧹 v4.5.2: 강철 암반 같은 고체 칸 위에는 사다리 발을 그리지 않는다(49~58판)
           ctx.fillStyle = 'rgba(255, 212, 59, 0.10)';
           ctx.fillRect(px + 3, py + 1, TILE - 6, TILE - 3);
           ctx.fillStyle = '#a8743c';
@@ -14011,9 +14059,26 @@
   }
 
   // ----- 하트 -----
+  // 💌 v4.5.2: 링크 공유 보상은 '하루 1회 · 하트 +1'로 제한 (예전 무제한 풀하트 발급 프로토타입 정리)
+  function shareRewardClaimedToday() {
+    try { return localStorage.getItem(SHARE_REWARD_KEY) === dayKeyOf(); } catch (err) { return false; }
+  }
+  function refreshShareHeartUI() {
+    const claimed = shareRewardClaimedToday();
+    if (shareHeartBtn) {
+      shareHeartBtn.disabled = claimed;
+      shareHeartBtn.textContent = claimed ? '오늘 공유 보상 받음 ✓' : '💌 링크 공유하고 하트 +1';
+    }
+    if (shareResult) {
+      shareResult.innerHTML = claimed
+        ? '오늘의 공유 보상은 이미 받았어요.<br>내일 다시 받을 수 있어요.'
+        : '하루 1회 링크를 공유·복사하면 하트 +1 충전!';
+    }
+  }
   function openHeartModal() {
     updateHeartUI();
-    shareResult.innerHTML = '링크를 복사하거나 공유하면 하트 5개가 충전됩니다.<br>(프로토타입 보상 · 서버 연동 시 친구 초대 보상으로 교체)';
+    syncTestUI();            // 📺 광고 ♥+1 버튼은 네이티브·?test=1에서만 노출
+    refreshShareHeartUI();
     openModal(heartModal);
   }
   function grantFullHearts(msg) {
@@ -14046,6 +14111,13 @@
     }
   }
   async function shareForHeart() {
+    if (shareRewardClaimedToday()) {
+      refreshShareHeartUI();
+      showToast('오늘 공유 보상은 이미 받았어요 · 내일 다시 받을 수 있어요');
+      return;
+    }
+    refreshHearts();
+    if (profile.hearts >= MAX_HEARTS) { showToast('♥ 하트가 가득 차 있어요 (최대 5개)'); return; }
     const text = '황금 두더지 — 60초 광산 탈출 게임! 함께 해요 🐹✨';
     let done = false;
     if (navigator.share) {
@@ -14062,12 +14134,21 @@
     if (!done) {
       done = await copyText(`${text} ${SHARE_URL}`);
       if (!done) {
-        shareResult.textContent = '복사에 실패했어요. 아래 테스트용 버튼으로 충전할 수 있어요.';
+        shareResult.textContent = '복사에 실패했어요. 잠시 후 다시 시도해 주세요.';
         return;
       }
     }
-    grantFullHearts('♥ 친구 공유 보상! 하트 5개 충전 완료');
-    shareResult.textContent = '공유 완료! 하트 5개가 충전되었어요. (프로토타입 보상)';
+    // 🎁 하루 1회 · 하트 +1 충전 (이미 받았으면 다음 날 자정 이후 다시 받을 수 있다)
+    try { localStorage.setItem(SHARE_REWARD_KEY, dayKeyOf()); } catch (err) { /* 무시 */ }
+    profile.hearts = Math.min(MAX_HEARTS, profile.hearts + 1);
+    if (profile.hearts >= MAX_HEARTS) profile.heartUpdatedAt = Date.now();
+    SoundFX.unlock(); SoundFX.play('bonus'); vibrate(20);
+    persist().catch(() => {});
+    updateHeartUI();
+    showToast(`♥ 공유 보상! 하트 +1 충전 (♥ ${profile.hearts}/${MAX_HEARTS})`, 2200);
+    refreshShareHeartUI();
+    shareResult.textContent = '공유 완료! 오늘의 하트 +1 보상을 받았어요.';
+    if (!lobbyScreen.classList.contains('hidden')) renderLobby();
     await resumePendingStart();
   }
   async function resumePendingStart() {
@@ -14301,7 +14382,10 @@
   });
   window.addEventListener('pagehide', pauseAudioForBackground);
   window.addEventListener('pageshow', resumeAudioFromBackground);
-  window.addEventListener('blur', pauseAudioForBackground);
+  window.addEventListener('blur', () => {
+    pauseAudioForBackground();
+    for (const k in keys) keys[k] = false;   // 🧹 v4.5.2: 창을 잃을 때 눌린 키 상태 초기화(복귀 후 자동 이동 방지)
+  });
   window.addEventListener('focus', resumeAudioFromBackground);
 
   window.addEventListener('keydown', (e) => {

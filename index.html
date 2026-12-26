@@ -128,9 +128,12 @@
     text-shadow: 0 1px 0 rgba(255, 244, 205, 0.55);
   }
   .stage-badge:active { transform: translateY(1px); filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 252, 224, 0.8), 0 1px 0 #3a1f0b; }
-  /* 📱 v4.5.2: 360px 폭에서도 '🏠 마스터 1 · 내 맵 1 (49/58)' 제목이 잘리지 않게 폰트·여백 축소 */
+  /* 📱 v4.5.3: 390·384·360px 폭에서도 '🏠 최종 보스 · 까치살모사 (58/58)' 제목이 끝까지 보이게 폰트·여백·자간 미세 축소 */
+  @media (max-width: 400px) {
+    .stage-badge { font-size: 10.3px; padding: 3px 7px; letter-spacing: -0.3px; }
+  }
   @media (max-width: 380px) {
-    .stage-badge { font-size: 9.3px; padding: 3px 5px; letter-spacing: -0.2px; }
+    .stage-badge { font-size: 9.2px; padding: 3px 4px; letter-spacing: -0.4px; }
   }
   .heart-chip {
     display: inline-flex;
@@ -4771,6 +4774,11 @@
     <div class="notice-list">
       <div class="notice-item">
         <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.5.3 — 58판 제목 잘림 수정</b>
+        <span class="notice-desc">· <b>최종 보스 · 까치살모사 (58/58)</b>처럼 긴 판 제목이 좁은 화면에서도 끝까지 보이게 다듬었어요.</span>
+      </div>
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
         <b class="notice-title">골든 몰 v4.5.2 — 버그 수정 &amp; 배포 환경 정리</b>
         <span class="notice-desc">· 일반 URL에서 <b>개발자 테스트 모드 토글</b>과 <b>가짜 광고(AD · 테스트 시뮬레이션)</b> 버튼이 보이지 않게 정리했어요.<br>· <b>친구 공유 보상</b>은 이제 <b>하루 1회 · 하트 +1</b>만 받을 수 있어요.<br>· <b>37판</b> 번개 살모사 스폰 위치 · <b>48판</b> 스폰 황금 위치 · <b>49~58판</b> 사다리 발 표시를 고쳤어요.<br>· 360px 화면에서도 판 제목과 범례(<b>여우</b> 등)가 잘리거나 단어 중간에서 끊기지 않아요.</span>
       </div>
@@ -4943,7 +4951,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v1'; // 첫 유저 온보딩 튜토리얼 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.5.2';
+  const APP_VERSION = '4.5.3';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -9335,7 +9343,7 @@
     boardWrap.classList.remove('chase', 'fox-alert', 'boss-alert');
     chaseBanner.classList.remove('show', 'fox', 'hint');
     chaseBanner.textContent = CHASE_BANNER_TEXT;
-    clearTimeout(chaseBannerTimer);
+    clearTimeout(chaseBannerTimer); chaseBannerTimer = 0;   // 🧹 v4.5.3: 해제한 추격 배너 타이머 id도 0으로 리셋
     clearTimeout(viperWarnTimer); viperWarnTimer = 0;   // 🧹 v4.5.2: 이전 판의 살모사 예고 경고 타이머가 새 판을 건드리지 않게 해제
     endTutorial(false);
     updateHUD();

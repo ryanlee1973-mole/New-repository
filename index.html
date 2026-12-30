@@ -4918,6 +4918,11 @@
     <div class="notice-list">
       <div class="notice-item">
         <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.5.5 — 로비 종료 창 제거 &amp; 머리 밟기 웃긴 소리!</b>
+        <span class="notice-desc">· <b>로비 화면에서 나가기(종료) 확인 창이 사라졌어요</b> — 뒤로가기를 한 번 누르면 <b>뒤로가기를 한 번 더 누르면 종료돼요</b> 안내만 뜨고, 그 안에 한 번 더 누르면 바로 나가요.<br>· 구덩이에 빠진 방해꾼을 <b>밟고 지나갈 때</b> 나는 소리가 <b>웃긴 방귀 계열 효과음(4가지 변주)</b>으로 바뀌었어요. 밟을 때마다 묘하게 다른 소리가 나요!</span>
+      </div>
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
         <b class="notice-title">골든 몰 v4.5.4 — 놀이 방법이 움직이는 미니 영상으로!</b>
         <span class="notice-desc">· 처음 시작할 때 <b>3장면 애니메이션 놀이 방법</b>이 차례로 재생돼요 — <b>움직이고 파기 → 황금 &amp; 보너스 → 적 가두고 클리어!</b><br>· 게임 중 <b>?</b> 버튼이나 로비 <b>설정 → 📖 놀이 방법</b>에서 언제든 다시 볼 수 있어요.</span>
       </div>
@@ -5100,7 +5105,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v2'; // 🎬 v4.5.4 놀이 방법(3장면 애니메이션 튜토리얼)을 끝까지 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.5.4';
+  const APP_VERSION = '4.5.5';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -5482,6 +5487,146 @@
       } catch (err) { /* 무시 */ }
     }
 
+    // ===== 🎉 v4.5.5 구덩이에 빠진 방해꾼을 '밟고 지나가기' 웃긴 효과음 (방귀 계열 카툰 4종 변주) =====
+    //  무엇: 두더지가 구덩이에 빠진 고양이·오소리·여우·보스의 머리를 밟고 지나가는 순간(updateStomp() 의
+    //        '머리 밟고 통과!' 순간)에 나던 옛 바운스 효과음('stepEnemy')을 웃긴 코믹 소리로 바꾼 것.
+    //        시각 이펙트(충격파 링·스파크·'머리 밟고 통과!' 플로터·찌그러짐·바운스)와 판정/점수는 하나도 건드리지 않고
+    //        "그 순간의 사운드"만 이 블록에서 만든다.
+    //  왜 합성인가: 외부 MP3 를 내려받지 않고 기존 효과음(tone()·noise())과 같은 Web Audio API 합성만 쓴다.
+    //        → 오프라인에서도 즉시 재생되고(네트워크 지연 0), 파일 용량 0, 볼륨 밸런스(master 0.55)를 다른 효과음과 똑같이 맞출 수 있다.
+    //  어떻게 질리지 않게: 방귀 계열이되 더럽거나 긴 노이즈가 아닌 '짧고 탄력 있는 카툰 소리' 4종을 만들고,
+    //        ① 직전에 낸 변주는 연속으로 다시 나오지 않게 뽑고(4종 중 나머지 3종에서 랜덤),
+    //        ② 매번 피치를 ±7%(k = 0.93~1.07) 살짝 비틀어 같은 변주도 매번 묘하게 다르게 들리게 한다.
+    //        ③ 아주 짧은 간격으로 연달아 밟아도 소리가 기관총처럼 겹치지 않게 쿨다운(STOMP_COOLDOWN_MS)을 둔다.
+    //  변주 4종:
+    //    ① 뾱-뿡  : 조금 올라갔다 꺾여 내려가는 하강 글라이드(sawtooth) + 낮게 떨어지는 '뿡' 꼬리(triangle) — 0.15s + 0.14s
+    //    ② 뿌웅~  : 탄력 있는 저역 브르 — 톱니파 + 부드러운 밴드패스 + 느린 비브라토(LFO 15Hz) — 가장 긴 0.32s
+    //    ③ 푸르릇 : 앙증맞게 부르르 떠는 짧은 버스트 — 32Hz 진폭(AM) 떨림 + 42Hz 빠른 피치 플러터 — 0.24s
+    //    ④ 뿍!    : 묵직하고 짧은 팝 — 빠른 어택(6ms) · 짧은 꼬리(sine 190→56Hz + triangle) + 살짝의 '푹' 하는 흙먼지 노이즈 — 0.115s
+    //  음소거: play() 맨 앞의 `if (muted) return;` 와 각 합성 함수의 getCtx()(음소거면 null)가 기존 효과음과 똑같이 존중한다.
+    //        → 음소거 중에는 오실레이터/필터를 아예 만들지 않는다(테스트로 확인).
+    //  볼륨: master(0.55)를 거치기 전의 피크 게인 vol 은 0.13~0.27 — 파기(0.17·0.13)·함정(0.24)·흙 덮기(0.20)와 같은 대역이라 혼자 튀지 않는다.
+    //        저역(40~200Hz)은 작게 들리므로 ②·④(triangle·sine 저역)는 0.13~0.27 로 살짝 키워 체감 음량을 맞췄다.
+    const STOMP_VARIANTS = ['뾱-뿡', '뿌웅~', '푸르릇', '뿍!'];   // 4종 변주의 이름표 (진단용 stompInfo()·로그에서 사용)
+    const STOMP_COOLDOWN_MS = 500;   // 같은 소리가 기관총처럼 겹치지 않게 하는 최소 간격(ms) —
+                                     //  플레이어는 0.14초마다 한 칸씩 움직이므로 연속 구덩이를 지날 때 0.3초 안에 여러 번 밟힐 수 있다.
+                                     //  그때도 소리는 0.5초에 딱 1번만 나고, 시각 이펙트·점수 판정은 매번 그대로 터진다.
+    let stompLastIdx = -1;           // 직전에 낸 변주 번호(0~3) — -1 이면 아직 한 번도 안 냄(첫 재생은 4종 모두 가능)
+    let stompLastMs = -1e9;          // 직전에 소리를 낸 시각(performance.now() 기준 ms) — 쿨다운 판정용
+    let stompCount = 0;              // 이번 세션에서 밟기 코믹 효과음을 실제로 낸 횟수 (stompInfo() 진단용)
+
+    // 코믹 효과음 '한 겹'을 합성한다 (한 변주는 이 함수를 1~2번 쌓아 만든다).
+    //  신호 흐름: osc(베이스 톤) → [flt 밴드패스/로우패스] → env(음량 엔벨로프) → [am 진폭 떨림] → master(전체 효과음 버스, 0.55)
+    //  옵션 의미:
+    //    type        오실레이터 파형 ('sawtooth' = 배음이 풍부해 방귀/브르 느낌 · 'triangle'/'sine' = 둥글고 묵직한 저역)
+    //    f0 → f1     시작 주파수 → 끝 주파수(Hz). exponentialRamp 로 미끄러진다(피치 하강 = '뿌웅' 느낌).
+    //    fMid        있으면 dur 의 42% 지점에서 한 번 꺾인다 — '뾱-뿡' 처럼 살짝 올라갔다 내려오는 글라이드.
+    //    dur         소리 한 겹의 길이(초). envelope·래치·필터가 모두 이 시간에 맞춰 끝난다.
+    //    vol         피크 게인(0~1, master 0.55 전). 다른 효과음과 비슷한 0.13~0.27 범위.
+    //    filtType    'bandpass'(둥근 배음만 남겨 카툰 느낌) · 'lowpass'(저역만 남겨 묵직하게) · 'none'(필터 없음)
+    //    filtFreq, q 필터 기준 주파수(Hz)와 공명(Q) — 높을수록 좁고 앵앵거리며, 낮으면 둥글고 부드럽다.
+    //    wobbleHz    피치 흔들림(LFO) 속도(Hz) — 오실레이터 frequency 에 ±wobbleDepth(Hz) 를 더해 비브라토/플러터를 만든다.
+    //    amHz        진폭 떨림(AM) 속도(Hz) — 게인을 0↔1 로 흔들어 '푸르릇' 같은 부르르 떠는 소리를 만든다.
+    //    attack      소리가 vol 까지 올라가는 시간(초). 짧으면 '뿍' 하고 튀고, 길면 '뿌웅~' 하고 부드럽게 열린다.
+    //    release     소리 끝부분이 0 으로 떨어지는 데 쓰는 시간(초). 나머지 구간은 vol 을 유지(hold)한다.
+    //    delay       이 겹이 시작되는 지연(초) — 한 변주 안에서 '뾱' 다음에 '뿡' 꼬리를 붙일 때 사용.
+    function fartVoice(o) {
+      const c = getCtx();   // 음소거면 null → 아무것도 만들지 않는다
+      if (!c) return;
+      try {
+        const t0 = c.currentTime + (o.delay || 0);   // 지금(또는 delay 뒤)에 바로 시작 — 예약 대기 없이 즉각 반응
+        const dur = o.dur;
+        const osc = c.createOscillator();
+        osc.type = o.type || 'sawtooth';
+        // ── 피치 궤적: f0 에서 출발 → (fMid 가 있으면 dur*0.42 지점에 꺾임) → dur 끝에 f1 으로 도착
+        osc.frequency.setValueAtTime(Math.max(20, o.f0), t0);
+        if (o.fMid) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.fMid), t0 + dur * 0.42);
+        if (o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1), t0 + dur);
+        // ── 피치 흔들림(LFO) — LFO(사인) → lfoAmt(±wobbleDepth Hz) → osc.frequency 로 더해진다
+        if (o.wobbleHz) {
+          const lfo = c.createOscillator();
+          const lfoAmt = c.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(o.wobbleHz, t0);
+          lfoAmt.gain.setValueAtTime(o.wobbleDepth || 10, t0);
+          lfo.connect(lfoAmt); lfoAmt.connect(osc.frequency);
+          lfo.start(t0); lfo.stop(t0 + dur + 0.05);
+        }
+        // ── 필터 — 톱니파의 날카로운 고역을 깎아 카툰 느낌의 둥근 배음만 남긴다
+        let last = osc;
+        if (o.filtType !== 'none') {
+          const flt = c.createBiquadFilter();
+          flt.type = o.filtType || 'bandpass';
+          flt.frequency.setValueAtTime(o.filtFreq || 420, t0);
+          flt.Q.value = o.q == null ? 1.4 : o.q;
+          osc.connect(flt); last = flt;
+        }
+        // ── 음량 엔벨로프: 0.0001 →(attack)→ vol →(hold)→ 0.0001(끝).
+        //    (exponentialRamp 는 0 을 못 쓰므로 아주 작은 0.0001 을 쓴다 — 기존 tone()/noise() 와 같은 방식)
+        const env = c.createGain();
+        const atk = Math.min(dur * 0.45, o.attack == null ? 0.012 : o.attack);
+        const rel = o.release == null ? dur * 0.55 : o.release;
+        const holdEnd = Math.min(t0 + dur - 0.004, Math.max(t0 + atk + 0.002, t0 + dur - rel));   // 순서가 뒤집히지 않게 보정
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.exponentialRampToValueAtTime(o.vol, t0 + atk);
+        env.gain.setValueAtTime(o.vol, holdEnd);
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        last.connect(env); last = env;
+        // ── 진폭 떨림(AM): 게인(am)을 0.5 기준 ±0.5 로 흔드는 LFO 를 붙여 0↔1 로 부르르 떨리게 한다.
+        //    (엔벨로프 뒤에 두어 소리 끝의 페이드아웃과 서로 간섭하지 않는다 — 게인이 음수가 되지 않아 딸깍임이 없다)
+        if (o.amHz) {
+          const am = c.createGain();
+          am.gain.setValueAtTime(0.5, t0);
+          const amLfo = c.createOscillator();
+          const amAmt = c.createGain();
+          amLfo.type = 'sine';
+          amLfo.frequency.setValueAtTime(o.amHz, t0);
+          amAmt.gain.setValueAtTime(0.5, t0);
+          amLfo.connect(amAmt); amAmt.connect(am.gain);
+          amLfo.start(t0); amLfo.stop(t0 + dur + 0.05);
+          last.connect(am); last = am;
+        }
+        last.connect(master);      // 기존 효과음과 같은 master 버스(0.55)로 → 볼륨 밸런스 동일
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+      } catch (err) { /* 오디오 미지원/차단 시 조용히 넘어감 */ }
+    }
+
+    // 밟기 코믹 효과음 한 번 재생 (play('stompFart') 가 쿨다운 확인 후 호출)
+    //  · 변주 뽑기: 4종 중 '직전 변주를 제외한' 3종에서 균등 랜덤 → 같은 소리가 연달아 나오지 않는다.
+    //    (0~2 를 뽑은 뒤 값이 직전 번호 이상이면 +1 — 결과는 항상 0~3 이면서 직전 번호가 아니게 된다)
+    //  · k: 매 재생마다 0.93~1.07 사이로 살짝 비틀어 같은 변주도 피치가 매번 조금 다르다.
+    function playStompFart() {
+      if (!getCtx()) return;   // 음소거/오디오 불가
+      let idx = Math.floor(Math.random() * (STOMP_VARIANTS.length - 1));
+      if (stompLastIdx >= 0 && idx >= stompLastIdx) idx += 1;
+      stompLastIdx = idx;
+      stompCount += 1;
+      const k = 0.93 + Math.random() * 0.14;   // 매번 살짝 다른 피치(±7%) — 묘하게 다른 코믹한 맛
+      switch (idx) {
+        case 0:   // ① 뾱-뿡 (0.15s + 꼬리 0.14s): '뾱' = 208→252→98Hz 로 살짝 꺾여 내려가는 톱니파(밴드패스 620Hz·26Hz 흔들림)
+                  //                              '뿡' = 104→52Hz 낮은 트라이앵글 꼬리가 85ms 뒤에 붙는다
+          fartVoice({ type: 'sawtooth', f0: 208 * k, fMid: 252 * k, f1: 98 * k, dur: 0.15, vol: 0.20, filtType: 'bandpass', filtFreq: 620 * k, q: 2.0, wobbleHz: 26, wobbleDepth: 14, attack: 0.010, release: 0.055 });
+          fartVoice({ type: 'triangle', f0: 104 * k, f1: 52 * k, dur: 0.14, vol: 0.19, filtType: 'lowpass', filtFreq: 520 * k, q: 0.8, delay: 0.085, attack: 0.012, release: 0.075 });
+          break;
+        case 1:   // ② 뿌웅~ (0.32s): 탄력 있는 저역 브르 — 톱니파 136→58Hz · 밴드패스 360Hz · 15Hz 비브라토(±9Hz) ·
+                  //                  어택 35ms 로 부드럽게 열리고 0.17s 에 걸쳐 닫힌다. 저역 트라이앵글(68→40Hz)을 받쳐 묵직하게
+          fartVoice({ type: 'sawtooth', f0: 136 * k, f1: 58 * k, dur: 0.32, vol: 0.19, filtType: 'bandpass', filtFreq: 360 * k, q: 1.5, wobbleHz: 15, wobbleDepth: 9, attack: 0.035, release: 0.17 });
+          fartVoice({ type: 'triangle', f0: 68 * k, f1: 40 * k, dur: 0.30, vol: 0.13, filtType: 'lowpass', filtFreq: 300 * k, q: 0.7, delay: 0.01, attack: 0.030, release: 0.15 });
+          break;
+        case 2:   // ③ 푸르릇 (0.24s): 앙증맞게 떠는 짧은 버스트 — 톱니파 170→118Hz · 밴드패스 540Hz ·
+                  //                  32Hz 진폭 떨림(AM) + 42Hz 피치 플러터로 부르르 떨린다. 어택 8ms 로 또랑또랑하게 시작
+          fartVoice({ type: 'sawtooth', f0: 170 * k, f1: 118 * k, dur: 0.24, vol: 0.19, filtType: 'bandpass', filtFreq: 540 * k, q: 1.3, amHz: 32, wobbleHz: 42, wobbleDepth: 12, attack: 0.008, release: 0.10 });
+          break;
+        default:  // ④ 뿍! (0.115s): 묵직하고 짧은 팝 — 사인 190→56Hz(어택 6ms, 가장 큰 vol 0.27) + 트라이앵글 118→48Hz 꼬리 +
+                  //                  로우패스 노이즈 50ms('푹' 하는 흙먼지 한 숨). 셋 중 가장 짧고 둔탁하다
+          fartVoice({ type: 'sine', f0: 190 * k, f1: 56 * k, dur: 0.115, vol: 0.27, filtType: 'lowpass', filtFreq: 720 * k, q: 0.6, attack: 0.006, release: 0.09 });
+          fartVoice({ type: 'triangle', f0: 118 * k, f1: 48 * k, dur: 0.14, vol: 0.15, filtType: 'lowpass', filtFreq: 420 * k, q: 0.6, attack: 0.006, release: 0.11 });
+          noise(0.05, { freq: 420, to: 160, vol: 0.10, filter: 'lowpass' });
+          break;
+      }
+    }
+
     // 연속 파기 시 살짝씩 피치가 오르내리는 변주표 (같은 소리가 기계적으로 반복되지 않게)
     const DIG_PITCH_K = [1, 1.07, 0.94, 1.12, 0.88, 1.04, 0.97];
     let digPitchStep = 0;
@@ -5555,13 +5700,19 @@
             tone(92, 0.16, { type: 'triangle', to: 40, vol: 0.16, delay: 0.09 });
             noise(0.16, { freq: 220, to: 70, vol: 0.16, filter: 'lowpass', delay: 0.085 });
             break;
-          case 'stepEnemy':    // 🐱 머리 밟기: 통통 튀는 아케이드 바운스음
-            noise(0.05, { freq: 500, to: 200, vol: 0.10, filter: 'lowpass' });
-            tone(250, 0.075, { type: 'square', to: 620, vol: 0.10 });
-            tone(660, 0.11, { type: 'triangle', to: 990, vol: 0.12, delay: 0.055 });
-            tone(420, 0.10, { type: 'square', to: 760, vol: 0.075, delay: 0.115 });
-            tone(880, 0.13, { type: 'triangle', to: 1180, vol: 0.10, delay: 0.16 });
+          // 🎉 v4.5.5 구덩이에 빠진 방해꾼을 '밟고 지나가기' 할 때 나는 웃긴 방귀 계열 코믹 효과음 (변주 4종은 위 playStompFart)
+          //  · 'stepEnemy' 는 같은 소리의 옛 이름(다른 곳에서 부르던 호출 호환) — 둘 다 아래 같은 코믹 사운드로 간다
+          case 'stompFart':
+          case 'stepEnemy': {
+            // 쿨다운(STOMP_COOLDOWN_MS=500ms): 플레이어가 0.14초마다 한 칸씩 움직여 연속 구덩이를 지나면 0.3초 안에 여러 번 밟힐 수 있다
+            //  → 시각 이펙트·점수 판정(updateStomp)은 매번 그대로 터지지만, 소리는 이 간격 안에서 딱 1번만 낸다.
+            //  performance.now() 를 쓰는 이유: Date.now() 는 시스템 시계 변경에 흔들리는데 단음 쿨다운은 단조 시계가 안전하다.
+            const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+            if (nowMs - stompLastMs < STOMP_COOLDOWN_MS) break;   // 0.5초 안의 연타는 무시 — 겹치지 않게 딱 1번만
+            stompLastMs = nowMs;
+            playStompFart();
             break;
+          }
           case 'bonus':        // ④ 보너스(지렁이·달팽이): 반짝이는 아르페지오
             [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.12, { type: 'triangle', vol: 0.10, delay: i * 0.06 }));
             break;
@@ -5603,6 +5754,9 @@
           try { const p = ac.suspend(); if (p && p.catch) p.catch(() => {}); } catch (err) { /* 무시 */ }
         }
       },
+      // 🎉 v4.5.5 밟기 코믹 효과음 진단용 읽기 전용 정보 — 마지막 변주 이름/번호·지금까지 낸 횟수·쿨다운(ms)을 돌려준다.
+      //  (음소거 중에는 play() 가 일찍 빠져나가므로 count 가 늘지 않는다 → 테스트에서 음소거 존중 확인에 사용)
+      stompInfo: () => ({ count: stompCount, variantIdx: stompLastIdx, variant: stompLastIdx >= 0 ? STOMP_VARIANTS[stompLastIdx] : null, cooldownMs: STOMP_COOLDOWN_MS }),
       // BGM 그래프(MediaElementSource·BiquadFilter·Gain)와 같은 AudioContext 를 공유하기 위한 통로
       audioCtx: () => ensureCtx(),
       resume() { if (!muted) resumeCtx(ac); },
@@ -10799,7 +10953,9 @@
       addRing(fx, fy, { dur: 0.44, r0: 4, r1: 52, color: 'rgba(255, 190, 80, 0.6)', width: 2.5, squash: 0.55 });
       spawnSparks(under.x, player.y, '#ffe8a3', 8);
       spawnParticles(under.x, player.y, '#ffd8a8', 8);
-      SoundFX.play('stepEnemy');
+      // 🎉 v4.5.5: 옛 '통통 튀는 아케이드 바운스음(stepEnemy)' → 웃긴 방귀 계열 코믹 변주(stompFart, 4종 랜덤).
+      //  · 바뀐 건 '소리'뿐 — 위의 플로터·충격파 링·스파크·찌그러짐·바운스·점수는 v4.5.4 와 완전히 같다.
+      SoundFX.play('stompFart');
       addShake(4, 0.12);          // 묵직한 흔들림 4~5px · 120ms
       addHitstop(0.04);           // 짧은 히트스톱
       addFlash(0.16, 0.10, '255, 236, 180');
@@ -14673,10 +14829,16 @@
   buildJumpList();
   updateNoticeBadge();
 
-  // ===== ↩️ 뒤로가기 종료 확인 팝업 (popstate 히스토리 가드) =====
-  //  · 타이틀·로그인·로비·인게임 어디서든 뒤로가기 → "정말로 게임을 종료하시겠습니까?"
-  //    - v4.3.0: 로비에서는 '네' → 앱 종료(페이지 이탈), 로비 밖(인게임·에디터 테스트·타이틀·로그인·에디터 등)에서는 '네' → 즉시 대기실(로비)로 복귀
-  //    - '아니오' → 팝업만 닫고 현재 화면 유지(게임 중이면 이어하기)
+  // ===== ↩️ 뒤로가기 히스토리 가드 · 종료 확인 팝업 (popstate) =====
+  //  · 화면별 뒤로가기 정리 (v4.5.5 기준 — 진입은 모두 onBackPressed() 한 곳으로 모인다):
+  //      - 열린 모달(놀이 방법·이벤트·설정·공지·구간 이동·에디터 시트 등) → 그 모달만 먼저 닫기
+  //      - 맵 에디터 → 로비로, 커스텀 맵 테스트 플레이 → 에디터로
+  //      - 🚪 대기실(로비) → **종료 확인 팝업 없음**: backOutOfLobby() 로 '뒤로가기를 한 번 더 누르면 종료돼요' 안내만 띄우고,
+  //        그 3초 안에 한 번 더 누르면 확인 창 없이 그대로 나간다 (enterBackExitWindow() 가 3초 동안 히스토리 가드·CloseWatcher 를 풀어 둔다).
+  //        → v4.3.0~4.5.4 에서 로비 뒤로가기에 뜨던 "정말로 게임을 종료하시겠습니까? 네/아니오" 창은 v4.5.5 에서 로비에서만 완전히 빠졌다.
+  //      - 타이틀·로그인·약관 동의·인게임(플레이 중·결과 화면)·에디터 테스트 → 기존대로 종료 확인 팝업(openExitConfirm())
+  //        · '네' → 앱을 나가지 않고 즉시 대기실(로비)로 복귀 (confirmExit())
+  //        · '아니오' → 팝업만 닫고 현재 화면 유지(게임 중이면 그대로 이어하기 — exitHoldGame 해제)
   //  · 로비로 가는 다른 길은 인게임 헤더의 🏠 버튼(#stageLabel)과 클리어/게임오버 오버레이의 '로비' 버튼이 맡는다.
   //  · 모바일 크롬(Android)의 History Manipulation Intervention 규칙 (Chromium docs/history_manipulation_intervention.md):
   //      1) 사용자 활성화(user activation) 없이 만든 same-document 히스토리 항목은 뒤로가기(UI) 때 건너뛰어지고,
@@ -14752,15 +14914,10 @@
     exitHoldGame = false;   // 취소: 게임 중이었다면 일시정지를 풀고 그대로 이어 간다
   }
   function confirmExit() {
-    const inLobby = !lobbyScreen.classList.contains('hidden');
     closeExitConfirm();
-    // 🎮 v4.3.0 / 🛠️ v4.3.2: 대기실(로비)에서는 '네' 한 번으로 바로 나간다 (exitLobbyApp)
-    if (inLobby) {
-      exitLobbyApp();
-      return;
-    }
-    // 🎮 v4.3.0: 대기실이 아닌 화면(정규 인게임 · 에디터 테스트 플레이 · 타이틀 · 로그인 · 에디터 등)에서는
-    // 앱을 나가지 않고 즉시 대기실(로비)로 복귀한다.
+    // 🚪 v4.5.5: 이 팝업은 이제 대기실(로비) 밖 화면(정규 인게임 · 에디터 테스트 플레이 · 타이틀 · 로그인 · 약관 동의 · 에디터 등)에서만 뜬다.
+    //  · 거기서 '네' → 앱을 나가지 않고 즉시 대기실(로비)로 복귀한다.
+    //  · 로비는 onBackPressed() → backOutOfLobby() 로 가서 이 팝업을 아예 띄우지 않으므로, 예전의 'inLobby → exitLobbyApp()' 분기는 제거했다.
     //  · 타이머·루프(running) · 테스트 플래그(customStage) · 테스트 종료 버튼 · BGM · 에디터 초안을 빠짐없이 정리
     leavingConfirmed = false;
     exitHoldGame = false;
@@ -14776,50 +14933,36 @@
     if (ed) { try { edSaveDraft(); } catch (err) { /* 무시 */ } }
     goLobby();   // customStage=null · editor/게임/타이틀/로그인 숨김 · 로비 표시 · 로비 BGM · 뒤로가기 가드 재장전
   }
-  // 🛠️ v4.3.2: 로비에서 '네' 한 번 → 바로 종료(최선의 단일 동작)
-  //  1) Capacitor(안드로이드 앱)이면 네이티브 종료 API(App.exitApp / navigator.app.exitApp)
-  //  2) 웹: 우리가 쌓아 둔 히스토리 가드(init 가드 + 제스처 가드)와 현재 페이지 항목을
-  //     history.go(-(gmDepth+1)) 한 번으로 모두 건너뛰어 이전 페이지(또는 이전 앱)로 나간다.
-  //     · 예전에는 history.back() 을 여러 번 나눠 호출해 popstate 체인을 타야 했다.
-  //  3) 이전 페이지가 없어 브라우저가 이동을 무시하는 탭(첫 페이지)에서는 탭을 스스로 닫을 수 없다
-  //     (브라우저 보안상 script 가 연 창만 window.close() 가능) → 상태를 원래대로 되돌리고 안내 토스트.
-  function exitLobbyApp() {
-    exitHoldGame = false;
-    backExitReady = false;
-    clearTimeout(backExitTimer);
-    // 1) 네이티브 앱(Capacitor / 구 Cordova) 종료
-    try {
-      const Cap = window.Capacitor;
-      if (Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform()) {
-        const AppPlugin = Cap.Plugins && Cap.Plugins.App;
-        if (AppPlugin && typeof AppPlugin.exitApp === 'function') { try { AppPlugin.exitApp(); } catch (err) { /* 무시 */ } }
-        if (navigator.app && typeof navigator.app.exitApp === 'function') { try { navigator.app.exitApp(); } catch (err) { /* 무시 */ } }
-        return;
-      }
-    } catch (err) { /* 무시 */ }
-    // 2) 가드 항목 전부 + 페이지 항목까지 한 번에 건너뛰기
-    leavingConfirmed = true;
-    let depth = 0;
-    try {
-      const st = history.state;
-      if (st && st.gmGuard === GUARD_STATE_TAG) depth = Math.max(0, Number(st.gmDepth) || 1);
-    } catch (err) { depth = 0; }
-    try { history.go(-(depth + 1)); } catch (err) { leavingConfirmed = false; }
-    // 3) 페이지가 실제로 떠난 경우(이전 페이지 있음) → 여기까지 오지 않음(pagehide)
-    //    이전 페이지가 없어 이동이 일어나지 않았으면 잠시 뒤 상태를 복구하고 안내한다.
-    setTimeout(() => {
-      if (pageLeft || document.hidden || window.closed) return;
-      leavingConfirmed = false;
-      try { window.close(); } catch (err) { /* 무시 */ }
-      setTimeout(() => {
-        if (pageLeft || document.hidden || window.closed) return;
-        // 🛠️ v4.4.1: 남은 가드 항목을 걷어 기본 페이지 항목으로 → 다음 뒤로가기가 종료 팝업 없이 바로 통과
-        pruneHistoryGuards();
-        enterBackExitWindow();   // backExitReady 3초 유지 + '뒤로가기를 한 번 더 누르면 종료돼요'
-      }, 160);
-    }, 420);
+  // 🚪 v4.5.5: 지금 화면이 대기실(로비)인가 — 타이틀·로그인·게임·에디터는 서로 배타적으로 hidden 처리된다.
+  //  · goLobby() 는 lobbyScreen 만 보이고 나머지(title/login/game/editor)를 모두 hidden 으로 만들고,
+  //    goTitle() · openLoginScreen() · 게임 시작(loadStage 쪽) · 에디터 진입은 반대로 lobbyScreen 을 hidden 으로 만든다.
+  //  · 그래서 '로비가 보이고 + 나머지가 모두 숨김'이면 정말 대기실 화면이다 — onBackPressed() 마지막 분기에서
+  //    "로비면 종료 확인 창 대신 더블 뒤로가기 안내"를 고르는 데 쓴다(모달·에디터·게임 분기는 그 앞에서 이미 return).
+  function isLobbyScreen() {
+    return !lobbyScreen.classList.contains('hidden')
+      && gameScreen.classList.contains('hidden')
+      && titleScreen.classList.contains('hidden')
+      && loginScreen.classList.contains('hidden')
+      && editorScreen.classList.contains('hidden');
   }
-  // 🛠️ v4.4.1: '네'로 바로 이탈되지 않는 탭(첫 페이지·히스토리 없는 Custom Tab)의 마무리
+  // 🚪 v4.5.5: 대기실(로비) 뒤로가기 = 종료 확인 창 없이 '더블 뒤로가기'로 나가기
+  //  · 동훈님 요청: "로비 화면에서 나가기 창은 없애죠." → 로비에서는 종료 확인 모달(정말로 게임을 종료하시겠습니까? 네/아니오)을
+  //    절대 띄우지 않는다. 대신 안드로이드 게임의 표준인 "한 번 더 누르면 종료" 흔름을 그대로 쓴다.
+  //  · 뒤로가기 한 번 → enterBackExitWindow() 가 ① `뒤로가기를 한 번 더 누르면 종료돼요` 토스트를 띄우고(EXIT_BACK_WINDOW_MS=3초),
+  //    ② backExitReady=true 로 두어 그 3초 동안은 armGestureGuard() 가 새 히스토리 가드를 쌓지 않고 CloseWatcher 도 해제한다.
+  //    → 그 안에 한 번 더 누르면 브라우저/OS 가 보통의 뒤로가기로 페이지를 그대로 통과시킨다(우리 가드가 막지 않는다).
+  //  · 3초가 지나면 타이머가 backExitReady=false 로 되돌리고 CloseWatcher 를 다시 세운다. 다음 뒤로가기에서 같은 토스트가 다시 뜨고,
+  //    다음 탭·클릭(사용자 활성화) 때 armGestureGuard() 가 히스토리 가드를 다시 올린다.
+  //  · 호출 경로는 두 가지로 같다: ① 안드로이드 뒤로가기/브라우저 뒤로 → popstate → onBackPressed()
+  //    ② CloseWatcher close 요청 → cancel/close 이벤트 → onBackPressed(). 둘 다 여기로 모인다.
+  //  · v4.3.2~4.5.4 의 exitLobbyApp()(네 탭 한 번에 Capacitor App.exitApp / history.go 로 즉시 이탈)는
+  //    이 확인 창이 로비에서 사라지면서 부를 곳이 없어져 v4.5.5 에서 삭제됐다.
+  function backOutOfLobby() {
+    exitHoldGame = false;   // 로비에서는 판이 돌지 않는다 — 혹시 남아 있을 게임 일시정지 플래그를 풀어 둔다(update() 가 early-return 하지 않도록)
+    if (backExitReady) return;   // 이미 '한 번 더 누르면 종료' 3초 창이 열려 있으면 토스트·타이머를 새로 쌓지 않는다
+    enterBackExitWindow();
+  }
+  // 🛠️ v4.4.1: '한 번 더 누르면 종료' 안내를 띄우는 탭(첫 페이지·히스토리 없는 Custom Tab)의 마무리
   //  · 남아 있는 히스토리 가드 항목을 모두 걷어내 기본 페이지 항목으로 돌아간다(그 popstate 는 exitPrunePending 으로 무시).
   //  · backExitReady 를 EXIT_BACK_WINDOW_MS 동안 유지해, 곧바로 누른 뒤로가기가 종료 확인 팝업에 막히지 않고
   //    그대로 나가게 둔다. window 가 지나면 가드·CloseWatcher 를 다시 세운다.
@@ -14833,6 +14976,14 @@
     exitPrunePending = true;
     try { history.go(-depth); } catch (err) { exitPrunePending = false; }
   }
+  // 🚪 뒤로가기 한 번 더 = 종료 통과 창(3초, EXIT_BACK_WINDOW_MS)을 여는 공통 함수.
+  //  · 쓰는 곳: ① 🚪 v4.5.5 대기실(로비) 뒤로가기(backOutOfLobby) — 이쪽이 주 경로다.
+  //             ② 뒤로가기로 페이지를 빠져나가려 했지만 이전 페이지가 없어 남은 경우의 마무리(popstate 의 leavingConfirmed 경로).
+  //  · 여는 순간: backExitReady=true → [다음 뒤로가기 통과] · destroyCloseWatcher()(다음 뒤로가기는 CloseWatcher 에 안 잡힘) ·
+  //    『뒤로가기를 한 번 더 누르면 종료돼요』 토스트를 3초 띄운다.
+  //    이 3초 동안은 armGestureGuard() 도 early-return 하므로 새 히스토리 가드가 쌓이지 않는다 → 한 번 더 누르면 그대로 나간다.
+  //  · 3초가 지나면: backExitReady=false · ensureCloseWatcher() 로 다음 뒤로가기를 다시 잡을 준비를 한다(로비라면 또 토스트 안내).
+  //  · 페이지를 이미 떠났거나(pageLeft) 백그라운드(document.hidden)면 아무 것도 하지 않는다.
   function enterBackExitWindow() {
     if (pageLeft || document.hidden || window.closed) return;
     if (!backExitReady) {
@@ -14843,7 +14994,7 @@
     clearTimeout(backExitTimer);
     backExitTimer = setTimeout(() => {
       backExitReady = false;
-      ensureCloseWatcher();          // window 가 지나면 뒤로가기 종료 확인을 다시 세운다
+      ensureCloseWatcher();          // 3초 창이 지나면 다음 뒤로가기를 다시 잡을 준비(대기실이면 같은 안내를 다시, 다른 화면이면 종료 확인 팝업)
     }, EXIT_BACK_WINDOW_MS);
   }
   // ===== ↩️ Android 뒤로가기 close request (CloseWatcher) =====
@@ -14853,7 +15004,7 @@
   //  · 활성화 없이 만든 watcher 는 close 요청 한 번에 함께 닫히므로, close 이벤트 뒤 팝업을 새로 띄운 경우에만
   //    watcher 를 다시 만든다(팝업을 뒤로가기로 닫은 경우엔 다시 만들지 않아 뒤로가기로 갇히지 않게 한다).
   let closeWatcher = null;
-  let backExitReady = false;   // '확인'으로 나가려 했지만 이전 페이지가 없어 남은 상태 — 다음 뒤로가기는 막지 않는다
+  let backExitReady = false;   // '한 번 더 누르면 종료' 통과 창(3초)이 열려 있는지 — 이 동안은 다음 뒤로가기를 막지 않는다
   const EXIT_BACK_WINDOW_MS = 3000;   // 🛠️ v4.4.1: '뒤로가기를 한 번 더 누르면 종료돼요' 통과 window (3초)
   let backExitTimer = 0;
   let exitPrunePending = false;       // 🛠️ v4.4.1: 가드 항목을 걷어내 기본 페이지 항목으로 돌아가는 중 → 팝업·토스트 금지
@@ -14917,7 +15068,12 @@
     if (!consentModal.classList.contains('hidden')) { openExitConfirm(); return; }
     // 로그인 화면에서 뒤로가기 → 타이틀로 돌아가지 않고 종료 확인 팝업 (상단 ← 버튼만 타이틀/로비 복귀)
     if (!loginScreen.classList.contains('hidden')) { openExitConfirm(); return; }
-    // 타이틀·로비·인게임(플레이 중·결과 화면) 모두 동일하게 종료 확인 팝업
+    // 🚪 v4.5.5: 대기실(로비)에서는 종료 확인 창을 띄우지 않는다 — '한 번 더 누르면 종료돼요' 더블 뒤로가기 안내만
+    //  · 위에서 로비의 설정·공지·구간 이동·이벤트 팝업·놀이 방법 모달을 모두 먼저 닫고 return 하므로,
+    //    여기까지 왔다면 로비에 모달 없이 서 있는 상태다 → backOutOfLobby() 로 토스트만 띄운다(모달 없음).
+    //  · 나머지 화면(타이틀·로그인·약관 동의·인게임·에디터 테스트)은 아래 openExitConfirm() 그대로다.
+    if (isLobbyScreen()) { backOutOfLobby(); return; }
+    // 타이틀·인게임(플레이 중·결과 화면)·에디터 테스트 등 나머지 화면은 기존처럼 종료 확인 팝업
     openExitConfirm();
   }
   window.addEventListener('popstate', () => {
@@ -15402,7 +15558,7 @@
     await startGameFromLobby();
   });
   ovLobbyBtn.addEventListener('click', goLobby);
-  // 상단 🏠 버튼은 확인 팝업 없이 바로 로비로 돌아간다 (뒤로가기는 종료 확인 팝업, 로비 이동은 이 버튼과 오버레이 '로비' 버튼)
+  // 상단 🏠 버튼은 확인 팝업 없이 바로 로비로 돌아간다 (뒤로가기: 로비=더블 뒤로가기 종료 안내, 그 밖=종료 확인 팝업, 로비 이동은 이 버튼과 오버레이 '로비' 버튼)
   stageLabel.addEventListener('click', () => {
     // 🧪 테스트 플레이 중 헤더 🏠 → 에디터로 복귀 (편집 내용 유지)
     if (customStage) { returnToEditorFromTest(); return; }

@@ -4918,6 +4918,11 @@
     <div class="notice-list">
       <div class="notice-item">
         <span class="notice-tag update">업데이트</span>
+        <b class="notice-title">골든 몰 v4.5.6 — 부드러운 이동 &amp; 탈출 직전 땅이 깜빡!</b>
+        <span class="notice-desc">· 두더지와 방해꾼(고양이·오소리·여우·살모사)이 이제 칸을 <b>순간이동하지 않고 미끄러지듯 부드럽게</b> 움직여요.<br>· 구덩이에 빠진 방해꾼 <b>머리 위를 지나갈 때 나던 이펙트(문구·링·스파크·바운스·흔들림)를 없앴어요</b> — 코믹한 <b>밟기 소리</b>와 안전하게 지나가는 판정은 그대로!<br>· 방해꾼이 구덩이에서 <b>다시 올라오려 할 때, 그 구덩이 땅이 호박빛으로 깜빡깜빡</b> — 탈출 직전이 한눈에 보여요!</span>
+      </div>
+      <div class="notice-item">
+        <span class="notice-tag update">업데이트</span>
         <b class="notice-title">골든 몰 v4.5.5 — 로비 종료 창 제거 &amp; 머리 밟기 웃긴 소리!</b>
         <span class="notice-desc">· <b>로비 화면에서 나가기(종료) 확인 창이 사라졌어요</b> — 뒤로가기를 한 번 누르면 <b>뒤로가기를 한 번 더 누르면 종료돼요</b> 안내만 뜨고, 그 안에 한 번 더 누르면 바로 나가요.<br>· 구덩이에 빠진 방해꾼을 <b>밟고 지나갈 때</b> 나는 소리가 <b>웃긴 방귀 계열 효과음(4가지 변주)</b>으로 바뀌었어요. 밟을 때마다 묘하게 다른 소리가 나요!</span>
       </div>
@@ -5105,7 +5110,7 @@
   const TUTORIAL_KEY = 'goldenMole.tutorial.v2'; // 🎬 v4.5.4 놀이 방법(3장면 애니메이션 튜토리얼)을 끝까지 본 적 있음 표시
   const CONSENT_KEY = 'goldenMole.consent.v1';    // 첫 실행 이용약관·개인정보 안내 동의 기록
   // ===== 🏷️ 앱 버전 (package.json 의 version 과 반드시 일치시킨다 · CHANGELOG.md 참고) =====
-  const APP_VERSION = '4.5.5';
+  const APP_VERSION = '4.5.6';
   // ===== 🗺️ 맵 에디터 저장 키 (기존 goldenMole.* 저장 키와 분리 — 게스트·오프라인에서도 100% 동작) =====
   const CUSTOM_STAGES_KEY = 'gm_custom_stages_v1';   // 내 맵 목록 (최대 20개)
   const CUSTOM_DRAFT_KEY = 'gm_custom_draft_v1';     // 편집 중인 맵 자동 저장(초안)
@@ -6235,6 +6240,14 @@
   function chaseSpeedMul() { return (stageMods && stageMods.chaseSpeedMul) ? stageMods.chaseSpeedMul : 1; }
   const ENEMY_FALL_INTERVAL = 0.11;   // 방해꾼이 발밑이 빈 칸에서 한 칸 떨어지는 간격(초)
 
+  // ===== v4.5.6 🧈 시각 보간(부드러운 이동) · 🚨 구덩이 탈출 임박 땅 깜빡임 =====
+  const PLAYER_VIS_STEP_SEC = 0.15;   // 두더지 시각 보간 기본값(초) — 실제 값은 직전 이동 간격 측정값을 우선 사용(0.14초 쿨다운 → 60Hz 에서 약 0.15초)
+  const ENEMY_VIS_STEP_SEC = 0.28;     // 방해꾼 시각 보간 기본값(초) — 추격 0.273초/칸 기준, 실제 값은 측정 간격 우선(순찰은 약 0.57초)
+  const PIT_ESCAPE_WARN_SEC = 1.2;     // 구덩이 탈출 '임박 경고' 구간의 최대 길이(초) — 남은 시간이 이 값 이하면 구덩이 땅이 깜빡인다
+  const PIT_WARN_RATIO = 0.6;          // 탈출 시간이 짧은 방해꾼(살모사 0.55~1.2초)은 탈출 시간의 이 비율을 경고 구간으로 쓴다(예: 까치살모사 0.55초 → 0.33초)
+  const PIT_BLINK_START_HZ = 4.5;      // 경고 시작 시점의 깜빡임 속도(초당 반짝임 횟수)
+  const PIT_BLINK_END_HZ = 8.0;        // 탈출 직전까지 빨라지는 깜빡임 속도(초당 반짝임 횟수)
+
   // ===== 걷기 · 파기 애니메이션 =====
   const WALK_FRAME_SEC = 0.155;       // 걷기 스프라이트 프레임 교대 간격(초) — 약 155ms마다 서기 ↔ 걷기 프레임(생동감 있게 촘촘히)
   const WALK_CHASE_FRAME_SEC = 0.115; // 추격 중 방해꾼은 발놀림을 더 빠르게 (역동적인 질주 리듬)
@@ -6245,8 +6258,7 @@
   // ===== 타격감(Game Feel) — 화면 흔들림 · 히트스톱 · 플래시 =====
   const MAX_PARTICLES = 220;          // 모바일 성능을 위한 파티클 상한(가장 오래된 것부터 버린다)
   const TRAP_SQUASH_T = 0.28;         // 적이 구덩이에 떨어질 때 찌그러졌다 풀리는 시간(초)
-  const STOMP_BOUNCE_T = 0.28;        // 머리 밟기 후 두더지가 통통 튀는 시간(초)
-
+  // 🧹 v4.5.6: STOMP_BOUNCE_T(머리 밟기 후 두더지가 통통 튀는 시간)는 '밟고 지나갈 때의 시각 이펙트 제거' 요청으로 쓰이지 않게 됐다(상수는 기록용으로 남김)
   // ===== 🦡 오소리 · 🦊 여우 개성 =====
   // 🦡 오소리: 구덩이에 빠진 뒤 2.4초(고양이 3.8초보다 빠름) 만에 기어 올라오고, 올라온 직후 구덩이를 메운다.
   const FOX_SIGHT_RANGE = 6;      // 🦊 여우: 같은 층 직선 시야 6칸 이내에 두더지가 보이면 30초 전이라도 즉시 추격
@@ -10161,30 +10173,36 @@
   }
 
   // ===== HUD / 하트 UI =====
+  // 🧈 v4.5.6: HUD 갱신 캐시 — updateHUD 는 매 프레임(60fps) 불린다.
+  //   값이 그대로인데도 textContent 를 매번 다시 쓰면 텍스트 노드를 갈아끼우며 리플로우를 유발해
+  //   모바일에서 프레임이 튄다(캐릭터가 떨려 보이는 원인 중 하나). 마지막으로 쓴 값과 다를 때만 DOM 에 쓴다.
+  //   ※ 보이는 결과는 v4.5.5 와 완전히 동일 — 쓰기 횟수만 줄인다.
+  const hudLast = { time: '', warn: null, gold: '', score: '', mode: '', modeCls: '', legend: '' };
   function updateHUD() {
-    timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
-    timeBox.classList.toggle('warn', chaseActive || timeLeft <= CHASE_AT);
-    goldVal.textContent = `${collected}/${goldTotal || 5}`;
-    scoreVal.textContent = fmt(score);
+    const tStr = String(Math.max(0, Math.ceil(timeLeft)));
+    if (hudLast.time !== tStr) { hudLast.time = tStr; timeVal.textContent = tStr; }
+    const warnOn = !!(chaseActive || timeLeft <= CHASE_AT);
+    if (hudLast.warn !== warnOn) { hudLast.warn = warnOn; timeBox.classList.toggle('warn', warnOn); }
+    const gStr = `${collected}/${goldTotal || 5}`;
+    if (hudLast.gold !== gStr) { hudLast.gold = gStr; goldVal.textContent = gStr; }
+    const sStr = fmt(score);
+    if (hudLast.score !== sStr) { hudLast.score = sStr; scoreVal.textContent = sStr; }
     const foxAlertNow = !chaseActive && enemies.some(e => e.alive && e.alert);
-    if (feastTimer > 0) {
-      modeVal.textContent = `포식 ${Math.ceil(feastTimer)}s`;
-      modeBox.classList.add('feast');
-      modeBox.classList.remove('warn');
-    } else if (chaseActive) {
-      modeVal.textContent = '추격!';
-      modeBox.classList.remove('feast');
-      modeBox.classList.add('warn');
-    } else if (foxAlertNow) {
-      modeVal.textContent = '여우 추격!';
-      modeBox.classList.remove('feast');
-      modeBox.classList.add('warn');
-    } else {
-      modeVal.textContent = '순찰';
-      modeBox.classList.remove('feast', 'warn');
+    // 모드 칸: 포식(초록) > 추격(빨강) > 여우 추격(빨강) > 순찰 — 한 덩어리 문자열과 클래스 이름으로 비교한다
+    let modeStr, modeCls;
+    if (feastTimer > 0) { modeStr = `포식 ${Math.ceil(feastTimer)}s`; modeCls = 'feast'; }
+    else if (chaseActive) { modeStr = '추격!'; modeCls = 'warn'; }
+    else if (foxAlertNow) { modeStr = '여우 추격!'; modeCls = 'warn'; }
+    else { modeStr = '순찰'; modeCls = ''; }
+    if (hudLast.mode !== modeStr) { hudLast.mode = modeStr; modeVal.textContent = modeStr; }
+    if (hudLast.modeCls !== modeCls) {
+      hudLast.modeCls = modeCls;
+      modeBox.classList.toggle('feast', modeCls === 'feast');
+      modeBox.classList.toggle('warn', modeCls === 'warn');
     }
     if (bonusPlan) {
-      legendBonus.textContent = bonusPlan.spawned ? '보너스 아이템 등장!' : stageLegendBonusText();
+      const lStr = bonusPlan.spawned ? '보너스 아이템 등장!' : stageLegendBonusText();
+      if (hudLast.legend !== lStr) { hudLast.legend = lStr; legendBonus.textContent = lStr; }
     }
   }
 
@@ -10535,6 +10553,7 @@
     }
     goldTotal = golds.length + buriedTotal;
     legendBonus.textContent = stageLegendBonusText();
+    hudLast.legend = '';   // 🧈 v4.5.6: 위에서 범례를 직접 썼으니 HUD 캐시를 비워 다음 updateHUD 가 새 판 기준으로 다시 쓰게 한다
     // 보드 아래 한 줄 안내문: 이 판에 나오는 기믹을 그대로 짚어 준다
     if (s.boss) {
       const bk = s.boss.kind;
@@ -10564,19 +10583,22 @@
       const o = {
         x: e.x, y: e.y, dir: e.dir, type: e.type,
         trapped: 0, alive: true, moveTimer: 0, climbFx: 0, squash: 0, fallT: 0, alert: false, trapFx: 0,
-        walkPhase: Math.random() * 2   // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
+        walkPhase: Math.random() * 2,  // 걷기 프레임 위상 — 방해꾼마다 조금씩 어긋나게 시작
+        // 🧈 v4.5.6 시각 보간 상태 — 논리 좌표(x,y)와 별개로 화면에 그릴 소수 좌표를 관리한다
+        vis: visCreate(e.x, e.y)
       };
       if (spec.bodyLen) {
         // 🐍 2칸 몸통 보스: 머리(e.x,e.y) + 몸통(e.bodyX,e.bodyY)
         const hasBody = Array.isArray(e.body) && e.body.length === 2;
         o.bodyX = hasBody ? e.body[0] : e.x - ((e.dir >= 0) ? 1 : -1);
         o.bodyY = hasBody ? e.body[1] : e.y;
+        o.bodyVis = visCreate(o.bodyX, o.bodyY);   // 🧈 v4.5.6 몸통도 머리와 나란히 부드럽게 미끄러지도록 별도 보간 상태
         o.dashState = 'idle';   // idle | warn | dash | recover
         o.dashT = 0; o.dashCd = 0; o.dashDir = 0; o.dashLeft = 0;
       }
       return o;
     });
-    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '', stompBounce: 0 };
+    player = { x: s.player[0], y: s.player[1], dir: 1, moveCd: 0, fallCd: 0, walking: false, walkPhase: 0, walkTimer: 0, overTrap: null, stompKey: '', vis: visCreate(s.player[0], s.player[1]) };
     digAnimTimer = 0; digAnimHit = false; digAnimDirX = 0; digImpactKind = 'normal';
     hardCracked = new Set();
     oneWayMsgCd = 0;
@@ -10756,10 +10778,15 @@
     if (e.trapped > 0) return;
     // 탈출 시간 차등: 🐱 고양이 3.8초(가장 느림) > 🦡 오소리 2.4초 > 🦊 여우 1.5초(가장 빠름)
     e.trapped = trapTimeFor(e.type);
+    // 🚨 v4.5.6: 탈출 '임박 경고(땅 깜빡임)' 구간 길이 — 최대 PIT_ESCAPE_WARN_SEC, 탈출 시간이 짧은 방해꾼은 비례해서 짧게
+    e.trapWarn = Math.min(PIT_ESCAPE_WARN_SEC, e.trapped * PIT_WARN_RATIO);
+    e.pitBlink = 0;              // 땅 깜빡임 파형의 위상(라디안) — 탈출 임박 구간에서 update() 가 누적한다
     e.moveTimer = 0;
     e.squash = 0;
     e.climbFx = 0;
     e.alert = false;
+    // 🧈 v4.5.6: 구덩이로 떨어지는 건 순간이동 — 화면 좌표를 구덩이 칸에 바로 맞춘다(발 밑을 파서 빠진 경우 y 도 함께 바뀐다)
+    visSnapEnemy(e, e.x, e.y);
     if (e.dashState) { e.dashState = 'idle'; e.dashDir = 0; e.dashLeft = 0; e.dashT = 0; }
     e.trapFx = TRAP_SQUASH_T;   // 떨어지는 순간 찌그러졌다가 풀리는 스쿼시
     e.struggleT = 0;            // 구덩이 속 발버둥 흙먼지 타이머
@@ -10823,6 +10850,8 @@
           e.dashState = 'idle'; e.dashDir = 0; e.dashLeft = 0; e.dashT = 0; e.alert = false;
         }
       }
+      // 🧈 v4.5.6: 구덩이 → 위 칸으로 '기어 올라옴'도 순간이동 — 화면 좌표를 올라온 칸에 바로 맞춘다(몸통 포함)
+      visSnapEnemy(e, e.x, e.y);
     } else if (isPit(e.x, e.y)) {
       e.trapped = 0.15;   // 위가 막혀 있으면 구덩이가 굳기 전에 다시 시도한다
     }
@@ -10927,10 +10956,19 @@
     vibrate(25);
   }
 
-  // 두더지가 빠져 있는 방해꾼의 머리 위를 밟고 지나가는 순간의 연출/포식 처리
+  // 두더지가 빠져 있는 방해꾼의 머리 위를 밟고 지나가는 순간의 '통과 판정 + 포식 처리'
+  // 🧹 v4.5.6 (동훈님 요청 "구덩이에 빠진 방해꾼 위로 지나가면 생기는 이펙트 없앰"):
+  //   이 순간 화면에 뜨던 시각 이펙트를 전부 제거했다 —
+  //     ✗ '머리 밟고 통과!' 플로터 · ✗ 충격파 링 2겹 · ✗ 스파크/파티클 · ✗ 두더지 바운스(stompBounce)
+  //     ✗ 방해꾼 찌그러짐(trapFx·squash) · ✗ 화면 흔들림(addShake) · ✗ 플래시(addFlash) · ✗ 히트스톱(addHitstop) · ✗ 진동(vibrate)
+  //     ✗ 그리기 쪽의 '밟은 만큼 두더지가 5px 내려앉는 stompDrop' · 발밑 호선 · '도와줘!' 숨김도 함께 제거(다음 draw 참고)
+  //   그대로 유지한 것(동작 동일):
+  //     ✓ 구덩이 위를 안전하게 지나가는 통과 판정(player.overTrap · 게임 오버 아님)과 같은 구덩이 1회 판정(stompKey)
+  //     ✓ 🐛 포식 모드일 때의 즉시 포식(eatEnemy — +300점 · 포식 연출은 '먹어치움' 연출이라 유지)
+  //     ✓ v4.5.5 코믹 밟기 효과음(SoundFX.play('stompFart'), 사운드 쪽 0.5초 쿨다운은 SoundFX 내부 처리)
   function updateStomp() {
     const under = enemies.find(e => e.alive && e.trapped > 0 && e.x === player.x && e.y === player.y + 1);
-    player.overTrap = under || null;
+    player.overTrap = under || null;   // 통과 판정: 이 값이 있으면 '머리 위' — 게임 오버 판정에서 제외된다(기존 규칙)
     if (!under) {
       player.stompKey = '';
       return;
@@ -10944,26 +10982,10 @@
     const key = `${under.x},${under.y}`;
     if (player.stompKey !== key) {
       player.stompKey = key;
-      addFloater(player.x, player.y - 0.55, '머리 밟고 통과!', '#ffe8a3', 1.0, 12);
-      spawnParticles(under.x, under.y, '#c08552', 5);
-      // 발밑 충격파 링(납작한 타원) + 통통 튀는 탄성 연출
-      const fx = under.x * TILE + TILE / 2;
-      const fy = under.y * TILE + TILE / 2 - TILE * 0.16;
-      addRing(fx, fy, { dur: 0.32, r0: 8, r1: 36, color: 'rgba(255, 232, 163, 0.95)', width: 4.5, squash: 0.55 });
-      addRing(fx, fy, { dur: 0.44, r0: 4, r1: 52, color: 'rgba(255, 190, 80, 0.6)', width: 2.5, squash: 0.55 });
-      spawnSparks(under.x, player.y, '#ffe8a3', 8);
-      spawnParticles(under.x, player.y, '#ffd8a8', 8);
-      // 🎉 v4.5.5: 옛 '통통 튀는 아케이드 바운스음(stepEnemy)' → 웃긴 방귀 계열 코믹 변주(stompFart, 4종 랜덤).
-      //  · 바뀐 건 '소리'뿐 — 위의 플로터·충격파 링·스파크·찌그러짐·바운스·점수는 v4.5.4 와 완전히 같다.
+      // 🎉 v4.5.5: 구덩이에 빠진 방해꾼을 밟고 지나갈 때 나는 웃긴 방귀 계열 코믹 변주(stompFart, 4종 랜덤).
+      //  · v4.5.6 에서도 소리는 그대로 유지 — 화면 이펙트만 사라지고 소리·판정·점수는 변함없다.
       SoundFX.play('stompFart');
-      addShake(4, 0.12);          // 묵직한 흔들림 4~5px · 120ms
-      addHitstop(0.04);           // 짧은 히트스톱
-      addFlash(0.16, 0.10, '255, 236, 180');
-      vibrate(14);
-      under.trapFx = TRAP_SQUASH_T;   // 밟힌 머리도 잠깐 찌그러진다
-      player.stompBounce = STOMP_BOUNCE_T;
     }
-    under.squash = 0.25;
   }
 
   // ===== 방해꾼 길찾기 =====
@@ -11087,6 +11109,10 @@
       const ox = e.x, oy = e.y;
       e.x = e.bodyX; e.y = e.bodyY;
       e.bodyX = ox; e.bodyY = oy;
+      // 🧈 v4.5.6: 머리·몸통을 맞바꾸는 '제자리 회전'은 순간이동 — 보간하면 머리와 몸통이 서로 엇갈려 지나가
+      //   잠깐 한 칸에 겹쳐 보이므로, 화면 좌표도 바로 맞춘다(방향만 뒤집히고 제자리에서 돈다 · v4.5.5 와 같은 모습).
+      //   단, keepGap=true 로 이동 리듬(간격 평균)은 유지 — 회전 뒤 첫 칸도 원래 속도로 미끄러진다.
+      visSnapEnemy(e, e.x, e.y, true);
     }
   }
   function viperPatrolStep(e) {
@@ -11564,6 +11590,8 @@
         e.bodyY = hb ? sp.body[1] : sp.y;
         e.dashState = 'idle'; e.dashT = 0; e.dashCd = 0; e.dashDir = 0; e.dashLeft = 0;
       }
+      // 🧈 v4.5.6: 부활 시 방해꾼을 시작 위치로 되돌리는 건 순간이동 — 화면 좌표도 바로 맞춘다(몸통 포함)
+      visSnapEnemy(e, e.x, e.y);
     });
     reviveGrace = 1.2;
     overlay.classList.add('hidden');
@@ -11741,6 +11769,84 @@
     return false;
   }
 
+  // ===== v4.5.6 🧈 부드러운 캐릭터 이동 — '시각 전용' 보간(render interpolation) =====
+  // 동훈님 요청 "각 캐릭터 움직임이 떨리는데.. 안 떨리고 부드럽게 움직이게" 반영.
+  //  · 논리 좌표(player.x/y, e.x/y, e.bodyX/bodyY)는 지금처럼 '한 칸 정수'로만 움직인다
+  //    → 충돌·함정·점수·적 속도·밸런스는 v4.5.5 와 100% 동일(판정 쪽 한 줄도 안 바꿈).
+  //  · 화면에 그릴 때만 쓰는 소수 좌표(vis.x/vis.y, 타일 단위)를 따로 두고, 논리 좌표가 한 칸 바뀔 때마다
+  //    '지금 화면 위치 → 새 칸'으로 직전 이동 간격만큼 등속으로 미끄러뜨린다. 그래서 40px 순간이동(떨림)이 사라진다.
+  //  · 이동 간격은 실제 rAF 타임스탬프 차이를 재서 평균내 쓴다(60Hz≈0.15초·120Hz≈0.14초 등 주사율에 자동 적응).
+  //  · 구덩이로 낙하·기어 올라옴·부활처럼 순간이동하는 경우는 visSnap() 으로 보간 없이 즉시 맞춘다.
+  //
+  // 시각 보간 상태 한 벌을 만든다 (x, y = 시작 논리 좌표 · 타일 단위 정수)
+  function visCreate(x, y) {
+    return {
+      x: x, y: y,          // 지금 화면에 그리는 좌표(소수 타일). draw() 는 이것만 본다
+      fx: x, fy: y,        // 이번 보간의 출발 좌표
+      tx: x, ty: y,        // 이번 보간의 도착 좌표(= 새 논리 좌표)
+      t: 1,                // 보간 진행도 0→1 (1 이면 도착 완료)
+      dur: 0.15,           // 이번 보간에 걸리는 시간(초)
+      gap: 0,              // 직전 두 논리 이동 사이 간격의 평균(초) — 다음 보간 시간으로 재사용
+      lx: x, ly: y,        // 직전 프레임에 확인한 논리 좌표(변화 감지용)
+      lastAt: 0            // 직전 논리 이동을 감지한 시각(초, rAF 타임스탬프 기준)
+    };
+  }
+  // 순간이동: 보간을 건너뛰고 화면 좌표를 논리 좌표에 바로 맞춘다(구덩이로 빠짐·기어 올라옴·부활·스테이지 시작 등)
+  //   keepGap = true → 직전 이동 간격 평균(v.gap)은 그대로 둔다 — 살모사 '제자리 회전'처럼
+  //   위치는 바로 옮기지만 이동 리듬은 이어지는 경우에 쓴다(다음 칸 이동도 같은 속도로 미끄러지도록).
+  function visSnap(v, x, y, keepGap) {
+    v.x = x; v.y = y; v.fx = x; v.fy = y; v.tx = x; v.ty = y; v.t = 1; v.lx = x; v.ly = y;
+    v.lastAt = 0;                       // 순간이동 직후의 시간 간격은 새 이동 간격으로 기록하지 않는다
+    if (!keepGap) v.gap = 0;
+  }
+  // 매 프레임 호출 — 논리 좌표가 바뀌었으면 새 보간을 시작하고, 진행 중이면 t 를 전진시킨다.
+  //   now    : rAF 타임스탬프(초) — 이동 간격 측정용
+  //   dt     : 이번 프레임 경과 시간(초)
+  //   defDur : 첫 이동(간격 평균이 아직 없을 때)에 쓸 기본 보간 시간(초)
+  function visUpdate(v, logicX, logicY, now, dt, defDur) {
+    if (logicX !== v.lx || logicY !== v.ly) {
+      const gap = now - v.lastAt;
+      // 0.02~0.9초 범위의 '연속 이동' 간격만 평균에 반영한다(오래 멈췄다 출발·순간이동 간격은 제외)
+      if (v.lastAt > 0 && gap > 0.02 && gap < 0.9) {
+        // 추격 전환처럼 속도가 갑자기 바뀌면(평균과 25% 이상 차이) 새 간격으로 바로 갈아탄다 — 따라가는 지연 방지
+        v.gap = (v.gap <= 0 || Math.abs(gap - v.gap) > v.gap * 0.25) ? gap : v.gap * 0.6 + gap * 0.4;
+      }
+      v.lastAt = now;
+      v.lx = logicX; v.ly = logicY;
+      v.fx = v.x; v.fy = v.y;     // 출발점은 '지금 화면 위치' — 이전 보간이 덜 끝났어도 끊기지 않고 이어진다
+      v.tx = logicX; v.ty = logicY;
+      v.t = 0;
+      v.dur = v.gap > 0 ? v.gap : defDur;
+    }
+    if (v.t < 1) {
+      v.t = Math.min(1, v.t + dt / Math.max(0.04, v.dur));
+      // 등속(선형) 보간 — 칸마다 이징을 넣으면 칸 경계마다 속도가 울퉁불퉁해져 오히려 떨려 보인다
+      v.x = v.fx + (v.tx - v.fx) * v.t;
+      v.y = v.fy + (v.ty - v.fy) * v.t;
+    } else {
+      v.x = logicX; v.y = logicY;
+    }
+  }
+  // 모든 캐릭터(두더지 + 방해꾼 + 살모사 몸통)의 시각 보간을 한 프레임 전진시킨다.
+  //  game loop 에서 update(dt) 뒤 · draw() 앞에 매 프레임 호출한다(판정과 무관한 순수 화면 처리).
+  function updateCharacterVisuals(dt, now) {
+    if (player) {
+      if (!player.vis) player.vis = visCreate(player.x, player.y);
+      visUpdate(player.vis, player.x, player.y, now, dt, PLAYER_VIS_STEP_SEC);
+    }
+    for (const e of enemies) {
+      if (!e.vis) e.vis = visCreate(e.x, e.y);
+      visUpdate(e.vis, e.x, e.y, now, dt, ENEMY_VIS_STEP_SEC);
+      // 🐍 살모사는 몸통 칸(bodyX/bodyY)도 따로 보간한다 — 머리와 몸통이 나란히 미끄러진다
+      if (e.bodyVis) visUpdate(e.bodyVis, e.bodyX, e.bodyY, now, dt, ENEMY_VIS_STEP_SEC);
+    }
+  }
+  // 방해꾼 시각 좌표를 논리 좌표에 즉시 맞춘다(순간이동용 — 몸통 포함) · keepGap 은 위 visSnap 설명 참조
+  function visSnapEnemy(e, x, y, keepGap) {
+    if (!e.vis) e.vis = visCreate(x, y); else visSnap(e.vis, x, y, keepGap);
+    if (e.bodyVis) visSnap(e.bodyVis, e.bodyX, e.bodyY, keepGap);
+  }
+
   // ===== 업데이트 루프 =====
   function update(dt) {
     // 타격감 타이머(흔들림·플래시·링)는 히트스톱 중에도, 스테이지가 끝난 뒤에도 계속 흐른다
@@ -11800,6 +11906,7 @@
           e.trapped = 0;
           e.moveTimer = 0;
           e.climbFx = 0.5;
+          visSnapEnemy(e, e.x, e.y);   // 🧈 v4.5.6: 구덩이가 굳기 직전 위 칸으로 내려보내는 순간이동 — 화면 좌표도 바로 맞춘다
           spawnParticles(e.x, e.y, '#c08552', 5);
           addFloater(e.x, e.y - 0.45, e.type === 'badger' ? '🦡 쓱 올라옴!' : '기어 올라옴!', '#ffd8a8', 0.9, 11);
         }
@@ -11808,6 +11915,7 @@
       if (player.x === h.x && player.y === h.y && h.y - 1 >= 0 && !isSolid(h.x, h.y - 1)) {
         player.y = h.y - 1;
         player.moveCd = 0.12;
+        if (player.vis) visSnap(player.vis, player.x, player.y);   // 🧈 v4.5.6: 위 칸으로 밀려 올라가는 순간이동 — 화면 좌표도 바로 맞춘다
       }
       if (grid[h.y][h.x] === 3) grid[h.y][h.x] = 1;
       holes.splice(i, 1);
@@ -11818,7 +11926,7 @@
     player.moveCd -= dt;
     player.fallCd = Math.max(0, player.fallCd - dt);
     if (oneWayMsgCd > 0) oneWayMsgCd = Math.max(0, oneWayMsgCd - dt);
-    if (player.stompBounce > 0) player.stompBounce = Math.max(0, player.stompBounce - dt);
+    // 🧹 v4.5.6: 머리 밟기 바운스(player.stompBounce)는 시각 이펙트 제거 요청으로 더 이상 쓰지 않는다
     let ix = dragDir.x;
     let iy = dragDir.y;
     if (keys['ArrowLeft'] || keys['KeyA']) ix = -1;
@@ -11947,6 +12055,14 @@
       // --- 구덩이에 빠진 방해꾼: 시간이 될 때까지 꼼짝 못 하고, 두더지를 해치지도 못한다 ---
       if (e.trapped > 0) {
         e.trapped -= dt;
+        // 🚨 v4.5.6: 탈출 임박 구간(남은 시간 ≤ e.trapWarn)에서는 구덩이 땅이 깜빡인다.
+        //   깜빡임 위상(pitBlink)을 여기서 누적한다 — 남은 시간이 줄수록 빨라져(4.5Hz → 8Hz) '곧 튀어나온다'를 전달.
+        if (e.trapped > 0 && e.trapped <= e.trapWarn) {
+          const urgency = 1 - (e.trapped / Math.max(0.001, e.trapWarn));   // 0(경고 시작) → 1(탈출 직전)
+          e.pitBlink = (e.pitBlink || 0) + dt * (PIT_BLINK_START_HZ + (PIT_BLINK_END_HZ - PIT_BLINK_START_HZ) * urgency) * Math.PI * 2;
+        } else {
+          e.pitBlink = 0;   // 경고 구간 밖에서는 깜빡임 없음
+        }
         // 구덩이 속 발버둥: 가장자리에서 흙 부스러기가 툭툭 튀고, 곧 기어 나올 때는 더 부산해진다
         e.struggleT = (e.struggleT || 0) + dt;
         if (e.struggleT >= (e.trapped < 1.2 ? 0.24 : 0.4)) {
@@ -12254,8 +12370,8 @@
     const cy = e.y * TILE + TILE / 2;
     const frantic = e.trapped < 1.2;                       // 곧 기어 나올 때는 더 부산하게 발버둥
     const shake = Math.sin(now * (frantic ? 34 : 26) + e.x * 2.3) * (frantic ? 2.1 : 1.6);
-    const stomped = player.overTrap === e;   // 두더지가 머리를 밟고 있는 순간
-    const sinking = stomped || e.squash > 0;
+    // 🧹 v4.5.6: 두더지가 머리 위를 지나갈 때의 '밟힘 연출'(더 깊이 가라앉음·'도와줘!' 숨김) 제거 —
+    //   구덩이 속 모습은 두더지가 위에 있든 말든 항상 똑같다(통과 판정은 updateStomp 의 player.overTrap 이 그대로 담당).
     // 구덩이 속 어둠 (깊이감)
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.beginPath();
@@ -12265,7 +12381,7 @@
     ctx.beginPath();
     ctx.roundRect(cx - TILE / 2 + 3, cy - TILE / 2 + 3, TILE - 6, TILE - 6, 7);
     ctx.clip();
-    const sink = sinking ? 9 : 6;
+    const sink = 6;   // v4.5.6: 밟힘에 따른 가라앉음(sinking) 없이 항상 같은 깊이로 그린다
     // 도트 스프라이트: 구덩이 속에 몸이 잠긴 채 흔들리며 발버둥(sink + shake). 로딩 전에는 기존 도형 fallback.
     const trapSize = SPRITE_SIZE - 6;
     const entCy = cy + 1 + sink;
@@ -12287,7 +12403,10 @@
         drawSpriteTint(trapKey, cx, trapCy, trapSize, e.dir, blink, shake, undefined, wiggleRot, trapSize * 0.42);
       } else if (e.trapped < 1.2) {
         // 기존 노란 상자 색이 바뀌던 '곧 기어 나옴' 연출 — 노란 틴트로 깜빡인다
-        drawSpriteTint(trapKey, cx, trapCy, trapSize, e.dir, 0.32 + 0.28 * Math.sin(now * 18 + e.x), shake, 'rgba(255, 212, 59, 0.60)', wiggleRot, trapSize * 0.42);
+        // 🚨 v4.5.6: 탈출 임박 구간(e.pitBlink > 0)에서는 깜빡임 박자를 '구덩이 땅 깜빡임'과 똑같이 맞춘다
+        //   — 땅과 방해꾼이 따로 놀지 않고 같은 박자로 함께 번쩍여 '이 구덩이에서 곧 나온다'가 한 결로 읽힌다.
+        const tintPh = (e.pitBlink > 0) ? Math.sin(e.pitBlink) : Math.sin(now * 18 + e.x);
+        drawSpriteTint(trapKey, cx, trapCy, trapSize, e.dir, 0.32 + 0.28 * tintPh, shake, 'rgba(255, 212, 59, 0.60)', wiggleRot, trapSize * 0.42);
       }
     } else {
       ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : spec.color;
@@ -12338,8 +12457,8 @@
     ctx.fillStyle = e.trapped < 1.2 ? '#ffd43b' : '#ffe8a3';
     ctx.fillText(label, cx + TILE / 2 - bw / 2 - 1.5, cy + TILE / 2 - 6.4);
 
-    // "도와줘!" 말풍선
-    if (!stomped) {
+    // "도와줘!" 말풍선 — v4.5.6: 두더지가 위를 지나가도 숨기지 않는다(밟힘 이펙트 제거)
+    {
       const txt = '도와줘!';
       ctx.font = '800 8px -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif';
       const tw = ctx.measureText(txt).width + 9;
@@ -12448,13 +12567,19 @@
   // 2칸 살모사 본체 — 머리(e.x,e.y) + 몸통(e.bodyX,e.bodyY) + 꼬리
   function drawViper(e, spec, now) {
     const pal = VIPER_PALETTE[e.type] || VIPER_PALETTE.viper;
-    const hx0 = e.x * TILE + TILE / 2;
-    const hy0 = e.y * TILE + TILE / 2;
-    let bx = (typeof e.bodyX === 'number' ? e.bodyX : e.x - e.dir) * TILE + TILE / 2;
-    let by = (typeof e.bodyY === 'number' ? e.bodyY : e.y) * TILE + TILE / 2;
+    // 🧈 v4.5.6: 머리·몸통 모두 '시각 보간 좌표'(vis / bodyVis)로 그린다 — 칸 사이를 뱀처럼 미끄러진다
+    const hv = e.vis || { x: e.x, y: e.y };
+    const bv = e.bodyVis || { x: (typeof e.bodyX === 'number' ? e.bodyX : e.x - e.dir), y: (typeof e.bodyY === 'number' ? e.bodyY : e.y) };
+    const hx0 = hv.x * TILE + TILE / 2;
+    const hy0 = hv.y * TILE + TILE / 2;
+    let bx = bv.x * TILE + TILE / 2;
+    let by = bv.y * TILE + TILE / 2;
+    // 진행 방향(vx, vy)은 반드시 '논리 좌표' 차이로 구한다 — 보간 좌표는 소수라서 방향·칸 판정에 쓰면 안 된다
     let vx, vy;
-    if (Math.abs(hx0 - bx) === TILE && hy0 === by) { vx = Math.sign(hx0 - bx); vy = 0; }
-    else if (bx === hx0 && Math.abs(hy0 - by) === TILE) { vx = 0; vy = Math.sign(hy0 - by); }
+    const bLX = (typeof e.bodyX === 'number' ? e.bodyX : e.x - e.dir), bLY = (typeof e.bodyY === 'number' ? e.bodyY : e.y);
+    const ldx = e.x - bLX, ldy = e.y - bLY;
+    if (ldx !== 0 && ldy === 0) { vx = Math.sign(ldx); vy = 0; }
+    else if (ldx === 0 && ldy !== 0) { vx = 0; vy = Math.sign(ldy); }
     else { bx = hx0 - (e.dir >= 0 ? 1 : -1) * TILE; by = hy0; vx = e.dir >= 0 ? 1 : -1; vy = 0; }
     const px = -vy, py = vx;                 // 진행 방향의 수직(오른쪽)
     const angle = Math.atan2(vy, vx);
@@ -12464,7 +12589,9 @@
     const scared = feastTimer > 0 && !dashing;
     const hp = warning ? 1 : (dashing ? 1 : (chasing ? 0.7 : 0));
     // 사행(걷기) 위상 — 돌진할 때는 몸을 곧게 펴고 빠르게 떨린다
-    const t = now * (dashing ? 30 : (warning ? 22 : 8)) + e.x * 1.3 + e.y * 0.7;
+    // 🧈 v4.5.6: 위상 씨앗을 논리 칸(e.x/e.y)이 아닌 '보간 좌표'로 쓴다 — 칸을 넘어갈 때마다 위상이 1.3rad씩 튀어
+    //   몸통이 순간적으로 꺾이던 현상(떨림)을 없앤다(이동하면 위상이 연속으로 흐른다).
+    const t = now * (dashing ? 30 : (warning ? 22 : 8)) + hv.x * 1.3 + hv.y * 0.7;
     const swayAmp = dashing ? 0.8 : (warning ? 2.6 : 2.0);
     const sway = Math.sin(t) * swayAmp;
     // ── 접지 그림자 ──
@@ -12638,7 +12765,7 @@
     const cy = e.y * TILE + TILE / 2;
     const frantic = e.trapped < 1.2;
     const shake = Math.sin(now * (frantic ? 32 : 24) + e.x * 2.2) * (frantic ? 2 : 1.4);
-    const stomped = player.overTrap === e;
+    // 🧹 v4.5.6: 두더지가 머리 위를 통과할 때 땀방울(💦)을 숨기던 '밟힘 연출' 제거 — 항상 그대로 보인다
     // 구덩이 속 어둠
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.beginPath(); ctx.ellipse(cx, cy + 4, TILE / 2 - 4, TILE / 3.4, 0, 0, Math.PI * 2); ctx.fill();
@@ -12662,7 +12789,8 @@
     ctx.scale(e.dir >= 0 ? 1 : -1, 1);
     ctx.rotate(Math.sin(now * 12 + e.x) * 0.12 * (e.dir >= 0 ? 1 : -1));
     drawViperHeadLocal(pal, {
-      hot: frantic ? 0.5 + 0.4 * Math.sin(now * 22) : 0,
+      // 🚨 v4.5.6: 탈출 임박 구간(e.pitBlink > 0)에서는 붉은 기운의 박자도 구덩이 땅 깜빡임과 맞춘다
+      hot: frantic ? 0.5 + 0.4 * ((e.pitBlink > 0) ? Math.sin(e.pitBlink) : Math.sin(now * 22)) : 0,
       blink: isBlinking(now, 0.5 + e.x * 0.6, 2.2),
       tongue: 3 + Math.sin(now * 22) * 2.5
     });
@@ -12683,13 +12811,78 @@
     ctx.beginPath(); ctx.roundRect(cx + TILE / 2 - bw - 1.5, cy + TILE / 2 - 12, bw, 11, 5); ctx.fill();
     ctx.fillStyle = frantic ? '#ffd43b' : '#ffe8a3';
     ctx.fillText(label, cx + TILE / 2 - bw / 2 - 1.5, cy + TILE / 2 - 6.4);
-    if (!stomped) {
+    // 땀방울(💦) — 구덩이 속 발버둥 표시 (v4.5.6: 두더지 통과 여부와 무관하게 항상 표시)
+    ctx.save();
+    ctx.globalAlpha = 0.72 + 0.28 * Math.sin(now * 9 + e.x);
+    ctx.font = '13px sans-serif';
+    ctx.fillText('💦', cx + 17, cy - 20);
+    ctx.restore();
+  }
+
+  // ===== v4.5.6 🚨 구덩이 탈출 임박 경고 — '땅이 깜빡깜빡' =====
+  // 방해꾼이 구덩이에서 기어 올라오기 직전(남은 시간 ≤ e.trapWarn)에 그 구덩이 칸이 호박빛으로 점멸한다.
+  //   layer 'under' : 구덩이 입구 안쪽 오버레이 — 지형 바로 위·빠진 방해꾼 뒤에 그린다(땅이 밝아졌다 어두워졌다)
+  //   layer 'over'  : 구덩이 테두리 점멸 링 — 빠진 방해꾼 위에 그려 가장 읽기 쉽게(가독성 담당)
+  //  · 점멸 세기는 update() 가 누적한 e.pitBlink 사인파 — 남은 시간이 줄수록 빨라진다(4.5→8Hz)
+  //  · 알파는 너무 눈부시지 않도록 본선 최대 0.95·바탕 오버레이 최대 0.42 수준으로 제한
+  function drawPitEscapeBlink(e, now, layer) {
+    if (e.trapped <= 0) return;
+    const warn = e.trapWarn || 0;
+    if (warn <= 0 || e.trapped > warn) return;         // 경고 구간이 아니면 아무것도 그리지 않는다
+    const k = 1 - Math.max(0, Math.min(1, e.trapped / warn));   // 0(경고 시작) → 1(탈출 직전)
+    const s = 0.5 + 0.5 * Math.sin(e.pitBlink || 0);            // 0~1 점멸 파형
+    const px = e.x * TILE, py = e.y * TILE;
+    const cx = px + TILE / 2, cy = py + TILE / 2;
+    if (layer === 'under') {
+      // ① 구덩이 입구 오버레이 — 아래에서 차오르는 호박빛
       ctx.save();
-      ctx.globalAlpha = 0.72 + 0.28 * Math.sin(now * 9 + e.x);
-      ctx.font = '13px sans-serif';
-      ctx.fillText('💦', cx + 17, cy - 20);
+      const a1 = 0.10 + 0.32 * s;
+      const g = ctx.createLinearGradient(0, py + TILE, 0, py);
+      g.addColorStop(0, `rgba(255, 186, 72, ${a1.toFixed(3)})`);
+      g.addColorStop(0.55, `rgba(255, 150, 40, ${(a1 * 0.55).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(255, 150, 40, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(px + 3, py + 3, TILE - 6, TILE - 6, 7);
+      ctx.fill();
+      // 구덩이 바닥 쪽 은은한 발광 — 점멸이 가장 강할 때만(임박할수록 조금 더)
+      ctx.globalCompositeOperation = 'lighter';
+      const rg = ctx.createRadialGradient(cx, cy + 6, 2, cx, cy + 6, TILE * 0.62);
+      rg.addColorStop(0, `rgba(255, 210, 110, ${(0.26 * s * (0.55 + 0.45 * k)).toFixed(3)})`);
+      rg.addColorStop(1, 'rgba(255, 170, 60, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 6, TILE * 0.62, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
+      return;
     }
+    // ② 구덩이 테두리 점멸 — 땅 가장자리가 밝게 반짝(칸 밖으로 살짝 퍼지는 후광 + 또렷한 선)
+    ctx.save();
+    ctx.lineJoin = 'round';
+    // 후광(넓고 옅은 선)
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = `rgba(255, 150, 40, ${(0.10 + 0.30 * s).toFixed(3)})`;
+    ctx.lineWidth = 5 + 3 * s;
+    ctx.beginPath();
+    ctx.roundRect(px + 1.5, py + 1.5, TILE - 3, TILE - 3, 9);
+    ctx.stroke();
+    // 본선(또렷한 호박색 선)
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = `rgba(255, 226, 130, ${(0.35 + 0.60 * s).toFixed(3)})`;
+    ctx.lineWidth = 2.2 + 1.0 * s;
+    ctx.beginPath();
+    ctx.roundRect(px + 2.5, py + 2.5, TILE - 5, TILE - 5, 8);
+    ctx.stroke();
+    // 위쪽 턱(방해꾼이 튀어나올 쪽)을 더 밝게 — 모바일에서도 한눈에 읽히게
+    ctx.strokeStyle = `rgba(255, 248, 205, ${(0.25 + 0.60 * s).toFixed(3)})`;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(px + 7, py + 4.2);
+    ctx.lineTo(px + TILE - 7, py + 4.2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // ===== 🎨 광산 배경 디테일 (석재 텍스처 · 횃불 · 먼지/광물 반짝임 · 스파클) =====
@@ -13378,8 +13571,9 @@
     }
 
     // 포식 모드 오라 (플레이어 주변)
-    const px = player.x * TILE + TILE / 2;
-    const py = player.y * TILE + TILE / 2;
+    // 🧈 v4.5.6: 논리 좌표(player.x/y) 대신 시각 보간 좌표(player.vis.x/y)로 그린다 — 오라·그림자·스프라이트·안전모 램프가 모두 같은 좌표를 쓴다
+    const px = player.vis.x * TILE + TILE / 2;
+    const py = player.vis.y * TILE + TILE / 2;
     if (feastTimer > 0) {
       const r = 24 + Math.sin(now * 9) * 3;
       const grad = ctx.createRadialGradient(px, py, 6, px, py, r + 14);
@@ -13400,10 +13594,22 @@
       }
     }
 
+    // 🚨 v4.5.6: 탈출 임박 구덩이의 '땅 깜빡임' 밑그림(오버레이) — 빠진 방해꾼을 그리기 직전에 깔아 둔다
+    for (const e of enemies) {
+      if (!e.alive || e.trapped <= 0) continue;
+      drawPitEscapeBlink(e, now, 'under');
+    }
+
     // 구덩이에 빠진 방해꾼: 구덩이 속에 반쯤 잠긴 모습 + 발버둥
     for (const e of enemies) {
       if (!e.alive || e.trapped <= 0) continue;
       drawTrappedEnemy(e, now);
+    }
+
+    // 🚨 v4.5.6: 탈출 임박 구덩이의 점멸 테두리 — 방해꾼 위에 그려 가장 또렷하게 보이게
+    for (const e of enemies) {
+      if (!e.alive || e.trapped <= 0) continue;
+      drawPitEscapeBlink(e, now, 'over');
     }
 
     // 방해꾼
@@ -13413,8 +13619,9 @@
       if (!e.alive || e.trapped > 0) continue;
       const spec = ENEMY_TYPES[e.type];
       if (spec.bodyLen) { drawViper(e, spec, now); continue; }   // 🐍 살모사 보스 — 2칸 몸통 전용 드로잉
-      const cx = e.x * TILE + TILE / 2;
-      const cy = e.y * TILE + TILE / 2;
+      // 🧈 v4.5.6: 논리 좌표(e.x/e.y) 대신 시각 보간 좌표(e.vis.x/e.vis.y)로 그린다 — 칸 사이를 미끄러지듯 이동
+      const cx = e.vis.x * TILE + TILE / 2;
+      const cy = e.vis.y * TILE + TILE / 2;
       const scared = feastTimer > 0;
       // 동훈님 요청("최대한 떨림을 약하게. 으르렁 정도면 좋겠어"): 포식 모드 흔들림도 0.5px·1% 이내로 약화
       const jitter = scared ? Math.sin(now * 38 + e.x * 2.1) * 0.4 : 0;
@@ -13528,15 +13735,9 @@
       }
     }
 
-    // 플레이어 (황금 두더지) — 빠진 방해꾼의 머리 위를 밟고 지나갈 때는 살짝 내려서 밟는 모습
-    const stompDrop = player.overTrap ? 5 : 0;
-    if (player.overTrap) {
-      ctx.strokeStyle = 'rgba(255,232,163,0.85)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(px, py + stompDrop + 9, 13 + Math.sin(now * 12) * 1.4, 0.18 * Math.PI, 0.82 * Math.PI);
-      ctx.stroke();
-    }
+    // 플레이어 (황금 두더지)
+    // 🧹 v4.5.6: 빠진 방해꾼의 머리 위를 지나갈 때 '살짝 내려앉는 stompDrop(5px)'과 발밑 호선 이펙트는 제거 —
+    //   이제 구덩이 위를 지나가도 두더지는 평소처럼 그대로 걸어간다(통과 판정은 updateStomp 의 player.overTrap 이 그대로 담당).
     // 도트 스프라이트(두더지): 파기 모션 > 걷기 2프레임 > 서기. 로딩 전에는 기존 원형 fallback.
     let moleKey = 'mole';
     let moleFacing = player.dir;
@@ -13569,12 +13770,15 @@
       const stride = Math.floor(wPhase) % 2 === 1;
       const wLift = Math.abs(Math.sin(wPhase * Math.PI));   // 0(딛음) → 1(공중)
       moleKey = stride ? 'moleWalk' : (moleBlink ? 'moleBlink' : 'mole');
-      moleBob = -wLift * 2.4;
-      moleLift = wLift;
+      // 🧈 v4.5.6: 걷기 중 '떨림'의 주범이었던 큰 흔들림을 대폭 줄였다 —
+      //   예전: 위아래 2.4px 통통 바운스 + 스쿼시 5~6% + 좌우 기울기 ±3.2°(약 6.5Hz) → 걸을 때마다 몸이 부르르 떨려 보였다.
+      //   지금: 바운스 0.5px · 스쿼시 1% · 기울기 ±0.6~1.1° 로 방해꾼과 같은 '미세 맥동' 수준(발걸음 느낌은 2프레임 교대가 살린다).
+      moleBob = -wLift * 0.5;
+      moleLift = wLift * 0.3;
       const wSq = Math.cos(wPhase * Math.PI * 2);            // +1 = 착지(찌그러짐) · -1 = 정점(늘어남)
-      moleSx *= 1 + 0.05 * wSq;
-      moleSy *= 1 - 0.06 * wSq;
-      moleRot = Math.sin(wPhase * Math.PI * 2) * (chaseActive ? 0.085 : 0.055);
+      moleSx *= 1 + 0.010 * wSq;
+      moleSy *= 1 - 0.012 * wSq;
+      moleRot = Math.sin(wPhase * Math.PI * 2) * (chaseActive ? 0.018 : 0.010);
     } else {
       // 서 있을 때: 잔잔한 숨쉬기 + 가끔 콩 하고 튀는 대기 모션 + 주기적 눈 깜빡임
       moleKey = moleBlink ? 'moleBlink' : 'mole';
@@ -13591,19 +13795,11 @@
         moleSx *= 1 - 0.035 * hk;
       }
     }
-    // 머리 밟기 직후 통통 튀는 탄성(스쿼시 & 스트레치 + 위로 튀는 반동)
-    let bounceY = 0;
-    if (player.stompBounce > 0) {
-      const b = Math.min(1, player.stompBounce / STOMP_BOUNCE_T);
-      const ph = (1 - b) * Math.PI * 3;
-      const wob = Math.cos(ph) * b;
-      bounceY = Math.abs(Math.sin(ph)) * 7 * b;
-      moleSx = 1 + 0.16 * wob;
-      moleSy = 1 - 0.18 * wob;
-      moleLift = Math.max(moleLift, Math.min(1, bounceY / 7));
-    }
-    const moleCy = py + stompDrop + moleBob - bounceY;
-    drawCharShadow(px, py + stompDrop + TILE * 0.46, 12, moleLift * 0.85);
+    // 🧹 v4.5.6: 머리 밟기 직후의 통통 튀는 탄성(bounceY · 스쿼시 & 스트레치 · 위로 튀는 반동)은
+    //   '밟고 지나갈 때의 시각 이펙트 제거' 요청으로 삭제했다(지금은 항상 0).
+    const bounceY = 0;
+    const moleCy = py + moleBob - bounceY;
+    drawCharShadow(px, py + TILE * 0.46, 12, moleLift * 0.85);
     ctx.save();
     ctx.translate(px, moleCy);
     ctx.scale(moleSx, moleSy);
@@ -13615,11 +13811,11 @@
       }
     } else {
       ctx.fillStyle = feastTimer > 0 ? '#ff7eb9' : '#fcc419';
-      ctx.beginPath(); ctx.arc(px, py + stompDrop, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#e8590c';
-      ctx.beginPath(); ctx.arc(px + player.dir * 9, py + stompDrop + 1, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + player.dir * 9, py + 1, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1a1410';
-      ctx.beginPath(); ctx.arc(px + player.dir * 3, py + stompDrop - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px + player.dir * 3, py - 4, 2.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
 
@@ -13802,6 +13998,7 @@
     // 스테이지 지형이 준비되기 전(로드 직후)에는 빈 그리드를 그리지 않고 건너뛴다
     if (grid.length) {
       update(dt);
+      updateCharacterVisuals(dt, ts / 1000);   // 🧈 v4.5.6: 판정(update) 뒤·그리기(draw) 앞 — 캐릭터를 칸 사이로 부드럽게 보간
       updateAmbientMotes(dt, ts / 1000);
       draw();
     }
